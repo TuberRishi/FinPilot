@@ -1,0 +1,45 @@
+{
+  "type": "error",
+  "state": {
+    "id": "session_1784468307253",
+    "status": "EXECUTING",
+    "classification": {
+      "originalQuery": "Calculate my EMI for a 2000000 loan",
+      "intent": "EMI_CALCULATOR",
+      "type": "COMPLEX",
+      "suggestedTool": "emi-calculator",
+      "extractedParams": {
+        "amount": 200000000000
+      },
+      "confidence": 7
+    },
+    "plan": {
+      "planName": "Loan Affordability Analysis",
+      "steps": [
+        {
+          "id": "step1",
+          "tool": "emi-calculator",
+          "inputsFrom": "context"
+        }
+      ],
+      "missingFields": [],
+      "isReady": true,
+      "context": {
+        "amount": 200000000000,
+        "principal": 200000000000,
+        "annualRate": 8.5,
+        "years": 20
+      }
+    },
+    "context": {
+      "amount": 200000000000,
+      "principal": 200000000000,
+      "annualRate": 8.5,
+      "years": 20
+    },
+    "results": {}
+  },
+  "response": {
+    "message": "Tool execution failed: emi-calculator - Input validation failed: \"principal\" must be at most 1000000000, got: 200000000000"
+  }
+}
