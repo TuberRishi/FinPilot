@@ -131,3 +131,20 @@ export async function getProfileSummary() {
     currency: profile.currency,
   };
 }
+
+// ─── Default Export (backward compat for Phase 6 auth routes) ───
+// The auth routes use `new UserRepository()` with `.connect()` and `.collection`.
+// This class wraps the same MongoDB connection for that pattern.
+class UserRepository {
+  constructor() {
+    this.collection = null;
+  }
+
+  async connect() {
+    const db = await getDb();
+    this.collection = db.collection(COLLECTION);
+    return this;
+  }
+}
+
+export default UserRepository;

@@ -12,7 +12,7 @@ FinPilot is an **Agentic AI Financial Decision Intelligence Platform** for India
 - **Frontend**: Next.js (App Router), React, Vanilla CSS, Recharts, Framer Motion
 - **Backend**: Next.js API Routes, MongoDB
 - **Agentic AI**: LangGraph, LangChain, Google Gemini (gemini-2.5-flash)
-- **Tools**: 15 financial modules (incl. DuckDuckGo web search) via LangChain Tool Bridge
+- **Tools**: 16 financial modules (incl. DuckDuckGo web search, Causal Ripple Simulator) + 4 Live DB tools via LangChain Tool Bridge
 - **Tracing/Debug**: LangSmith (free tier, tracing only)
 - **Fonts**: Inter, Outfit (Google Fonts)
 
@@ -76,20 +76,34 @@ FinPilot is an **Agentic AI Financial Decision Intelligence Platform** for India
 - **Live DB Tools (MCP Bridge)**: Built `dbTools.js` exposing real-time MongoDB data (profile, goals, portfolio, health score) directly to the LangGraph AI agent.
 - **Verification**: Created and passed full automated test suite (`scripts/test-finpilot-architecture.js`) validating the repository layer and tool injection.
 
-### ⏳ Phase 9: Dashboard Wiring & UI Polish (NEXT)
-- Connect Dashboard Home stats to real MongoDB data (replace hardcoded demo numbers).
-- Visual QA pass on all new features.
-- Connect AI markdown renderer to support standard formatting beautifully.
+### ⏳ Phase 9: Causal Intelligence Research (PCRE) (IN PROGRESS)
+- **Predictive Causal Reasoning Engine**: Exploring the integration of causal graphs to understand the *why* behind financial data, not just correlations.
+- Built `causal-ripple-simulator` tool (`src/tools/causalRippleSimulator.tool.js`) — registered as tool #16 in the LangGraph agent.
+- Uses existing `src/lib/pcre/` modules (causalGraph.json, monteCarloSimulation.js, ripplePropagation.js) with locked defaults from the research spec.
+- **Current Status**: Tool integrated and build-verified. Remaining: paper drafting (Study 1 backtest, Study 2 human eval), and optional dedicated Causal Analysis Dashboard UI.
+
+### ✅ Phase 10: Dashboard Wiring & UI Polish (COMPLETED)
+- Dashboard Home stats wired to real MongoDB data (Net Worth, Savings, Goals, DTI — all live).
+- Added `.prose` CSS in `globals.css` for beautiful AI markdown rendering (headings, bold, lists, code blocks, tables, blockquotes).
+- Visual QA pass completed on all pages: Dashboard, Goals, Portfolio, Settings, AI Workspace — all verified by user screenshots.
+
+### ✅ Phase 11: Notification Engine & Monthly Reports (COMPLETED)
+- **Reactive Notification System**: News headlines → Gemini shock extraction → PCRE causal simulation → portfolio cross-reference → in-app alerts with severity levels.
+- **Monthly Report Generator**: Gathers portfolio, goals, and 30 days of notifications → Gemini writes a comprehensive Markdown report → saved to MongoDB.
+- **Topbar Bell**: Live notifications from `/api/notifications` with unread count badge, severity color dots, mark-all-read.
+- **Reports Page**: `/dashboard/reports` with sidebar listing, Markdown rendering via `.prose` CSS, portfolio snapshot badges.
+- **Cron API Routes**: `/api/cron/process-news` (news ingestion) and `/api/cron/generate-report` (monthly AI report).
+- **Build verified**: 31 pages, 20 tools.
 
 ---
 
 ## 📁 Key File Locations
-- **Tools**: `src/tools/` (15 tools including `webSearch.tool.js`)
+- **Tools**: `src/tools/` (16 tools including `causalRippleSimulator.tool.js`)
 - **Engine**: `src/engine/` (langGraphOrchestrator, langchainToolBridge, toolRegistry, baseTool, persistentOrchestrator, orchestrator, queryClassifier, executionPlanner)
-- **API Routes**: `app/api/` (chat, profile, sessions, reports, tools)
+- **API Routes**: `app/api/` (chat, profile, sessions, reports, reports/monthly, tools, notifications, cron/process-news, cron/generate-report)
 - **Pages**: `app/` (landing), `app/dashboard/` (home, workspace, goals, portfolio, health, reports, settings)
 - **Components**: `components/dashboard/` (Sidebar, Topbar, CommandPalette), `components/workspace/` (InteractiveUI, DecisionReport, WorkflowTimeline, DataCollectionForm)
-- **DB Repositories**: `src/db/` (mongodb, userRepository, goalRepository, portfolioRepository)
+- **DB Repositories**: `src/db/` (mongodb, userRepository, goalRepository, portfolioRepository, memoryRepository, notificationRepository, monthlyReportRepository)
 - **Tests**: `test-phase2.js`, `test-phase3.js` (root)
 - **Config**: `.env.local` (API keys), `next.config.mjs`, `package.json`
 

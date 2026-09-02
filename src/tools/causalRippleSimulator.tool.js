@@ -1,0 +1,159 @@
+/**
+ * FinPilot AI — Causal Ripple Simulator Tool (PCRE)
+ * 
+ * Runs a Monte Carlo simulation over an explicit causal graph of Indian
+ * macroeconomic factors and market sectors, then returns structured
+ * statistics so the LLM explanation layer can produce a plain-language,
+ * portfolio-personalized explanation for the user.
+ * 
+ * Based on the PCRE (Probabilistic Causal Ripple Explainer) research spec.
+ * See PCRE_Research_Spec.md for full methodology and rationale.
+ * 
+ * Locked defaults (from the research spec — do not change):
+ *   - 1000 Monte Carlo iterations
+ *   - maxHops = 3
+ *   - decayRange = [0.5, 0.8]
+ *   - affectedThreshold = 0.05
+ */
+
+import { createTool } from '../engine/baseTool.js';
+import { runMonteCarloRipple } from '../lib/pcre/monteCarloSimulation.js';
+import { propagate } from '../lib/pcre/ripplePropagation.js';
+import fs from 'fs';
+import { fileURLToPath } from 'url';
+import path from 'path';
+
+// ─── Load the causal graph at module init ───
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const causalGraphPath = path.join(__dirname, '..', 'lib', 'pcre', 'causalGraph.json');
+const causalGraph = JSON.parse(fs.readFileSync(causalGraphPath, 'utf8'));
+
+// Valid shock nodes the AI can target
+const VALID_SHOCK_NODES = causalGraph.nodes;
+const MACRO_NODES = ['repo_rate', 'usd_inr', 'crude_oil', 'fii_flows'];
+const SECTOR_NODES = VALID_SHOCK_NODES.filter(n => !MACRO_NODES.includes(n));
+
+// Human-readable labels for better LLM output
+const NODE_LABELS = {
+  repo_rate: 'RBI Repo Rate',
+  usd_inr: 'USD/INR Exchange Rate',
+  crude_oil: 'Crude Oil Price',
+  fii_flows: 'FII Equity Flows',
+  banking: 'Banking Sector (Nifty Bank)',
+  nbfc: 'NBFC Sector',
+  auto: 'Auto Sector (Nifty Auto)',
+  realty: 'Realty Sector (Nifty Realty)',
+  it: 'IT Sector (Nifty IT)',
+  fmcg: 'FMCG Sector (Nifty FMCG)',
+  energy: 'Energy Sector (Nifty Energy)',
+  metals: 'Metals Sector (Nifty Metal)',
+};
+
+export const causalRippleSimulatorTool = createTool({
+  id: 'causal-ripple-simulator',
+  name: 'Causal Ripple Simulator',
+  description: `Simulates how a macroeconomic or sector-level shock ripples through Indian financial markets using a probabilistic causal graph. Runs 1000 Monte Carlo iterations over a 12-node causal graph (4 macro factors: repo_rate, usd_inr, crude_oil, fii_flows; 8 sectors: banking, nbfc, auto, realty, it, fmcg, energy, metals). Returns per-sector probability of being affected, mean impact, and confidence intervals. Use when the user asks "what happens if oil prices rise?", "how does a rate hike affect my portfolio?", or any question about market shock propagation and causal effects.`,
+  category: 'analysis',
+
+  inputSchema: {
+    shockNode: {
+      type: 'string',
+      required: true,
+      enum: VALID_SHOCK_NODES,
+      description: 'The node where the shock originates. One of: repo_rate, usd_inr, crude_oil, fii_flows, banking, nbfc, auto, realty, it, fmcg, energy, metals.',
+    },
+    shockDirection: {
+      type: 'string',
+      required: true,
+      enum: ['increase', 'decrease'],
+      description: 'Direction of the shock — "increase" or "decrease".',
+    },
+    magnitude: {
+      type: 'number',
+      required: false,
+      default: 1.0,
+      min: 0.1,
+      max: 3.0,
+      description: 'Shock magnitude (default 1.0). Higher values represent more severe shocks.',
+    },
+  },
+
+  execute: (input, log) => {
+    const { shockNode, shockDirection, magnitude } = input;
+
+    // Sign the magnitude based on direction
+    const signedMagnitude = shockDirection === 'decrease' ? -Math.abs(magnitude) : Math.abs(magnitude);
+    const stdDev = 0.3; // Locked from spec
+
+    log.info(`Running PCRE simulation: ${shockNode} ${shockDirection} (magnitude=${magnitude})`);
+
+    // ─── Monte Carlo simulation (Condition B from the spec) ───
+    const mcStats = runMonteCarloRipple(
+      causalGraph,
+      shockNode,
+      signedMagnitude,
+      stdDev,
+      1000,  // iterations — locked
+      3,     // maxHops — locked
+      [0.5, 0.8] // decayRange — locked
+    );
+
+    // ─── Deterministic propagation (Condition A — for reference) ───
+    const deterministicImpact = propagate(
+      causalGraph,
+      shockNode,
+      signedMagnitude,
+      3,    // maxHops
+      0.65, // mean decay
+      false // no fire probability for deterministic
+    );
+
+    // ─── Build the affected sectors report ───
+    // Filter out the shock node itself and macro nodes (unless they're sectors being shocked)
+    const affectedSectors = [];
+    for (const node of causalGraph.nodes) {
+      if (node === shockNode) continue;
+
+      const stats = mcStats[node];
+      if (stats.probabilityAffected > 0.05) { // Only include meaningfully affected nodes
+        affectedSectors.push({
+          sector: node,
+          label: NODE_LABELS[node] || node,
+          isMacro: MACRO_NODES.includes(node),
+          probabilityAffected: Math.round(stats.probabilityAffected * 1000) / 10, // e.g., 85.3%
+          meanImpact: Math.round(stats.meanImpact * 1000) / 1000,
+          p5: Math.round(stats.p5 * 1000) / 1000,
+          p95: Math.round(stats.p95 * 1000) / 1000,
+          deterministicImpact: Math.round((deterministicImpact[node] || 0) * 1000) / 1000,
+          direction: stats.meanImpact > 0 ? 'positive' : stats.meanImpact < 0 ? 'negative' : 'neutral',
+        });
+      }
+    }
+
+    // Sort by probability of being affected (descending)
+    affectedSectors.sort((a, b) => b.probabilityAffected - a.probabilityAffected);
+
+    log.info(`Simulation complete. ${affectedSectors.length} sectors affected.`);
+
+    return {
+      shock: {
+        node: shockNode,
+        label: NODE_LABELS[shockNode] || shockNode,
+        direction: shockDirection,
+        magnitude,
+      },
+      simulation: {
+        method: 'Monte Carlo',
+        iterations: 1000,
+        maxHops: 3,
+        decayRange: [0.5, 0.8],
+        graphNodes: causalGraph.nodes.length,
+        graphEdges: causalGraph.edges.length,
+      },
+      affectedSectors,
+      summary: `A ${shockDirection} in ${NODE_LABELS[shockNode] || shockNode} (magnitude ${magnitude}) propagates to ${affectedSectors.length} sectors across up to 3 hops. ${affectedSectors.filter(s => s.probabilityAffected >= 50).length} sectors have >50% probability of meaningful impact.`,
+      disclaimer: 'This is a proof-of-concept simulation with hand-assigned causal weights based on domain knowledge and NSE sectoral-linkage literature. It is not a financial prediction. Edge weights are not learned from historical data.',
+    };
+  },
+});

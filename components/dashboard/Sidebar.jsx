@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Compass, Target, PieChart, Heart, Settings, Sparkles, ChevronLeft, ChevronRight, LogOut } from 'lucide-react';
+import { LayoutDashboard, Compass, Target, PieChart, Heart, FileText, Settings, Sparkles, ChevronLeft, ChevronRight, LogOut } from 'lucide-react';
 import { useState } from 'react';
 
 const mainItems = [
@@ -14,6 +14,7 @@ const lifeItems = [
   { label: 'Goals', path: '/dashboard/goals', icon: Target },
   { label: 'Portfolio', path: '/dashboard/portfolio', icon: PieChart },
   { label: 'Health Score', path: '/dashboard/health', icon: Heart },
+  { label: 'Reports', path: '/dashboard/reports', icon: FileText },
 ];
 
 export default function Sidebar() {

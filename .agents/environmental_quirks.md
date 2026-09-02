@@ -1,0 +1,19 @@
+# Environmental Quirks & Known Issues
+
+This file documents persistent environment bugs, local setup issues, and workarounds. Check here before spending hours debugging an environment issue.
+
+## 1. Windows ACL NUL Error on `npm run build`
+**Symptom:** Running `npm run build` via terminal commands within the agent sandbox often fails with:
+`error executing cascade step: CORTEX_STEP_TYPE_RUN_COMMAND: opening NUL for ACL write: Access is denied.`
+**Cause:** A quirk with Windows file permissions and the internal sandbox standard output handling.
+**Workaround:** Rely on `npm run dev` and visual browser verification. If a production build is absolutely necessary, ask the user to run `npm run build` manually in a native terminal window.
+
+## 2. Next.js Soft Navigation Caching (JWT Cookies)
+**Symptom:** The `/login` and `/onboarding` pages hang on the loading spinner after successful submission.
+**Cause:** Next.js `router.push()` performs soft navigation. Because we protect the `/dashboard` using `middleware.js` that checks HTTP-only cookies, the soft navigation didn't force the browser to send the newly generated JWT cookie to the middleware, causing an infinite redirect loop.
+**Workaround:** We replaced `router.push('/dashboard')` with `window.location.href = '/dashboard'` in auth/onboarding pages to force a hard reload and ensure the middleware evaluates the new cookie. Do not revert this to `router.push()`.
+
+## 3. UI Testing — User Does It, Not the Agent
+**Rule:** NEVER use the Browser Subagent for visual QA or UI testing. It burns too many tokens.
+**Instead:** When UI verification is needed, tell the user exactly what to check (page URL, expected elements, interactions to test) and ask them to report back. The agent should focus on code changes, builds, and non-visual verification only.
+

@@ -1,0 +1,120 @@
+{
+  "nodes": [
+    "repo_rate",
+    "usd_inr",
+    "crude_oil",
+    "fii_flows",
+    "banking",
+    "nbfc",
+    "auto",
+    "realty",
+    "it",
+    "fmcg",
+    "energy",
+    "metals"
+  ],
+  "edges": [
+    {
+      "from": "repo_rate",
+      "to": "banking",
+      "weight": 0.8,
+      "fireProbability": 0.9
+    },
+    {
+      "from": "repo_rate",
+      "to": "realty",
+      "weight": -0.8,
+      "fireProbability": 0.95
+    },
+    {
+      "from": "repo_rate",
+      "to": "auto",
+      "weight": -0.6,
+      "fireProbability": 0.85
+    },
+    {
+      "from": "repo_rate",
+      "to": "nbfc",
+      "weight": -0.7,
+      "fireProbability": 0.9
+    },
+    {
+      "from": "crude_oil",
+      "to": "energy",
+      "weight": 0.7,
+      "fireProbability": 0.9
+    },
+    {
+      "from": "crude_oil",
+      "to": "fmcg",
+      "weight": -0.6,
+      "fireProbability": 0.85
+    },
+    {
+      "from": "crude_oil",
+      "to": "auto",
+      "weight": -0.5,
+      "fireProbability": 0.8
+    },
+    {
+      "from": "crude_oil",
+      "to": "metals",
+      "weight": 0.4,
+      "fireProbability": 0.6
+    },
+    {
+      "from": "usd_inr",
+      "to": "it",
+      "weight": 0.8,
+      "fireProbability": 0.95
+    },
+    {
+      "from": "usd_inr",
+      "to": "energy",
+      "weight": -0.4,
+      "fireProbability": 0.6
+    },
+    {
+      "from": "usd_inr",
+      "to": "fii_flows",
+      "weight": -0.5,
+      "fireProbability": 0.7
+    },
+    {
+      "from": "fii_flows",
+      "to": "banking",
+      "weight": 0.7,
+      "fireProbability": 0.9
+    },
+    {
+      "from": "fii_flows",
+      "to": "it",
+      "weight": 0.5,
+      "fireProbability": 0.8
+    },
+    {
+      "from": "banking",
+      "to": "nbfc",
+      "weight": 0.8,
+      "fireProbability": 0.9
+    },
+    {
+      "from": "banking",
+      "to": "realty",
+      "weight": 0.6,
+      "fireProbability": 0.8
+    },
+    {
+      "from": "auto",
+      "to": "metals",
+      "weight": 0.6,
+      "fireProbability": 0.75
+    },
+    {
+      "from": "realty",
+      "to": "metals",
+      "weight": 0.5,
+      "fireProbability": 0.7
+    }
+  ]
+}

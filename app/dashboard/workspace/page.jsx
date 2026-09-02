@@ -32,6 +32,24 @@ export default function Workspace() {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isProcessing]);
 
+  // Read query params for AI pre-fill
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const urlParams = new URLSearchParams(window.location.search);
+      const q = urlParams.get('q');
+      if (q) {
+        // Remove the query param from URL without reloading the page
+        window.history.replaceState({}, '', '/dashboard/workspace');
+        
+        // We use a small timeout to allow initial render to finish
+        setTimeout(() => {
+          handleSend(q);
+        }, 100);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const handleSend = async (text) => {
     const query = text || input.trim();
     if (!query || isProcessing) return;

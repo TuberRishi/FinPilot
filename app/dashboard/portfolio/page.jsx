@@ -320,20 +320,24 @@ export default function PortfolioPage() {
       {/* ── Add Holding Modal ── */}
       <AnimatePresence>
         {showModal && (
-          <>
             <motion.div
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               onClick={() => setShowModal(false)}
-              style={{ position: 'fixed', inset: 0, zIndex: 9998, background: 'hsla(0, 0%, 0%, 0.5)', backdropFilter: 'blur(4px)' }}
-            />
+              style={{
+                position: 'fixed', inset: 0, zIndex: 9998,
+                background: 'hsla(0, 0%, 0%, 0.5)', backdropFilter: 'blur(4px)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+              }}
+            >
             <motion.div
               initial={{ opacity: 0, y: 20, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 20, scale: 0.97 }}
               transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+              onClick={e => e.stopPropagation()}
               style={{
-                position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
-                width: '440px', maxWidth: '90vw', zIndex: 9999,
+                width: '440px', maxWidth: '90vw', maxHeight: '90vh', overflowY: 'auto',
+                zIndex: 9999,
                 background: 'var(--bg-surface)', borderRadius: 'var(--radius-lg)',
                 border: '1px solid var(--border-strong)',
                 boxShadow: '0 24px 80px hsla(0, 0%, 0%, 0.5)', padding: '28px',
@@ -404,7 +408,7 @@ export default function PortfolioPage() {
                 </button>
               </div>
             </motion.div>
-          </>
+            </motion.div>
         )}
       </AnimatePresence>
     </div>

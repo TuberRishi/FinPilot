@@ -16,6 +16,7 @@ import { knowledgeEngineTool } from './knowledgeEngine.tool.js';
 import { marketIntelligenceTool } from './marketIntelligence.tool.js';
 import { scenarioSimulatorTool } from './scenarioSimulator.tool.js';
 import { webSearchTool } from './webSearch.tool.js';
+import { causalRippleSimulatorTool } from './causalRippleSimulator.tool.js';
 
 // Import live database tools (MCP Bridge)
 import { dbTools } from './dbTools.js';
@@ -38,6 +39,7 @@ registry.registerAll([
   marketIntelligenceTool,
   scenarioSimulatorTool,
   webSearchTool,
+  causalRippleSimulatorTool,
 
   // Live database tools (for real-time user data access)
   ...dbTools,

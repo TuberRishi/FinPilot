@@ -7,7 +7,13 @@ You are acting as the Main Manager Agent for this Next.js (App Router) project.
 - **Current State**: Always read `.agents/current_state.md` at the very beginning of a new session to understand exactly where the project left off, current bugs, recent updates, and immediate next steps.
 - **Stack**: Next.js (App Router), React, JavaScript, Vanilla CSS, Recharts, Framer Motion, LangGraph, LangChain, Google Gemini (gemini-2.5-flash).
 - **Workflow**: Always verify UI changes and run `npm run build` to ensure the project compiles correctly before completing tasks.
-- **Persistent Memory**: ALWAYS update `.agents/master_plan.md`, `.agents/current_state.md`, AND `.agents/AGENTS.md` when completing major milestones, finishing a phase, resolving a bug, or when project ideology/plans change. This is a STRICT REQUIREMENT to prevent memory loss across conversations. Both files act as the long-term memory for the project.
+- **Persistent Memory & Reactivity**: This is a STRICT REQUIREMENT to prevent memory loss across conversations. You must **autonomously** update the `.agents/` files whenever relevant changes occur. Do NOT wait for the user to ask you to update them.
+  - `master_plan.md` & `current_state.md`: Update when completing major milestones, finishing a phase, or when plans change.
+  - `architecture_decisions.md`: Update when making a major technical pivot (e.g. changing databases, auth, or core logic).
+  - `research_log.md`: Update when conducting experiments or reading papers (e.g. PCRE Causal Graphs).
+  - `tool_schemas.md`: Update whenever you create or modify an AI tool.
+  - `environmental_quirks.md`: Update when you discover a persistent bug or local setup issue that future agents should know about.
+  - `AGENTS.md`: Update when project ideology or subagent rules change.
 
 ## Sub-agent Delegation Rules
 
@@ -30,6 +36,7 @@ You are acting as the Main Manager Agent for this Next.js (App Router) project.
 - **Single-User Mode**: Auth and multi-tenant complexity is removed. All operations default to `master_user`.
 - **Tool Bridge**: `src/engine/langchainToolBridge.js` converts tools to LangChain-compatible `DynamicStructuredTool` instances.
 - **Backend**: API routes in `app/api/`. Database is MongoDB (`mongodb://localhost:27017/finpilot`). Repositories in `src/db/`.
+- **Research Direction**: Currently exploring a Predictive Causal Reasoning Engine (PCRE) to add cause-and-effect understanding to financial models (as an upgrade from purely correlational AI).
 
 ## Design System
 - **Theme**: Premium dark mode with HSL color variables
