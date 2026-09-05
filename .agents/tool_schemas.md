@@ -1,33 +1,74 @@
 # FinPilot Tool Schemas
 
-Quick reference guide for the 16+ tools available to the LangGraph AI Agent. All tools are located in `src/tools/`.
+Quick reference guide for the 20 tools (+ 1 Virtual Tool) available to the LangGraph AI Agent. Tools are registered in [src/tools/index.js](file:///c:/Users/Tuber/OneDrive/Documents/College%20Project/src/tools/index.js) and bridged to LangChain via [src/engine/langchainToolBridge.js](file:///c:/Users/Tuber/OneDrive/Documents/College%20Project/src/engine/langchainToolBridge.js).
+
+---
 
 ## 📋 Planning & Goals
-1. `sip-planner`: Calculates future value of monthly SIPs or the required SIP for a target goal.
+1. `sip-planner`: Calculates compound returns on monthly SIPs or the required SIP for a target goal.
+   - *Inputs*: `monthlyInvestment`, `targetAmount`, `expectedReturnRate`, `timeHorizonYears`
 2. `emi-calculator`: Calculates loan EMIs, total interest, and amortization schedule.
-3. `goal-planner`: Evaluates feasibility of a specific financial goal given current savings and timeframe.
-4. `retirement-planner`: Calculates required retirement corpus based on current age, target age, and expenses.
+   - *Inputs*: `loanAmount`, `interestRate`, `tenureMonths`, `prepaymentAmount`
+3. `goal-planner`: Evaluates feasibility and required growth rate for specific life milestones.
+   - *Inputs*: `targetAmount`, `currentSavings`, `timeframeYears`, `inflationRate`
+4. `retirement-planner`: Calculates required retirement corpus based on longevity and post-retirement expenses.
+   - *Inputs*: `currentAge`, `retirementAge`, `lifeExpectancy`, `monthlyExpenses`, `inflationRate`
+
+---
 
 ## 📊 Analysis & Health
-5. `health-engine`: Computes the 0-100 financial health score (Savings Rate, DTI, etc.).
+5. `health-engine`: Computes the composite 0–100 financial health score across 5 core pillars.
+   - *Inputs*: `monthlyIncome`, `monthlyExpenses`, `totalDebt`, `liquidSavings`, `investments`
 6. `portfolio-analyzer`: Analyzes asset allocation (Equity/Debt/Gold) and risk metrics.
-7. `risk-analyzer`: Assesses user's investment risk tolerance.
-8. `budget-analyzer`: Analyzes income vs. expenses to find optimization opportunities.
-9. `cash-flow-analyzer`: Projects future cash flow based on income growth and inflation.
+   - *Inputs*: `holdings` (array of assets with type and values)
+7. `risk-analyzer`: Assesses user investment risk tolerance through psychometric scoring.
+   - *Inputs*: `age`, `timeHorizon`, `riskToleranceScore`
+8. `budget-analyzer`: Analyzes income vs. expenses against the 50/30/20 framework.
+   - *Inputs*: `monthlyIncome`, `needs`, `wants`, `savings`
+9. `cash-flow-analyzer`: Projects future cash flows accounting for annual increments and inflation.
+   - *Inputs*: `monthlyIncome`, `monthlyExpenses`, `annualIncrementRate`, `projectionYears`
+
+---
 
 ## 💡 Advisory & Intelligence
-10. `tax-planner`: Compares Old vs. New tax regime for Indian taxpayers.
-11. `insurance-analyzer`: Calculates required life and health insurance coverage.
+10. `tax-planner`: Compares Old vs. New tax regimes under Indian Income Tax law.
+    - *Inputs*: `annualSalary`, `deductions80C`, `deductions80D`, `hra`, `otherDeductions`
+11. `insurance-analyzer`: Calculates Human Life Value (HLV) term insurance & family health cover needs.
+    - *Inputs*: `annualIncome`, `age`, `dependentsCount`, `outstandingLoans`, `existingCover`
 12. `knowledge-engine`: Answers conceptual personal finance questions (e.g., "What is ELSS?").
-13. `market-intelligence`: Provides macroeconomic insights.
-14. `scenario-simulator`: Compares "what-if" financial scenarios.
+    - *Inputs*: `topic`, `query`
+13. `market-intelligence`: Provides macroeconomic insights and Nifty sectoral indicators.
+    - *Inputs*: `sector`, `indicator`
+14. `scenario-simulator`: Compares "what-if" financial scenarios (e.g. prepay home loan vs. invest in SIP).
+    - *Inputs*: `scenarioA`, `scenarioB`, `timeHorizon`
 
-## 🌐 External & Virtual
-15. `web-search`: Uses DuckDuckGo for live internet access (e.g., current repo rate, stock prices).
-16. `request_interactive_input`: A virtual tool that returns a JSON schema, prompting the frontend to render an interactive form in the chat UI so the AI can collect missing structured data from the user.
+---
+
+## 🔬 Causal Intelligence (PCRE)
+15. `causal-ripple-simulator`: Simulates macroeconomic shock waves propagating through Indian financial markets.
+    - *Inputs*: `shockNode` (one of 12 graph nodes), `shockDirection` ('increase'|'decrease'), `magnitude` (0.5 to 2.0)
+    - *Output*: 1,000 Monte Carlo iterations yielding probability of impact, mean impact %, and [p5, p95] bounds for 8 sectors.
+
+---
+
+## 🌐 External Search
+16. `web-search`: Uses DuckDuckGo for live internet access (current repo rate, stock prices, market news).
+    - *Inputs*: `query`
+
+---
 
 ## 🗄️ Live Database Tools (dbTools.js)
 17. `get-user-profile`: Fetches the user's master profile, income, and expenses from MongoDB.
-18. `get-user-goals`: Fetches the user's active financial goals from MongoDB.
-19. `get-user-portfolio`: Fetches the user's investment holdings from MongoDB.
-20. `get-financial-health`: Fetches the user's latest computed health score.
+    - *Inputs*: None (uses `master_user` context)
+18. `get-user-goals`: Fetches the user's active financial goals and progress from MongoDB.
+    - *Inputs*: None
+19. `get-user-portfolio`: Fetches the user's investment holdings and net worth from MongoDB.
+    - *Inputs*: None
+20. `get-financial-health`: Computes and fetches real-time health score from MongoDB data.
+    - *Inputs*: None
+
+---
+
+## 🎨 Virtual Tool (Generative UI)
+- `request_interactive_input`: Emits a JSON schema that prompts the frontend chat UI to render an inline interactive form (number, radio, select, multi-select).
+  - *Inputs*: `title`, `description`, `fields` (array of field definitions)

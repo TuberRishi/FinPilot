@@ -98,13 +98,14 @@ FinPilot is an **Agentic AI Financial Decision Intelligence Platform** for India
 ---
 
 ## 📁 Key File Locations
-- **Tools**: `src/tools/` (16 tools including `causalRippleSimulator.tool.js`)
-- **Engine**: `src/engine/` (langGraphOrchestrator, langchainToolBridge, toolRegistry, baseTool, persistentOrchestrator, orchestrator, queryClassifier, executionPlanner)
-- **API Routes**: `app/api/` (chat, profile, sessions, reports, reports/monthly, tools, notifications, cron/process-news, cron/generate-report)
+- **Documentation**: `FINPILOT_PROJECT_STATUS_AND_ARCHITECTURE.md` (complete system architecture and Mermaid diagrams), `PCRE_Research_Spec.md` (academic research paper specification)
+- **Tools**: `src/tools/` (16 modules including `causalRippleSimulator.tool.js` + 4 live DB tools)
+- **Engine**: `src/engine/` (langGraphOrchestrator, langchainToolBridge, toolRegistry, baseTool, memoryEngine)
+- **Causal Intelligence (PCRE)**: `src/lib/pcre/` (causalGraph.json, monteCarloSimulation.js, ripplePropagation.js, runExperiments.js)
+- **API Routes**: `app/api/` (chat, profile, goals, portfolio, notifications, reports/monthly, cron/process-news, cron/generate-report)
 - **Pages**: `app/` (landing), `app/dashboard/` (home, workspace, goals, portfolio, health, reports, settings)
-- **Components**: `components/dashboard/` (Sidebar, Topbar, CommandPalette), `components/workspace/` (InteractiveUI, DecisionReport, WorkflowTimeline, DataCollectionForm)
-- **DB Repositories**: `src/db/` (mongodb, userRepository, goalRepository, portfolioRepository, memoryRepository, notificationRepository, monthlyReportRepository)
-- **Tests**: `test-phase2.js`, `test-phase3.js` (root)
+- **Components**: `components/dashboard/` (Sidebar, Topbar, CommandPalette), `components/workspace/` (InteractiveUI, DecisionReport)
+- **DB Repositories**: `src/db/` (userRepository, goalRepository, portfolioRepository, memoryRepository, notificationRepository, monthlyReportRepository)
 - **Config**: `.env.local` (API keys), `next.config.mjs`, `package.json`
 
 ## 🔑 Environment Variables (in `.env.local`)

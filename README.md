@@ -1,72 +1,166 @@
-# FinPilot AI Frontend
+# FinPilot AI — Agentic Financial Decision Intelligence Platform
 
-FinPilot AI Frontend is a modern, React-based web application that serves as a financial companion. It helps users manage their wealth, plan their financial goals, and analyze their investment portfolio using a beautiful, intuitive interface.
+> **An Agentic AI Financial Copilot tailored for Indian retail investors.**  
+> Powered by Next.js 14, LangGraph, Google Gemini 2.5 Flash, MongoDB, and the Predictive Causal Reasoning Engine (PCRE).
 
-## 🚀 Features
+---
 
-- **Landing Page**: A visually stunning introduction to the FinPilot AI ecosystem.
-- **Dashboard Home**: A centralized hub offering a quick overview of financial status and insights.
-- **Workspace**: An interactive workspace area to track and manage active financial tasks.
-- **Goal Planner**: A dedicated module for setting, tracking, and forecasting financial goals.
-- **Portfolio Analyzer**: A comprehensive tool to review asset allocation and investment performance.
-- **Financial Health**: An assessment feature providing scores and insights on overall financial well-being.
-- **Reports**: Detailed breakdowns and historical financial reports.
+## 🌟 Overview
+
+**FinPilot AI** bridges the gap between static rule-based financial calculators and opaque predictive models. By combining **autonomous multi-agent reasoning** with a **deterministic financial tool registry** and a **probabilistic causal graph**, FinPilot empowers retail investors to make informed, highly personalized wealth decisions.
+
+FinPilot does not just present numbers—it understands the **cause-and-effect relationships** behind financial choices (e.g., *"How does prepaying my home loan affect my retirement timeline and monthly liquidity?"* or *"How will an RBI repo rate hike impact my equity mutual funds?"*).
+
+---
+
+## ✨ Key Features
+
+- 🧠 **LangGraph ReAct Agentic Pipeline**: Employs Google Gemini 2.5 Flash within an autonomous Reason + Act loop to break down complex queries, execute calculation tools, and synthesize structured Decision Reports with *"Why?"* reasoning sections.
+- 🎨 **Generative UI Forms**: When the AI needs specific parameters (e.g. loan tenure, target retirement age, risk appetite), it dynamically renders inline interactive forms directly within the chat UI via the `request_interactive_input` virtual tool.
+- 💾 **Dual-Tier Memory Architecture**: Short-term conversational context combined with ChatGPT-style persistent long-term memory in MongoDB (`user_memory`). Key facts (salary, dependents, life goals) are extracted in the background and dynamically injected into the AI's system prompt.
+- 🔬 **Probabilistic Causal Reasoning Engine (PCRE)**: A neuro-symbolic causal intelligence layer modeling 12 Indian macroeconomic and sectoral nodes. Uses 1,000-iteration Monte Carlo simulations to quantify multi-hop shock propagation and communicate honest uncertainty ranges ([p5, p95]).
+- 🔔 **Reactive Macro-Shock News Pipeline**: Daily financial headlines are parsed by Gemini to extract causal shocks, simulated through PCRE, cross-referenced against the user's live holdings in MongoDB, and dispatched as severity-tagged alerts in the Topbar bell.
+- 📑 **AI-Synthesized Monthly Reports**: End-of-month pipeline aggregates 30 days of portfolio performance, goal tracking, and macro alerts into an executive financial report rendered with custom Markdown styling (`/dashboard/reports`).
+- 🎯 **Financial Goals & Portfolio Managers**: Full CRUD tracking of life targets (House, Education, Emergency Fund) and multi-asset holdings (Equity MFs, Stocks, SGBs, FDs, PPF, NPS) with Recharts allocation charts.
+- ❤️ **5-Pillar Financial Health Engine**: Computes a 0–100 composite wellness score across Savings Rate, Debt-to-Income (DTI), Emergency Runway, Diversification, and Goal Coverage.
+- ⌨️ **Command Palette (Cmd+K / Ctrl+K)**: Instant fuzzy search and keyboard navigation across all dashboard routes and financial tools.
+
+---
 
 ## 🛠️ Technology Stack
 
-- **Core**: React, React Router DOM (v7)
-- **Build Tool**: Vite
-- **Language**: JavaScript / JSX
-- **Icons**: Lucide React
-- **Charting**: Recharts
-- **Styling**: Vanilla CSS (Vibrant, modern aesthetics with glassmorphism and dynamic animations)
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | Next.js 14 (App Router), React 18, Vanilla CSS (Glassmorphism), Recharts, Framer Motion, Lucide React |
+| **Backend** | Next.js API Routes (`/app/api/*`), Node.js |
+| **Database** | MongoDB (`mongodb://localhost:27017/finpilot`) with dedicated repository layer |
+| **Agentic AI** | LangGraph, LangChain, Google Gemini 2.5 Flash (`@langchain/google-genai`), LangSmith Tracing |
+| **Causal Engine** | PCRE (12-node causal DAG, 1,000-run Monte Carlo simulation, ripple propagation) |
+| **Typography** | Inter (body text), Outfit (headings) via Google Fonts |
 
-## 📦 Installation
+---
 
-To run the project locally, follow these steps:
+## 📦 Tool Registry (20 Tools Total)
 
-1. **Clone the repository:**
-   ```bash
-   git clone <your-repository-url>
-   cd "College Project"
-   ```
+All tools are built using standardized input schemas (`baseTool.js`), registered in the central `toolRegistry`, and bridged into LangChain `DynamicStructuredTool` instances:
 
-2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
+| # | Tool ID | Category | Description |
+|---|---------|----------|-------------|
+| **1** | `sip-planner` | Calculation | Monthly SIP calculations & goal target requirements |
+| **2** | `emi-calculator` | Calculation | Loan EMI, amortisation schedule, prepayment savings |
+| **3** | `goal-planner` | Calculation | Feasibility timeline and required savings for targets |
+| **4** | `health-engine` | Analysis | 0–100 composite wellness score across 5 financial pillars |
+| **5** | `portfolio-analyzer` | Analysis | Asset allocation breakdown, equity/debt ratio, diversification |
+| **6** | `tax-planner` | Calculation | Old vs New Indian Tax Regime comparison & deductions |
+| **7** | `risk-analyzer` | Analysis | Psychometric risk tolerance profiling & asset targets |
+| **8** | `budget-analyzer` | Analysis | 50/30/20 budget breakdown & expense optimization |
+| **9** | `cash-flow-analyzer` | Analysis | 12-month future cash flow projections with inflation |
+| **10** | `retirement-planner` | Calculation | Retirement corpus calculation & post-retirement inflation |
+| **11** | `insurance-analyzer` | Analysis | HLV term life and family health cover adequacy |
+| **12** | `knowledge-engine` | Knowledge | Conceptual Indian personal finance Q&A (ELSS, PPF, SGB) |
+| **13** | `market-intelligence` | Knowledge | Macroeconomic indicators, RBI repo rates, Nifty sectors |
+| **14** | `scenario-simulator` | Calculation | What-if scenario comparison between financial choices |
+| **15** | `web-search` | Knowledge | Live DuckDuckGo search for current market rates and news |
+| **16** | `causal-ripple-simulator` | **Causal Analysis** | **PCRE Monte Carlo multi-hop shock propagation** |
+| **17** | `get-user-profile` | Live Database | Reads real-time salary and expenses from MongoDB |
+| **18** | `get-user-goals` | Live Database | Reads real-time active financial goals from MongoDB |
+| **19** | `get-user-portfolio` | Live Database | Reads real-time investment holdings from MongoDB |
+| **20** | `get-financial-health` | Live Database | Reads real-time health score metrics from MongoDB |
+| *V* | `request_interactive_input` | Generative UI | Emits JSON schema for frontend inline form rendering |
 
-3. **Run the development server:**
-   ```bash
-   npm run dev
-   ```
+---
 
-4. **Build for production:**
-   ```bash
-   npm run build
-   ```
+## 🚀 Getting Started
 
-## 📂 Project Structure
+### Prerequisites
+- **Node.js**: v18.17+ or v20+
+- **MongoDB**: Local MongoDB instance running on `localhost:27017` (or a MongoDB Atlas connection URI)
+- **Google Gemini API Key**: Obtain a key from [Google AI Studio](https://aistudio.google.com/)
 
-```text
-src/
-├── assets/         # Static assets like images and icons
-├── components/     # Reusable UI components
-├── data/           # Mock data, insights, workflows, and calculator logic
-├── layouts/        # Layout wrappers (e.g., DashboardLayout)
-├── pages/          # Main route components (Landing, Workspace, etc.)
-├── App.jsx         # Main application routing
-├── main.jsx        # Application entry point
-├── index.css       # Global styles and design system variables
-└── style.css       # Additional styling
+### 1. Clone the Repository
+```bash
+git clone https://github.com/TuberRishi/College-Project.git
+cd "College Project"
 ```
 
-## ✨ Design Aesthetics
-The application focuses on a premium user experience featuring:
-- Curated, harmonious color palettes and sleek dark mode elements.
-- Modern typography for enhanced readability.
-- Smooth gradients and glassmorphism.
-- Micro-animations for dynamic interactions.
+### 2. Install Dependencies
+```bash
+npm install
+```
+
+### 3. Configure Environment Variables
+Create a `.env.local` file in the project root with the following variables:
+
+```env
+# MongoDB Configuration
+MONGODB_URI=mongodb://localhost:27017/finpilot
+MONGODB_DB_NAME=finpilot
+
+# Google Gemini API
+GOOGLE_API_KEY=your_gemini_api_key_here
+
+# LangSmith Tracing (Optional for debugging)
+LANGCHAIN_TRACING_V2=false
+LANGCHAIN_ENDPOINT=https://api.smith.langchain.com
+LANGCHAIN_API_KEY=your_langsmith_api_key_here
+LANGCHAIN_PROJECT=finpilot-ai
+```
+
+### 4. Run the Development Server
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) in your browser to access FinPilot.
+
+### 5. Production Build
+```bash
+npm run build
+npm run start
+```
+
+---
+
+## 📂 Project Directory Structure
+
+```text
+├── .agents/                    # Multi-agent persistent memory & operational specs
+│   ├── AGENTS.md               # Master manager agent instructions & delegation rules
+│   ├── current_state.md        # Real-time tracking of milestones & recent updates
+│   ├── master_plan.md          # End-to-end roadmap & architectural phases
+│   ├── architecture_decisions.md # ADRs (Single-user mode, Dual-tier memory, PCRE)
+│   └── tool_schemas.md         # Schema definitions for all 20 AI tools
+├── app/                        # Next.js 14 App Router
+│   ├── api/                    # Backend API routes (chat, goals, portfolio, notifications, cron)
+│   ├── dashboard/              # Dashboard pages (home, workspace, goals, portfolio, health, reports, settings)
+│   ├── login/                  # Authentication page
+│   ├── onboarding/             # Multi-step financial onboarding flow
+│   ├── globals.css             # Design tokens, dark mode HSL variables, glassmorphism, .prose
+│   └── layout.jsx              # Root layout with font imports
+├── components/                 # Reusable React components
+│   ├── dashboard/              # Sidebar, Topbar (with notifications), CommandPalette
+│   └── workspace/              # InteractiveUI, DecisionReport, Chat components
+├── src/                        # Core application & AI engine
+│   ├── db/                     # MongoDB repositories (user, goal, portfolio, memory, notification, report)
+│   ├── engine/                 # LangGraph orchestrator, tool bridge, tool registry, memory engine
+│   ├── lib/                    # Shared utilities & MongoDB client
+│   │   └── pcre/               # PCRE Causal Graph, Monte Carlo simulation, ripple propagation
+│   └── tools/                  # All 16 financial modules + live DB tools
+├── FINPILOT_PROJECT_STATUS_AND_ARCHITECTURE.md # Full architecture diagrams & specs
+├── PCRE_Research_Spec.md       # Academic research paper specification (v1.0)
+└── package.json
+```
+
+---
+
+## 📖 Deep-Dive Architecture & Research Specs
+
+For comprehensive system diagrams and academic specifications, see:
+- 📊 **[FINPILOT_PROJECT_STATUS_AND_ARCHITECTURE.md](FINPILOT_PROJECT_STATUS_AND_ARCHITECTURE.md)** — Complete 5-tier architecture, sequence diagrams, and pipeline flows rendered in Mermaid.
+- 🔬 **[PCRE_Research_Spec.md](PCRE_Research_Spec.md)** — Academic research paper specification detailing the *Probabilistic Causal Ripple Explainer (PCRE)* methodology, backtest studies, and differentiation vs. *FinRipple (Xu et al., ACL Findings 2025)*.
+
+---
 
 ## 📄 License
-This project is developed as a College Project.
+
+This project is developed as a College Capstone Project. All rights reserved.
