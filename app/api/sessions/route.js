@@ -1,29 +1,36 @@
 import { NextResponse } from 'next/server';
 import {
   listUserSessions,
+  getSessionWithMessages,
   deleteSession,
 } from '../../../src/lib/repositories/sessionRepository.js';
+import { MASTER_USER_ID } from '../../../src/db/userRepository.js';
 
 /**
- * GET /api/sessions?userId=...&limit=20
+ * GET /api/sessions
  * 
- * List recent chat sessions for a user.
+ * Two modes:
+ *   ?sessionId=xyz   → Returns the full session with all messages
+ *   ?userId=xyz      → Lists recent sessions (default: master_user)
  */
 export async function GET(request) {
   try {
     const { searchParams } = new URL(request.url);
-    const userId = searchParams.get('userId');
-    const limit = parseInt(searchParams.get('limit') || '20', 10);
+    const sessionId = searchParams.get('sessionId');
+    const userId = searchParams.get('userId') || MASTER_USER_ID;
+    const limit = parseInt(searchParams.get('limit') || '30', 10);
 
-    if (!userId) {
-      return NextResponse.json(
-        { error: 'Missing "userId" query parameter.' },
-        { status: 400 }
-      );
+    // Mode 1: Fetch a specific session with full message history
+    if (sessionId) {
+      const session = await getSessionWithMessages(sessionId);
+      if (!session) {
+        return NextResponse.json({ error: 'Session not found' }, { status: 404 });
+      }
+      return NextResponse.json({ session });
     }
 
+    // Mode 2: List recent sessions for the user
     const sessions = await listUserSessions(userId, limit);
-
     return NextResponse.json({ sessions });
 
   } catch (error) {
@@ -64,3 +71,4 @@ export async function DELETE(request) {
     );
   }
 }
+

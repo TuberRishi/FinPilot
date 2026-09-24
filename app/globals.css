@@ -728,3 +728,68 @@ input, select, textarea {
   color: var(--text-primary);
 }
 
+/* ─── Print / PDF Export Styles ─── */
+/* Applied ONLY when printing (File → Print or window.print()).
+   Regular on-screen display is 100% untouched. */
+@media print {
+  /* Hide navigation chrome */
+  .topbar,
+  .sidebar,
+  nav,
+  .command-palette-overlay {
+    display: none !important;
+  }
+
+  /* Hide action buttons */
+  .btn-ghost,
+  .btn-primary {
+    display: none !important;
+  }
+
+  /* Hide the left sidebar archive panel in reports master-detail layout */
+  .page-container > div:nth-child(2) > .card:first-child {
+    display: none !important;
+  }
+
+  /* Make the report content card full width */
+  .page-container > div:nth-child(2) {
+    display: block !important;
+  }
+  .page-container > div:nth-child(2) > .card:last-child {
+    width: 100% !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  /* Reset backgrounds for ink-friendly printing */
+  body,
+  .page-container {
+    background: white !important;
+    color: black !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .card {
+    background: white !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  /* Ensure text is readable on paper */
+  h1, h2, h3, p, span, td, th, li {
+    color: #111 !important;
+  }
+
+  /* Preserve color accents for key metrics */
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Page margins */
+  @page {
+    margin: 1.5cm;
+  }
+}
+
+

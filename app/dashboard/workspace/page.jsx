@@ -1,9 +1,15 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import InteractiveUI from '../../../components/workspace/InteractiveUI';
+import SessionDrawer from '../../../components/workspace/SessionDrawer';
+
+const WELCOME_MESSAGE = {
+  role: 'system',
+  text: `Hey! 👋 I'm **FinPilot**, your AI financial advisor.\n\nAsk me anything about **taxes, loans, investments, or goals** — I'll analyze it using real financial tools and give you a structured report.\n\nTry one of the suggestions below to get started!`,
+};
 
 const workflowSuggestions = [
   "Calculate EMI for a 50L home loan",
@@ -13,14 +19,13 @@ const workflowSuggestions = [
 ];
 
 export default function Workspace() {
-  const [messages, setMessages] = useState([
-    {
-      role: 'system',
-      text: `Hey! 👋 I'm **FinPilot**, your AI financial advisor.\n\nAsk me anything about **taxes, loans, investments, or goals** — I'll analyze it using real financial tools and give you a structured report.\n\nTry one of the suggestions below to get started!`,
-    },
-  ]);
+  const [messages, setMessages] = useState([WELCOME_MESSAGE]);
   const [input, setInput] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
+
+  // ── Session state ──
+  const [activeSessionId, setActiveSessionId] = useState(null);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
@@ -41,6 +46,7 @@ export default function Workspace() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // ── Send a message (session-aware) ──
   const handleSend = async (text) => {
     const query = text || input.trim();
     if (!query || isProcessing) return;
@@ -59,9 +65,19 @@ export default function Workspace() {
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ input: query, conversationHistory: history }),
+        body: JSON.stringify({
+          input: query,
+          sessionId: activeSessionId,
+          conversationHistory: history,
+        }),
       });
       const result = await res.json();
+
+      // Track the session ID returned from the API
+      if (result.sessionId && !activeSessionId) {
+        setActiveSessionId(result.sessionId);
+      }
+
       handleAgentResult(result);
     } catch (e) {
       setIsProcessing(false);
@@ -93,6 +109,38 @@ export default function Workspace() {
     await handleSend(`Here are my details:\n${entries}`);
   };
 
+  // ── Load a historical session ──
+  const loadSession = useCallback(async (sessionId) => {
+    try {
+      const res = await fetch(`/api/sessions?sessionId=${sessionId}`);
+      if (!res.ok) throw new Error('Session not found');
+      const data = await res.json();
+      const session = data.session;
+
+      if (session && session.messages) {
+        setActiveSessionId(sessionId);
+        setMessages([
+          WELCOME_MESSAGE,
+          ...session.messages.map(m => ({
+            role: m.role,
+            text: m.text,
+            toolsUsed: m.toolsUsed || [],
+          })),
+        ]);
+      }
+    } catch (err) {
+      console.error('[Workspace] Failed to load session:', err);
+    }
+  }, []);
+
+  // ── Start a new chat ──
+  const startNewChat = useCallback(() => {
+    setActiveSessionId(null);
+    setMessages([WELCOME_MESSAGE]);
+    setInput('');
+    setIsProcessing(false);
+  }, []);
+
   const getTimestamp = () => {
     return new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }).toUpperCase();
   };
@@ -101,10 +149,33 @@ export default function Workspace() {
     /* ═══ Stitch Exact: Full-height single-column focused stream ═══ */
     <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: 'calc(100vh - 56px)', overflow: 'hidden' }}>
 
+      {/* ─── Session Drawer ─── */}
+      <SessionDrawer
+        isOpen={isDrawerOpen}
+        onClose={() => setIsDrawerOpen(false)}
+        onSelectSession={loadSession}
+        onNewChat={startNewChat}
+        activeSessionId={activeSessionId}
+      />
+
       {/* ─── Sticky Context Strip (Stitch exact) ─── */}
       <div style={{ borderBottom: '1px solid var(--border-subtle)', background: 'rgba(17, 17, 23, 0.6)', padding: '8px 24px', flexShrink: 0, zIndex: 10 }}>
         <div style={{ maxWidth: 800, margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            {/* History toggle */}
+            <button
+              onClick={() => setIsDrawerOpen(true)}
+              title="Chat History"
+              style={{
+                width: 28, height: 28, borderRadius: 'var(--radius-xs)',
+                background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                color: 'var(--text-secondary)', cursor: 'pointer',
+                transition: 'all var(--transition-fast)', flexShrink: 0,
+              }}
+            >
+              <span className="material-symbols-outlined" style={{ fontSize: 16 }}>menu</span>
+            </button>
             <div style={{ width: 24, height: 24, borderRadius: 9999, background: 'var(--primary-container)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <span className="material-symbols-outlined" style={{ fontSize: 15, color: 'var(--on-primary)' }}>bolt</span>
             </div>
@@ -117,10 +188,28 @@ export default function Workspace() {
               </div>
             </div>
           </div>
-          <span className="text-label-sm" style={{ color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span className="material-symbols-outlined" style={{ fontSize: 16, color: 'var(--text-tertiary)' }}>tune</span>
-            20 specialized analytical tools active
-          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span className="text-label-sm" style={{ color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 6 }}>
+              <span className="material-symbols-outlined" style={{ fontSize: 16, color: 'var(--text-tertiary)' }}>tune</span>
+              20 specialized analytical tools active
+            </span>
+            {/* New Chat button */}
+            {activeSessionId && (
+              <button
+                onClick={startNewChat}
+                title="New Chat"
+                style={{
+                  width: 28, height: 28, borderRadius: 'var(--radius-xs)',
+                  background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  color: 'var(--text-secondary)', cursor: 'pointer',
+                  transition: 'all var(--transition-fast)', flexShrink: 0,
+                }}
+              >
+                <span className="material-symbols-outlined" style={{ fontSize: 16 }}>edit_square</span>
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -295,3 +384,4 @@ export default function Workspace() {
     </div>
   );
 }
+

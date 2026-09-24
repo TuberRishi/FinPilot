@@ -1,25 +1,20 @@
 'use client';
 
 // Icons: Material Symbols Outlined (Stitch design system)
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Cell } from 'recharts';
 
-const healthScore = 72;
-
-const metrics = [
-  { label: 'Emergency Fund', current: '6 months', recommended: '6 months', score: 100, status: 'excellent', icon: 'verified_user', detail: 'You have ₹3L saved — covering 6 months of expenses.' },
-  { label: 'Debt-to-Income', current: '22%', recommended: '< 35%', score: 78, status: 'good', icon: 'account_balance_wallet', detail: 'Your EMIs are ₹27,500/mo against ₹1.25L income.' },
-  { label: 'Savings Rate', current: '28%', recommended: '> 20%', score: 85, status: 'good', icon: 'trending_up', detail: 'You save ₹35K/mo out of ₹1.25L. Above average!' },
-  { label: 'Insurance Coverage', current: '15x income', recommended: '20x income', score: 45, status: 'warning', icon: 'warning', detail: 'Your life cover is ₹1.87Cr. Recommended: ₹2.5Cr.' },
+// ── Fallback data (shown while loading / on API error) ──
+const FALLBACK_METRICS = [
+  { label: 'Emergency Fund', current: '—', recommended: '6 months', score: 0, status: 'good', icon: 'verified_user', detail: 'Loading...' },
+  { label: 'Debt-to-Income', current: '—', recommended: '< 35%', score: 0, status: 'good', icon: 'account_balance_wallet', detail: 'Loading...' },
+  { label: 'Savings Rate', current: '—', recommended: '> 20%', score: 0, status: 'good', icon: 'trending_up', detail: 'Loading...' },
+  { label: 'Diversification', current: '—', recommended: '5+ classes', score: 0, status: 'good', icon: 'pie_chart', detail: 'Loading...' },
 ];
 
-const scoreHistory = [
-  { month: 'Apr', score: 58 },
-  { month: 'May', score: 61 },
-  { month: 'Jun', score: 65 },
-  { month: 'Jul', score: 68 },
-  { month: 'Aug', score: 70 },
-  { month: 'Sep', score: 72 },
+const FALLBACK_HISTORY = [
+  { month: 'Apr', score: 0 }, { month: 'May', score: 0 }, { month: 'Jun', score: 0 },
+  { month: 'Jul', score: 0 }, { month: 'Aug', score: 0 }, { month: 'Sep', score: 0 },
 ];
 
 function getStatusColor(status) {
@@ -47,9 +42,36 @@ function getScoreLabel(score) {
 }
 
 export default function HealthPage() {
+  const [healthScore, setHealthScore] = useState(0);
+  const [metrics, setMetrics] = useState(FALLBACK_METRICS);
+  const [scoreHistory, setScoreHistory] = useState(FALLBACK_HISTORY);
   const [animatedScore, setAnimatedScore] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [recalculating, setRecalculating] = useState(false);
 
+  // ── Fetch health data from /api/health ──
+  const fetchHealth = useCallback(async (isRecalc = false) => {
+    if (isRecalc) setRecalculating(true);
+    try {
+      const res = await fetch('/api/health');
+      if (!res.ok) throw new Error('API error');
+      const data = await res.json();
+      setHealthScore(data.healthScore || 0);
+      setMetrics(data.metrics || FALLBACK_METRICS);
+      setScoreHistory(data.scoreHistory || FALLBACK_HISTORY);
+    } catch (err) {
+      console.error('[HealthPage] Failed to fetch health data:', err);
+    } finally {
+      setLoading(false);
+      setRecalculating(false);
+    }
+  }, []);
+
+  useEffect(() => { fetchHealth(); }, [fetchHealth]);
+
+  // ── Animate score ring ──
   useEffect(() => {
+    setAnimatedScore(0);
     let current = 0;
     const interval = setInterval(() => {
       current += 1;
@@ -61,7 +83,7 @@ export default function HealthPage() {
       }
     }, 20);
     return () => clearInterval(interval);
-  }, []);
+  }, [healthScore]);
 
   const circumference = 2 * Math.PI * 70;
   const strokeDashoffset = circumference - (animatedScore / 100) * circumference;
@@ -83,8 +105,17 @@ export default function HealthPage() {
             <p className="text-body-sm" style={{ color: 'var(--text-tertiary)' }}>Your overall financial health assessment and real-time stress index</p>
           </div>
         </div>
-        <button className="btn-ghost" style={{ padding: '8px 16px' }}>
-          <span className="material-symbols-outlined" style={{ fontSize: 14 }}>refresh</span> Recalculate
+        <button
+          className="btn-ghost"
+          style={{ padding: '8px 16px', display: 'flex', alignItems: 'center', gap: 6 }}
+          onClick={() => fetchHealth(true)}
+          disabled={recalculating}
+        >
+          <span
+            className="material-symbols-outlined"
+            style={{ fontSize: 14, transition: 'transform 0.3s', transform: recalculating ? 'rotate(360deg)' : 'none' }}
+          >refresh</span>
+          {recalculating ? 'Recalculating...' : 'Recalculate'}
         </button>
       </div>
 
@@ -121,7 +152,7 @@ export default function HealthPage() {
               {getScoreLabel(healthScore)}
             </p>
             <p className="text-body-sm" style={{ color: 'var(--text-tertiary)', textAlign: 'center', marginTop: 4 }}>
-              Your financial health is above average
+              {healthScore >= 60 ? 'Your financial health is above average' : healthScore >= 40 ? 'Your financial health needs attention' : 'Your financial health needs urgent attention'}
             </p>
           </div>
 
@@ -134,8 +165,8 @@ export default function HealthPage() {
                   <span className="text-body-sm">{m.label.split(' ')[0]}</span>
                   <span className="text-label-sm" style={{
                     padding: '2px 6px', borderRadius: 'var(--radius-xs)', fontWeight: 500,
-                    background: m.status === 'warning' ? 'rgba(245, 158, 11, 0.1)' : 'rgba(62, 222, 178, 0.1)',
-                    color: m.status === 'warning' ? 'var(--warning)' : 'var(--secondary)',
+                    background: m.status === 'warning' || m.status === 'critical' ? 'rgba(245, 158, 11, 0.1)' : 'rgba(62, 222, 178, 0.1)',
+                    color: m.status === 'warning' || m.status === 'critical' ? 'var(--warning)' : 'var(--secondary)',
                     textTransform: 'capitalize',
                   }}>{m.status}</span>
                 </div>

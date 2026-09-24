@@ -1,8 +1,13 @@
 import { NextResponse } from 'next/server';
 import { processAgenticMessage } from '../../../src/engine/langGraphOrchestrator.js';
 import { extractAndSaveMemory } from '../../../src/engine/memoryEngine.js';
-import { ensureMasterUser } from '../../../src/db/userRepository.js';
+import { ensureMasterUser, MASTER_USER_ID } from '../../../src/db/userRepository.js';
 import { ensureMemoryDocument } from '../../../src/db/memoryRepository.js';
+import {
+  createSession,
+  appendMessage,
+  generateSessionTitle,
+} from '../../../src/lib/repositories/sessionRepository.js';
 
 /**
  * POST /api/chat
@@ -10,26 +15,33 @@ import { ensureMemoryDocument } from '../../../src/db/memoryRepository.js';
  * Main entry point for the FinPilot Agentic AI Pipeline.
  * Powered by LangGraph + Gemini with ChatGPT-style memory.
  * 
+ * Now session-aware: persists full conversation history in MongoDB.
+ * 
  * Flow:
  * 1. Ensure master user & memory document exist (auto-seed on first call)
- * 2. Process message through LangGraph (with memory-injected system prompt)
- * 3. Trigger background memory extraction from the conversation
- * 4. Return AI response
+ * 2. Create or continue a session
+ * 3. Append the user's message to the session
+ * 4. Process message through LangGraph (with memory-injected system prompt)
+ * 5. Append the AI response to the session
+ * 6. Trigger background memory extraction
+ * 7. Return AI response + sessionId
  * 
  * Request Body:
  * {
  *   input: string,                // Required: the user's natural language query
+ *   sessionId?: string,           // Optional: continue an existing session
  *   conversationHistory?: Array,  // Optional: previous messages for context
  * }
  * 
  * Response:
  * {
  *   type: 'report' | 'error',
+ *   sessionId: string,            // The session this message belongs to
  *   response: {
  *     title: string,
- *     text: string,          // Full markdown response from the AI
- *     toolsUsed: Array,      // Tools that were invoked during processing
- *     uiComponent?: object,  // Interactive form schema (if requested by AI)
+ *     text: string,
+ *     toolsUsed: Array,
+ *     uiComponent?: object,
  *     timestamp: number,
  *   },
  * }
@@ -53,7 +65,7 @@ async function ensureDbInit() {
 export async function POST(request) {
   try {
     const body = await request.json();
-    const { input, conversationHistory } = body;
+    const { input, sessionId: incomingSessionId, conversationHistory } = body;
 
     if (!input) {
       return NextResponse.json(
@@ -65,22 +77,56 @@ export async function POST(request) {
     // Ensure database is initialized on first call
     await ensureDbInit();
 
+    // ── Session management ──
+    let sessionId = incomingSessionId;
+    const userInput = typeof input === 'string' ? input : JSON.stringify(input);
+
+    // Create a new session if none provided
+    if (!sessionId) {
+      sessionId = `sess_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      const title = generateSessionTitle(userInput);
+      await createSession(MASTER_USER_ID, sessionId, {
+        title,
+        originalQuery: userInput,
+      });
+    }
+
+    // Append the user's message to the session
+    try {
+      await appendMessage(sessionId, { role: 'user', text: userInput });
+    } catch (err) {
+      console.warn('[Chat API] Failed to save user message:', err.message);
+    }
+
     // Process through the LangGraph Agentic Pipeline
     const result = await processAgenticMessage(
-      typeof input === 'string' ? input : JSON.stringify(input),
+      userInput,
       conversationHistory || []
     );
 
-    // Trigger background memory extraction (don't await — fire and forget)
-    const aiResponseText = result?.response?.text || '';
-    const userInput = typeof input === 'string' ? input : JSON.stringify(input);
+    // Append the AI response to the session
+    const aiText = result?.response?.text || 'Processed successfully.';
+    const toolsUsed = result?.response?.toolsUsed || [];
+    try {
+      await appendMessage(sessionId, {
+        role: 'system',
+        text: aiText,
+        toolsUsed,
+      });
+    } catch (err) {
+      console.warn('[Chat API] Failed to save AI message:', err.message);
+    }
 
-    // Run memory extraction asynchronously so it doesn't delay the response
-    extractAndSaveMemory(userInput, aiResponseText).catch(err => {
+    // Trigger background memory extraction (don't await — fire and forget)
+    extractAndSaveMemory(userInput, aiText).catch(err => {
       console.error('[Chat API] Background memory extraction failed:', err.message);
     });
 
-    return NextResponse.json(result);
+    // Return the result with the sessionId so frontend can continue this session
+    return NextResponse.json({
+      ...result,
+      sessionId,
+    });
 
   } catch (error) {
     console.error('API /api/chat Error:', error);
@@ -90,3 +136,4 @@ export async function POST(request) {
     );
   }
 }
+

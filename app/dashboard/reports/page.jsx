@@ -68,7 +68,7 @@ export default function ReportsPage() {
           </div>
         </div>
         <div style={{ display: 'flex', gap: 'var(--space-sm)' }}>
-          <button className="btn-ghost" style={{ padding: '8px 16px' }}><span className="material-symbols-outlined" style={{ fontSize: 14 }}>download</span> Export PDF</button>
+          <button onClick={() => window.print()} className="btn-ghost" style={{ padding: '8px 16px' }}><span className="material-symbols-outlined" style={{ fontSize: 14 }}>download</span> Export PDF</button>
           <button onClick={generateReport} disabled={generating} className="btn-primary" style={{ padding: '8px 16px', opacity: generating ? 0.6 : 1, cursor: generating ? 'not-allowed' : 'pointer' }}>
             {generating ? <><span className="material-symbols-outlined animate-spin" style={{ fontSize: 14 }}>progress_activity</span> Generating...</> : <>Generate Report</>}
           </button>

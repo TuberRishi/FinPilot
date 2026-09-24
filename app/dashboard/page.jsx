@@ -109,9 +109,9 @@ export default function DashboardHome() {
   ];
 
   const marketItems = [
-    { label: market?.nifty?.label || 'NIFTY 50', value: market?.nifty?.value || '23,456.20', change: market?.nifty?.change || '+0.8%', up: market?.nifty?.up !== false },
-    { label: market?.sensex?.label || 'SENSEX', value: market?.sensex?.value || '76,543.85', change: market?.sensex?.change || '+0.6%', up: market?.sensex?.up !== false },
-    { label: market?.gold?.label || 'USD/INR', value: market?.gold?.value || '₹83.25', change: market?.gold?.change || '-0.2%', up: market?.gold?.up ?? false },
+    { label: market?.nifty?.label || 'NIFTY 50', value: market?.nifty?.value || '—', change: market?.nifty?.change || '', up: market?.nifty?.up !== false },
+    { label: market?.sensex?.label || 'SENSEX', value: market?.sensex?.value || '—', change: market?.sensex?.change || '', up: market?.sensex?.up !== false },
+    { label: market?.gold?.label || 'USD/INR', value: market?.gold?.value || '—', change: market?.gold?.change || '', up: market?.gold?.up ?? true },
   ];
 
   return (

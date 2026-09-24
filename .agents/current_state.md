@@ -1,37 +1,47 @@
 # FinPilot AI — Current State
 
-## Status: ✅ Stitch Design System Full Implementation COMPLETE
+## Status: ✅ All Backend Integration Phases COMPLETE
 
 ## Completed (Sep 24, 2026)
 
-### Full Stitch Implementation — All Items Done
-- **Icon Migration:** ✅ All Lucide → Material Symbols Outlined (zero lucide-react imports)
-- **FinPilotLogo SVG:** ✅ Custom vector mark in `components/common/FinPilotLogo.jsx`
-- **Login:** ✅ Eye toggle (visibility/visibility_off), encrypted session badge
-- **Onboarding:** ✅ 3-step stepper, live expense calculator (Projected Outflow strip)
-- **Dashboard Home:** ✅ 5:7 grid (4 Quick Actions + 3 Milestones), dual-gradient progress bars, live Market Ticker via `/api/market`
-- **Health (Financial Wellness):** ✅ 5:7 split, Composite Engine ring dial with FIN-V3.8, 2×2 Pillar Diagnostics grid, 6-month trajectory chart
-- **Reports:** ✅ Master-detail layout, FIN-RPT document ID, Model Synthesis card (99.4% confidence), SEBI compliance footer
-- **Goals:** ✅ Dual-gradient progress bars (primary-container → secondary), 4 metric cards, 3-column grid
-- **Portfolio:** ✅ Drift Analysis modal with allocation comparison table + rebalancing tip
-- **Settings:** ✅ Country flag emojis (🇮🇳🇺🇸🇪🇺🇬🇧), checkmark on active risk button (tertiary color), savings rate badge strip
+### Phase 1: Dead Code Cleanup ✅
+- Deleted 3 orphaned components: WorkflowTimeline, DecisionReport, DataCollectionForm
 
-### Design Tokens
-- Stitch color system in `app/globals.css` (CSS custom properties)
-- Typography: Geist (headings), Inter (body) via Google Fonts
-- Icons: Google Material Symbols Outlined (font-based, loaded via `app/layout.jsx`)
+### Phase 2: Financial Wellness Backend ✅
+- Created `app/api/health/route.js` — Live composite score from MongoDB
+- Wired `app/dashboard/health/page.jsx` to API with animated ring + Recalculate
 
-## Architecture (Unchanged)
+### Phase 3: Onboarding Single-User Fix ✅
+- Rewrote `app/api/user/onboarding/route.js` — No more 401 Unauthorized
+- Uses ensureMasterUser() + updateUserProfile() with correct schema fields
+
+### Phase 4: Reports PDF Export ✅
+- Wired "Export PDF" button → window.print()
+- Added @media print rules to globals.css
+
+### Phase 5: Historical Chat Sessions ✅
+- **Backend:**
+  - `src/lib/repositories/sessionRepository.js` — Added messages array, appendMessage(), getSessionWithMessages(), generateSessionTitle()
+  - `app/api/sessions/route.js` — GET with sessionId returns full history; GET without returns list; default userId=master_user
+  - `app/api/chat/route.js` — Now session-aware: auto-creates sessions, appends user+AI messages, returns sessionId
+- **Frontend:**
+  - `components/workspace/SessionDrawer.jsx` — NEW: ChatGPT-style slide-out drawer with time-grouped sessions (Today/Yesterday/This Week/Earlier), delete per session, active highlighting
+  - `app/dashboard/workspace/page.jsx` — Integrated session state: history toggle (☰ button), "New Chat" button (✎), load historical sessions, auto-persist conversations
+
+### Design System (Unchanged from Stitch)
+- All CSS custom properties in app/globals.css untouched
+- New @media print rules added at end of file (screen display unaffected)
+- SessionDrawer uses existing Stitch tokens (--bg-card, --border-subtle, --primary-container, etc.)
+
+## Architecture
 - **Stack:** Next.js 15 App Router, React, JavaScript, Vanilla CSS, Recharts, Framer Motion
-- **AI Engine:** LangGraph orchestrator with Google Gemini (gemini-3.6-flash) + 19 MCP tools
-- **Database:** MongoDB (localhost:27017/finpilot)
+- **AI Engine:** LangGraph orchestrator with Google Gemini (gemini-3.6-flash) + 20 MCP tools
+- **Database:** MongoDB (localhost:27017/finpilot) — sessions collection now stores full message history
 - **Auth:** Single-user mode (master_user)
 
 ## Build Status
 - `npm run build` passes with exit code 0
-- All pages compile as static (○) or dynamic (ƒ) correctly
+- All 33 pages compile correctly
 
 ## Immediate Next Steps
-1. Visual QA by user — verify all pages match Stitch prototypes
-2. Consider removing `lucide-react` from `package.json` since it's no longer used
-3. Continue with PCRE research integration
+1. **Mobile Responsiveness Overhaul** — waiting for user design guidance

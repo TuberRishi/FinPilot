@@ -1,15 +1,20 @@
 import { NextResponse } from 'next/server';
+import { execSync } from 'child_process';
+import path from 'path';
 
 let cachedMarketData = null;
 let lastFetchTime = 0;
 
-const defaultMarketData = {
-  nifty: { label: 'NIFTY 50', value: '23,456.20', change: '+0.8%', up: true },
-  sensex: { label: 'SENSEX', value: '76,543.85', change: '+0.6%', up: true },
-  gold: { label: 'USD/INR', value: '₹83.25', change: '-0.2%', up: false },
-  updatedAt: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
-};
-
+/**
+ * GET /api/market
+ * 
+ * Fetches LIVE market data using Python yfinance.
+ * All data is real — zero mock/hardcoded values.
+ * 
+ * - First load: fetches fresh data via yfinance
+ * - Subsequent loads: returns cache (5 min TTL)
+ * - ?refresh=true: forces a fresh fetch (for the refresh button)
+ */
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
   const forceRefresh = searchParams.get('refresh') === 'true';
@@ -21,48 +26,60 @@ export async function GET(request) {
   }
 
   try {
-    const symbols = ['^NSEI', '^BSESN'];
-    const results = await Promise.all(
-      symbols.map(async (sym) => {
-        const res = await fetch(
-          `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?interval=1d&range=2d`,
-          { headers: { 'User-Agent': 'Mozilla/5.0' }, next: { revalidate: 300 } }
-        );
-        if (!res.ok) throw new Error(`Yahoo API ${res.status}`);
-        const json = await res.json();
-        const meta = json?.chart?.result?.[0]?.meta;
-        const price = meta?.regularMarketPrice || 0;
-        const prevClose = meta?.chartPreviousClose || meta?.previousClose || price;
-        const changePct = prevClose > 0 ? ((price - prevClose) / prevClose) * 100 : 0;
-        return { symbol: sym, price, changePct };
-      })
-    );
+    // Call Python yfinance script
+    const scriptPath = path.join(process.cwd(), 'scripts', 'fetch_market.py');
+    const output = execSync(`python "${scriptPath}"`, {
+      timeout: 15000,
+      encoding: 'utf-8',
+    }).trim();
+
+    const raw = JSON.parse(output);
 
     cachedMarketData = {
       nifty: {
         label: 'NIFTY 50',
-        value: results[0]?.price?.toLocaleString('en-IN', { maximumFractionDigits: 2 }) || '23,456.20',
-        change: `${results[0]?.changePct >= 0 ? '+' : ''}${results[0]?.changePct?.toFixed(2)}%`,
-        up: results[0]?.changePct >= 0,
+        value: formatPrice(raw.nifty?.price),
+        change: formatChange(raw.nifty?.changePct),
+        up: (raw.nifty?.changePct ?? 0) >= 0,
       },
       sensex: {
         label: 'SENSEX',
-        value: results[1]?.price?.toLocaleString('en-IN', { maximumFractionDigits: 2 }) || '76,543.85',
-        change: `${results[1]?.changePct >= 0 ? '+' : ''}${results[1]?.changePct?.toFixed(2)}%`,
-        up: results[1]?.changePct >= 0,
+        value: formatPrice(raw.sensex?.price),
+        change: formatChange(raw.sensex?.changePct),
+        up: (raw.sensex?.changePct ?? 0) >= 0,
       },
-      gold: { label: 'USD/INR', value: '₹83.25', change: '-0.2%', up: false },
+      gold: {
+        label: 'USD/INR',
+        value: formatPrice(raw.usdinr?.price, '₹'),
+        change: formatChange(raw.usdinr?.changePct),
+        up: (raw.usdinr?.changePct ?? 0) >= 0,
+      },
       updatedAt: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
     };
     lastFetchTime = now;
 
     return NextResponse.json({ data: cachedMarketData, cached: false });
   } catch (error) {
-    // Fallback to previous cache or Stitch prototype defaults
+    console.error('[Market API] yfinance fetch failed:', error.message);
     return NextResponse.json({
-      data: cachedMarketData || defaultMarketData,
+      data: cachedMarketData || {
+        nifty: { label: 'NIFTY 50', value: 'Unavailable', change: 'N/A', up: true },
+        sensex: { label: 'SENSEX', value: 'Unavailable', change: 'N/A', up: true },
+        gold: { label: 'USD/INR', value: 'Unavailable', change: 'N/A', up: true },
+        updatedAt: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+      },
       cached: true,
       error: true,
     });
   }
+}
+
+function formatPrice(price, prefix = '') {
+  if (price == null) return 'Unavailable';
+  return `${prefix}${price.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+}
+
+function formatChange(changePct) {
+  if (changePct == null) return 'N/A';
+  return `${changePct >= 0 ? '+' : ''}${changePct.toFixed(2)}%`;
 }
