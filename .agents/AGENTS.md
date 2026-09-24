@@ -5,7 +5,7 @@ You are acting as the Main Manager Agent for this Next.js (App Router) project.
 ## Project Guidelines
 - **Master Plan**: Always read `.agents/master_plan.md` to understand the overarching project goals.
 - **Current State**: Always read `.agents/current_state.md` at the very beginning of a new session to understand exactly where the project left off, current bugs, recent updates, and immediate next steps.
-- **Stack**: Next.js (App Router), React, JavaScript, Vanilla CSS, Recharts, Framer Motion, LangGraph, LangChain, Google Gemini (gemini-2.5-flash).
+- **Stack**: Next.js (App Router), React, JavaScript, Vanilla CSS, Recharts, Framer Motion, LangGraph, LangChain, Google Gemini (gemini-3.6-flash).
 - **Workflow**: Always verify UI changes and run `npm run build` to ensure the project compiles correctly before completing tasks.
 - **Persistent Memory & Reactivity**: This is a STRICT REQUIREMENT to prevent memory loss across conversations. You must **autonomously** update the `.agents/` files whenever relevant changes occur. Do NOT wait for the user to ask you to update them.
   - `master_plan.md` & `current_state.md`: Update when completing major milestones, finishing a phase, or when plans change.
@@ -31,7 +31,7 @@ You are acting as the Main Manager Agent for this Next.js (App Router) project.
 - **Simple questions**: Explaining code, describing architecture → answer directly.
 
 ## Key Architecture Notes
-- **Agentic AI Engine**: The LangGraph orchestrator (`src/engine/langGraphOrchestrator.js`) uses a ReAct agent pattern with Google Gemini (gemini-2.5-flash) and 19 MCP-style tools (including 4 Live DB tools).
+- **Agentic AI Engine**: The LangGraph orchestrator (`src/engine/langGraphOrchestrator.js`) uses a ReAct agent pattern with Google Gemini (gemini-3.6-flash) and 19 MCP-style tools (including 4 Live DB tools).
 - **Memory System**: Dual-Tier memory. Short-term context is dynamically built into the system prompt; Long-term facts are persisted in `src/db/memoryRepository.js`.
 - **Single-User Mode**: Auth and multi-tenant complexity is removed. All operations default to `master_user`.
 - **Tool Bridge**: `src/engine/langchainToolBridge.js` converts tools to LangChain-compatible `DynamicStructuredTool` instances.

@@ -21,7 +21,7 @@
 | **Phase 6** | Auth & Route Protection | **Completed ✅** | JWT cookie authentication & [middleware.js](file:///c:/Users/Tuber/OneDrive/Documents/College%20Project/middleware.js) |
 | **Phase 7** | Onboarding, Profile & Generative UI | **Completed ✅** | Interactive dynamic forms inline in chat ([InteractiveUI.jsx](file:///c:/Users/Tuber/OneDrive/Documents/College%20Project/components/workspace/InteractiveUI.jsx)) |
 | **Phase 8** | Single-User & Dual-Tier Memory | **Completed ✅** | `master_user` architecture, ChatGPT-style memory repo ([memoryRepository.js](file:///c:/Users/Tuber/OneDrive/Documents/College%20Project/src/db/memoryRepository.js)) |
-| **Phase 9** | Causal Intelligence (PCRE) | **In Progress ⏳** | Causal Ripple Simulator tool integrated; Paper drafting & backtest experiments pending |
+| **Phase 9** | Causal Intelligence (PCRE) | **Completed ✅** | Tool integrated, backtests & human eval verified, IEEE paper submitted (results in Nov '26) |
 | **Phase 10** | Dashboard Wiring & UI Polish | **Completed ✅** | Home stats, goals, and portfolio wired to live MongoDB data |
 | **Phase 11** | Notifications & Monthly Reports | **Completed ✅** | Reactive macro-shock pipeline, Topbar bell alerts, AI monthly reports |
 
@@ -483,15 +483,16 @@ flowchart TD
     end
 ```
 
-### Current Status of Phase 9:
-1. **Tool Integration Complete**: `causalRippleSimulator.tool.js` is fully registered and bridged to LangGraph.
-2. **Current Active Experimental Work**:
-   - **Study 1 (Empirical Backtesting)**: Executing `src/lib/pcre/runExperiments.js` against 3 historical Indian market shock events:
-     - *2022 RBI Rate Hikes* (+250 bps cumulative)
-     - *2022 Crude Oil Spike* ($120/barrel geopolitical shock)
-     - *2023 FII Outflow Cycle*
-   - **Study 2 (Human Evaluation)**: Testing probabilistic Monte Carlo explanations vs. deterministic single-path explanations for user trust and clarity.
-   - **Paper Drafting**: Drafting the academic paper according to the locked specification in [PCRE_Research_Spec.md](file:///c:/Users/Tuber/OneDrive/Documents/College%20Project/PCRE_Research_Spec.md).
+### Status of Phase 9: COMPLETED ✅
+1. **Tool Integration Complete**: `causalRippleSimulator.tool.js` is fully registered as Tool #16, bridged to Gemini ReAct agent, and wired into `/api/cron/process-news`.
+2. **Experimental Validation Complete**:
+   - **Study 1 (Empirical Backtesting)**: Tested against 3 historical Indian market shock events (May 2022 RBI Rate Hike, CY 2022 FII Outflow, April 2020 Oil Crash) achieving 62.5% directional accuracy.
+   - **Study 2 (Human Evaluation)**: $N=6$ active retail investors evaluated 5 market scenarios (30 paired judgments); Wilcoxon signed-rank test confirmed probabilistic explanations are statistically significantly more trustworthy (3.60 vs 3.07, $p < 0.05$), decision-useful (3.63 vs 3.03), and clear (3.90 vs 3.50).
+3. **Academic Paper Submission**:
+   - Paper Title: *"PCRE: Probabilistic Causal Ripple Explainer for Financial Shocks"*
+   - Authors: Rushikesh Burankar, Prasad Ughade, Pranav Ashtankar, Ritanshu Singh, Prof. Ashish Talekar (G H Raisoni College of Engineering, Nagpur).
+   - **Venue**: Submitted to **IEEE Conference** (Notification & acceptance results expected in **November 2026**).
+   - Saved in repository: `PCRE_Research_Paper.tex` (IEEEtran LaTeX source) and `PCRE_Research_Paper.md`.
 
 ---
 
@@ -502,40 +503,30 @@ flowchart TD
     subgraph NEXT_STEPS["🚀 FinPilot Execution Roadmap"]
         direction TB
         
-        STEP1["🔬 STEP 1: Execute PCRE Empirical Experiments<br/>- Run node src/lib/pcre/runExperiments.js<br/>- Measure Directional Accuracy & Confidence Interval Coverage<br/>- Export backtest results to quantitative comparison tables"]
+        STEP1["🎨 STEP 1: Interactive Causal Visualizer<br/>- Add interactive SVG/Canvas node graph in /dashboard<br/>- Visually animate ripple propagation waves across 12 nodes<br/>- Allow users to click any macro factor to see real-time impact"]
         
-        STEP2["📝 STEP 2: Draft PCRE Academic Research Paper<br/>- Write Title, Abstract, and Introduction<br/>- Document Related Work (Differentiating vs FinRipple on 4 axes)<br/>- Detail Methodology (Graph G=(V,E), Monte Carlo Equation, Gemini Prompt)<br/>- Insert Study 1 Backtest and Study 2 User Evaluation Results"]
+        STEP2["📊 STEP 2: College Project Seminar Deck<br/>- Update presentation slides with IEEE paper submission details<br/>- Embed PCRE causal DAG architecture and backtest results<br/>- Prepare live demonstration workflow"]
         
-        STEP3["🎨 STEP 3: Frontend Causal Ripple Visualizer<br/>- Add interactive SVG/Canvas graph viewer in /dashboard<br/>- Visually animate shock waves across the 12 nodes when triggered<br/>- Enable retail users to visually inspect cause-and-effect paths"]
+        STEP3["📬 STEP 3: Track IEEE Conference Results<br/>- Monitor peer-review notifications in November 2026<br/>- Incorporate reviewer feedback into camera-ready manuscript"]
         
-        STEP4["🧪 STEP 4: Comprehensive QA & End-to-End Verification<br/>- Run full automated test suites (Phase 2 & Phase 3 scripts)<br/>- Verify live database CRUD for Goals, Portfolio, Memory, and Notifications<br/>- Execute npm run build to verify zero compilation regressions across all 31 routes"]
-        
-        STEP5["🚢 STEP 5: Deployment & Release Preparation<br/>- Package environment variables & documentation<br/>- Prepare demo presentation deck for college project review"]
+        STEP4["🧪 STEP 4: Comprehensive QA & End-to-End Verification<br/>- Verify live database CRUD for Goals, Portfolio, Memory, and Notifications<br/>- Ensure zero regression across all 31 Next.js routes"]
         
         STEP1 --> STEP2
         STEP2 --> STEP3
         STEP3 --> STEP4
-        STEP4 --> STEP5
     end
 ```
 
 ### Roadmap Action Items:
 
-1. **Step 1: Execute PCRE Experimental Scripts**:
-   - Run `node src/lib/pcre/runExperiments.js`.
-   - Validate that the Monte Carlo output generates the required metrics for Study 1 & Study 2.
-
-2. **Step 2: Draft Academic Paper (PCRE v1.0)**:
-   - Target: Student Conference / Workshop Track / arXiv preprint.
-   - Follow the 5-day writing plan in [PCRE_Research_Spec.md](file:///c:/Users/Tuber/OneDrive/Documents/College%20Project/PCRE_Research_Spec.md).
-   - Ensure the 4 locked differentiation axes against *FinRipple (Xu et al., ACL Findings 2025)* are explicitly articulated:
-     1. *Explanation for Lay Users vs. Price Prediction for Trading Desks*
-     2. *Explicit Auditable Graph vs. Black-Box RL Weights*
-     3. *Explicit Monte Carlo Probability Distributions vs. Point Predictions*
-     4. *NSE/BSE Indian Macro Context vs. Generic Global Scope*
-
-3. **Step 3: Build Interactive Causal Visualizer**:
+1. **Step 1: Interactive Causal Visualizer**:
    - Provide an intuitive graphical diagram in the UI where users can tap a macro shock node (e.g. "Crude Oil +15%") and watch the downstream ripple propagation light up affected sectors in real time.
+
+2. **Step 2: Seminar & Presentation Deck**:
+   - Update project presentation materials in `Presentations/` to highlight the completed PCRE system, the 20-tool agentic architecture, and the IEEE conference submission.
+
+3. **Step 3: Track IEEE Review Notification (November 2026)**:
+   - Monitor review feedback and prepare camera-ready updates for the conference proceedings.
 
 4. **Step 4: Continuous Build Audit**:
    - Execute `npm run build` regularly to guarantee zero syntax or bundling errors.

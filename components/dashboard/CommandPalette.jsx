@@ -3,25 +3,22 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  Search, LayoutDashboard, Compass, Target, PieChart, Heart, Settings,
-  FileText, ArrowRight, Command, Hash,
-} from 'lucide-react';
+// Icons: Material Symbols Outlined (Stitch design system)
 
 const routes = [
-  { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard, keywords: ['home', 'overview'] },
-  { label: 'AI Workspace', path: '/dashboard/workspace', icon: Compass, keywords: ['chat', 'finpilot', 'ai', 'agent'] },
-  { label: 'Financial Goals', path: '/dashboard/goals', icon: Target, keywords: ['goals', 'sip', 'target', 'savings'] },
-  { label: 'Portfolio Intelligence', path: '/dashboard/portfolio', icon: PieChart, keywords: ['portfolio', 'investments', 'stocks', 'allocation'] },
-  { label: 'Financial Wellness', path: '/dashboard/health', icon: Heart, keywords: ['health', 'score', 'wellness'] },
-  { label: 'Decision Reports', path: '/dashboard/reports', icon: FileText, keywords: ['reports', 'analysis', 'decisions'] },
-  { label: 'Settings', path: '/dashboard/settings', icon: Settings, keywords: ['settings', 'profile', 'account', 'preferences'] },
+  { label: 'Dashboard', path: '/dashboard', icon: 'dashboard', keywords: ['home', 'overview'] },
+  { label: 'AI Workspace', path: '/dashboard/workspace', icon: 'explore', keywords: ['chat', 'finpilot', 'ai', 'agent'] },
+  { label: 'Financial Goals', path: '/dashboard/goals', icon: 'track_changes', keywords: ['goals', 'sip', 'target', 'savings'] },
+  { label: 'Portfolio Intelligence', path: '/dashboard/portfolio', icon: 'pie_chart', keywords: ['portfolio', 'investments', 'stocks', 'allocation'] },
+  { label: 'Financial Wellness', path: '/dashboard/health', icon: 'favorite', keywords: ['health', 'score', 'wellness'] },
+  { label: 'Decision Reports', path: '/dashboard/reports', icon: 'description', keywords: ['reports', 'analysis', 'decisions'] },
+  { label: 'Settings', path: '/dashboard/settings', icon: 'settings', keywords: ['settings', 'profile', 'account', 'preferences'] },
 ];
 
 const quickActions = [
-  { label: 'Ask FinPilot a question', path: '/dashboard/workspace', icon: Compass, keywords: ['ask', 'question'] },
-  { label: 'Add a new goal', path: '/dashboard/goals', icon: Target, keywords: ['add', 'new', 'goal', 'create'] },
-  { label: 'Check my health score', path: '/dashboard/health', icon: Heart, keywords: ['check', 'health'] },
+  { label: 'Ask FinPilot a question', path: '/dashboard/workspace', icon: 'explore', keywords: ['ask', 'question'] },
+  { label: 'Add a new goal', path: '/dashboard/goals', icon: 'track_changes', keywords: ['add', 'new', 'goal', 'create'] },
+  { label: 'Check my health score', path: '/dashboard/health', icon: 'favorite', keywords: ['check', 'health'] },
 ];
 
 export default function CommandPalette({ isOpen, onClose }) {
@@ -119,7 +116,7 @@ export default function CommandPalette({ isOpen, onClose }) {
               display: 'flex', alignItems: 'center', gap: '12px',
               padding: '16px 20px', borderBottom: '1px solid var(--border-subtle)',
             }}>
-              <Search size={18} style={{ color: 'var(--text-tertiary)', flexShrink: 0 }} />
+              <span className="material-symbols-outlined" style={{ fontSize: 18, color: 'var(--text-tertiary)', flexShrink: 0 }}>search</span>
               <input
                 ref={inputRef}
                 type="text"
@@ -169,12 +166,13 @@ export default function CommandPalette({ isOpen, onClose }) {
                         cursor: 'pointer', textAlign: 'left',
                       }}
                     >
-                      <Icon size={16} style={{
+                      <span className="material-symbols-outlined" style={{
+                        fontSize: 16,
                         color: isSelected ? 'var(--primary)' : 'var(--text-tertiary)',
                         flexShrink: 0,
-                      }} />
+                      }}>{item.icon}</span>
                       <span style={{ flex: 1 }}>{item.label}</span>
-                      {isSelected && <ArrowRight size={14} style={{ color: 'var(--text-tertiary)' }} />}
+                      {isSelected && <span className="material-symbols-outlined" style={{ fontSize: 14, color: 'var(--text-tertiary)' }}>arrow_forward</span>}
                     </button>
                   );
                 })

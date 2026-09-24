@@ -1,133 +1,152 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight, Brain, TrendingUp, Shield, Sparkles, Zap, BarChart3, Bot } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import FinPilotLogo from '../components/common/FinPilotLogo';
 
 export default function LandingPage() {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', position: 'relative', overflow: 'hidden' }}>
-      {/* Animated Background Orbs */}
-      <div className="orb orb-1" />
-      <div className="orb orb-2" />
-      <div className="orb orb-3" />
-
-      {/* Navigation */}
-      <header style={{
-        padding: '20px 48px', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-        position: 'relative', zIndex: 10, borderBottom: '1px solid var(--border-subtle)',
-        background: 'hsla(230, 25%, 6%, 0.8)', backdropFilter: 'blur(12px)',
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <div style={{
-            width: '36px', height: '36px', borderRadius: '10px',
-            background: 'linear-gradient(135deg, var(--primary), var(--accent))',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white',
-          }}>
-            <Sparkles size={18} />
+    <div style={{ display: 'flex', flexDirection: 'column', width: '100%', background: 'var(--bg-base)', color: 'var(--text-primary)', minHeight: '100vh' }}>
+      {/* ─── Sub-Nav (Stitch exact) ─── */}
+      <div style={{ width: '100%', borderBottom: '1px solid var(--border-subtle)', background: 'var(--bg-base)' }}>
+        <div style={{ maxWidth: 1152, margin: '0 auto', padding: '0 24px', height: 56, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <FinPilotLogo size={32} />
+            <span className="text-headline-sm" style={{ fontWeight: 600, letterSpacing: '-0.01em' }}>FinPilot</span>
           </div>
-          <span style={{ fontSize: '1.3rem', fontWeight: 700, fontFamily: 'var(--font-display)' }}>
-            Fin<span style={{ color: 'var(--primary)' }}>Pilot</span>
-          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+            <Link href="/login" className="text-label-md" style={{ color: 'var(--text-secondary)', padding: '4px 8px', transition: 'color var(--transition-fast)' }}>
+              Log In
+            </Link>
+            <Link href="/onboarding" className="btn-brand" style={{ padding: '6px 16px', borderRadius: 8, fontSize: 12 }}>
+              <span>Get Started</span>
+              <span className="material-symbols-outlined" style={{ fontSize: 14 }}>arrow_forward</span>
+            </Link>
+          </div>
         </div>
-        <nav style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-          <Link href="/dashboard" className="btn-ghost" style={{ padding: '10px 20px', fontSize: '0.9rem' }}>
-            Login
-          </Link>
-          <Link href="/dashboard" className="btn-primary" style={{ padding: '10px 20px', fontSize: '0.9rem' }}>
-            Get Started <ArrowRight size={16} />
-          </Link>
-        </nav>
-      </header>
+      </div>
 
-      {/* Hero Section */}
-      <main style={{
-        flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center',
-        justifyContent: 'center', textAlign: 'center', padding: '0 24px',
-        position: 'relative', zIndex: 1,
-      }}>
-        <div style={{ maxWidth: '850px' }} className={mounted ? 'animate-fadeIn' : ''}>
+      {/* ─── Hero Section (Stitch exact) ─── */}
+      <section style={{ width: '100%', paddingTop: 112, paddingBottom: 80, paddingLeft: 24, paddingRight: 24, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
+        <div style={{ maxWidth: 720, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
           {/* Status Badge */}
-          <div style={{
-            display: 'inline-flex', alignItems: 'center', gap: '8px',
-            background: 'var(--bg-glass)', padding: '8px 20px', borderRadius: 'var(--radius-full)',
-            border: '1px solid var(--border-subtle)', marginBottom: '32px',
-            fontSize: '0.85rem', color: 'var(--text-secondary)',
-            backdropFilter: 'blur(12px)',
-          }} className={mounted ? 'animate-fadeInDown' : ''}>
-            <span style={{
-              display: 'inline-block', width: '8px', height: '8px', borderRadius: '50%',
-              background: 'var(--success)', boxShadow: '0 0 12px var(--success)',
-            }} />
-            Powered by Agentic AI — 15 Financial Tools
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '4px 12px', borderRadius: 9999, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', marginBottom: 24 }}>
+            <span style={{ width: 8, height: 8, borderRadius: 9999, background: 'var(--secondary)', display: 'inline-block' }} className="animate-pulse" />
+            <span className="text-label-sm" style={{ color: 'var(--text-secondary)', letterSpacing: '0.03em' }}>Powered by Agentic AI · 20 Financial Tools</span>
           </div>
 
           {/* Headline */}
           <h1 style={{
-            fontSize: 'clamp(2.5rem, 5vw, 4.5rem)', marginBottom: '24px',
-            letterSpacing: '-0.03em', lineHeight: 1.05, fontWeight: 800,
-          }} className={mounted ? 'animate-fadeInUp' : ''}>
-            Your Money,{' '}
-            <br />
-            <span className="text-gradient">Fully Autonomous.</span>
+            fontFamily: 'var(--font-heading)', fontSize: 52, lineHeight: 1.1,
+            color: '#ffffff', fontWeight: 700, letterSpacing: '-0.03em',
+            marginBottom: 16, maxWidth: 600,
+          }}>
+            Your Money, Fully Autonomous.
           </h1>
 
           {/* Subtitle */}
-          <p style={{
-            fontSize: '1.2rem', color: 'var(--text-secondary)', marginBottom: '48px',
-            maxWidth: '600px', marginInline: 'auto', lineHeight: 1.7,
-          }} className={mounted ? 'animate-fadeInUp stagger-2' : ''} >
-            FinPilot is your AI-powered CFO. It reasons through tax laws, analyzes portfolios, 
-            and builds financial plans — all by itself.
+          <p className="text-body-lg" style={{ color: 'var(--text-secondary)', maxWidth: 560, lineHeight: 1.6, marginBottom: 32 }}>
+            FinPilot is your AI-powered CFO. It reasons through tax laws, analyzes portfolios, and builds financial plans — all by itself.
           </p>
 
-          {/* CTA Buttons */}
-          <div style={{ display: 'flex', gap: '16px', justifyContent: 'center', flexWrap: 'wrap' }}
-            className={mounted ? 'animate-fadeInUp stagger-3' : ''}>
-            <Link href="/dashboard/workspace" className="btn-primary" style={{ padding: '16px 32px', fontSize: '1.05rem' }}>
-              <Bot size={20} /> Launch AI Workspace
+          {/* CTAs */}
+          <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', justifyContent: 'center' }}>
+            <Link href="/dashboard/workspace" className="btn-brand" style={{ padding: '10px 24px' }}>
+              Launch AI Workspace
             </Link>
-            <Link href="/dashboard" className="btn-ghost" style={{ padding: '16px 32px', fontSize: '1.05rem' }}>
+            <Link href="/dashboard" className="btn-ghost" style={{ padding: '10px 24px' }}>
               View Dashboard
             </Link>
           </div>
         </div>
 
-        {/* Feature Cards */}
-        <div style={{
-          display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-          gap: '20px', marginTop: '80px', maxWidth: '1000px', width: '100%',
-        }}>
-          {[
-            { icon: Brain, title: 'Agentic Reasoning', desc: 'AI sub-agents collaborate to solve complex financial queries.', delay: '0.1s' },
-            { icon: Zap, title: '15 Financial Tools', desc: 'EMI, SIP, Tax, Portfolio, Insurance — all automated.', delay: '0.2s' },
-            { icon: TrendingUp, title: 'Live Market Data', desc: 'Real-time web search for market insights and news.', delay: '0.3s' },
-            { icon: Shield, title: 'Your Data, Private', desc: 'Everything stored locally in your private MongoDB.', delay: '0.4s' },
-          ].map((feat, i) => (
-            <div key={feat.title} className="glass-panel stat-card"
-              style={{ textAlign: 'left', opacity: mounted ? 1 : 0, animation: mounted ? `fadeInUp 0.6s var(--ease-out) ${feat.delay} forwards` : 'none' }}>
-              <div style={{
-                width: '44px', height: '44px', borderRadius: '12px',
-                background: 'var(--primary-soft)', display: 'flex',
-                alignItems: 'center', justifyContent: 'center', color: 'var(--primary)',
-                marginBottom: '16px', border: '1px solid var(--border-subtle)',
-              }}>
-                <feat.icon size={22} />
+        {/* ─── Terminal Mockup (Stitch exact) ─── */}
+        <div style={{ width: '100%', maxWidth: 896, marginTop: 64, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', borderRadius: 12, textAlign: 'left', overflow: 'hidden' }}>
+          {/* Terminal header */}
+          <div style={{ padding: '10px 16px', background: 'var(--bg-elevated)', borderBottom: '1px solid var(--border-subtle)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{ width: 10, height: 10, borderRadius: 9999, background: 'var(--border-subtle)' }} />
+              <div style={{ width: 10, height: 10, borderRadius: 9999, background: 'var(--border-subtle)' }} />
+              <div style={{ width: 10, height: 10, borderRadius: 9999, background: 'var(--border-subtle)' }} />
+              <span className="text-label-sm" style={{ color: 'var(--text-tertiary)', marginLeft: 8, fontFamily: 'var(--font-mono)' }}>finpilot-engine-v2.5 // agent-stream</span>
+            </div>
+            <span className="text-label-sm" style={{ color: 'var(--secondary)', fontFamily: 'var(--font-mono)', display: 'flex', alignItems: 'center', gap: 4 }}>
+              <span style={{ width: 6, height: 6, borderRadius: 9999, background: 'var(--secondary)' }} />
+              ACTIVE SESSION
+            </span>
+          </div>
+          {/* Terminal content */}
+          <div style={{ padding: 16, fontFamily: 'var(--font-mono)', fontSize: 12, lineHeight: '16px', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
+              <span style={{ color: 'var(--primary-brand)', fontWeight: 700 }}>query &gt;</span>
+              <span style={{ color: 'var(--text-primary)' }}>Optimize capital gains across my Zerodha portfolio for FY24-25 under Section 112A.</span>
+            </div>
+            <div style={{ padding: 12, borderRadius: 4, background: 'var(--bg-container-low)', border: '1px solid var(--border-subtle)', display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--text-primary)' }}>
+                <span className="material-symbols-outlined" style={{ fontSize: 16, color: 'var(--secondary)' }}>memory</span>
+                <span style={{ fontWeight: 500, color: '#ffffff' }}>Sub-agent orchestrator: TaxLawReasoner + QuantEngine</span>
               </div>
-              <h3 style={{ fontSize: '1.05rem', marginBottom: '8px', fontWeight: 600 }}>{feat.title}</h3>
-              <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', lineHeight: 1.6 }}>{feat.desc}</p>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+                <div style={{ background: 'var(--bg-elevated)', padding: '6px 8px', borderRadius: 4, border: '1px solid var(--border-subtle)', fontSize: 11, color: 'var(--text-tertiary)' }}>LTCG Harvestable: ₹1,14,200</div>
+                <div style={{ background: 'var(--bg-elevated)', padding: '6px 8px', borderRadius: 4, border: '1px solid var(--border-subtle)', fontSize: 11, color: 'var(--text-tertiary)' }}>Exemption Utilization: 88.4%</div>
+                <div style={{ background: 'var(--bg-elevated)', padding: '6px 8px', borderRadius: 4, border: '1px solid var(--border-subtle)', fontSize: 11, color: 'var(--text-tertiary)' }}>Tax Saved: ₹14,850</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── Feature Cards Grid (Stitch exact: 4 columns, Material Symbols) ─── */}
+      <section style={{ width: '100%', maxWidth: 1152, margin: '0 auto', padding: '16px 24px 96px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
+          {[
+            { icon: 'psychology', title: 'Agentic Reasoning', desc: 'AI sub-agents collaborate to solve complex financial queries.' },
+            { icon: 'bolt', title: '20 Financial Tools', desc: 'EMI, SIP, Tax, Portfolio, Insurance — all automated.' },
+            { icon: 'trending_up', title: 'Live Market Data', desc: 'Real-time web search for market insights and news.' },
+            { icon: 'shield', title: 'Your Data, Private', desc: 'Everything stored locally in your private MongoDB.' },
+          ].map((card, i) => (
+            <div key={i} style={{
+              background: 'var(--bg-card)', border: '1px solid var(--border-subtle)',
+              borderRadius: 8, padding: 16,
+              display: 'flex', flexDirection: 'column', alignItems: 'flex-start', textAlign: 'left',
+              transition: 'border-color var(--transition-fast)',
+            }}>
+              <div style={{
+                width: 40, height: 40, borderRadius: 8,
+                background: 'rgba(108, 99, 255, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                color: '#6C63FF', marginBottom: 16,
+              }}>
+                <span className="material-symbols-outlined" style={{ fontSize: 20 }}>{card.icon}</span>
+              </div>
+              <h3 className="text-headline-sm" style={{ fontWeight: 600, color: '#ffffff', marginBottom: 8 }}>{card.title}</h3>
+              <p className="text-body-md" style={{ color: 'var(--text-secondary)', lineHeight: 1.4 }}>{card.desc}</p>
             </div>
           ))}
         </div>
+      </section>
 
-        {/* Footer text */}
-        <p style={{ marginTop: '60px', marginBottom: '40px', color: 'var(--text-tertiary)', fontSize: '0.85rem' }}>
-          Built with Next.js, LangGraph, and Google Gemini · A College Project by Rishi
+      {/* ─── Metric Bar (Stitch exact) ─── */}
+      <section style={{ width: '100%', borderTop: '1px solid var(--border-subtle)', borderBottom: '1px solid var(--border-subtle)', background: 'var(--bg-card)', padding: '24px 0' }}>
+        <div style={{ maxWidth: 1152, margin: '0 auto', padding: '0 24px', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 24, textAlign: 'left' }}>
+          {[
+            { value: '< 320ms', label: 'Execution Latency', color: '#ffffff' },
+            { value: '100% Deterministic', label: 'Tax Form Calculation', color: 'var(--secondary)' },
+            { value: '20+ Built-in', label: 'Indian Quant Toolsets', color: '#ffffff' },
+            { value: 'Zero Cloud Leak', label: 'Local Encrypted Store', color: '#6C63FF' },
+          ].map((m, i) => (
+            <div key={i}>
+              <div className="text-headline-md" style={{ fontWeight: 600, color: m.color, fontFamily: 'var(--font-mono)' }}>{m.value}</div>
+              <div className="text-label-sm" style={{ color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.05em', marginTop: 2 }}>{m.label}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ─── Footer (Stitch exact) ─── */}
+      <footer style={{ width: '100%', padding: '48px 24px', textAlign: 'center' }}>
+        <p className="text-label-sm" style={{ color: 'var(--text-tertiary)', fontWeight: 400, letterSpacing: '0.03em', fontSize: 13 }}>
+          Built with Next.js, LangGraph, and Google Gemini · A College Project
         </p>
-      </main>
+      </footer>
     </div>
   );
 }

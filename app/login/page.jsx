@@ -2,15 +2,16 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Sparkles, ArrowRight, Loader2 } from 'lucide-react';
 import Link from 'next/link';
+import FinPilotLogo from '../../components/common/FinPilotLogo';
 
 export default function LoginPage() {
   const router = useRouter();
   const [isLogin, setIsLogin] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  
+  const [showPwd, setShowPwd] = useState(false);
+
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -31,16 +32,15 @@ export default function LoginPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
-      
+
       const data = await res.json();
-      
+
       if (!res.ok) {
         setError(data.error || 'Something went wrong');
         setLoading(false);
         return;
       }
-      
-      // Success! Redirect to dashboard with a hard reload to ensure middleware reads the new cookie
+
       window.location.href = '/dashboard';
     } catch (err) {
       setError('Network error. Please try again.');
@@ -49,129 +49,155 @@ export default function LoginPage() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden' }}>
-      {/* Background Orbs */}
-      <div className="orb orb-1" />
-      <div className="orb orb-2" />
-      
-      <div className="glass-panel animate-scaleIn" style={{
-        width: '100%', maxWidth: '420px', padding: '40px',
-        position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column',
+    <div style={{
+      minHeight: '100vh', width: '100%', background: 'var(--bg-base)',
+      display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center',
+      padding: '48px 16px',
+    }}>
+      <div style={{
+        width: '100%', maxWidth: 400, background: 'var(--bg-card)',
+        borderRadius: 12, padding: 40,
+        display: 'flex', flexDirection: 'column', alignItems: 'center',
       }}>
-        
-        {/* Logo */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '32px', justifyContent: 'center' }}>
-          <div style={{
-            width: '36px', height: '36px', borderRadius: '10px',
-            background: 'linear-gradient(135deg, var(--primary), var(--accent))',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white',
-          }}>
-            <Sparkles size={18} />
-          </div>
-          <span style={{ fontSize: '1.3rem', fontWeight: 700, fontFamily: 'var(--font-display)' }}>
-            Fin<span style={{ color: 'var(--primary)' }}>Pilot</span>
-          </span>
+        {/* Logo — Stitch exact */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 24 }}>
+          <FinPilotLogo size={28} />
+          <span className="text-headline-md" style={{ fontWeight: 600, letterSpacing: '-0.01em' }}>FinPilot</span>
         </div>
 
-        <h2 style={{ fontSize: '1.5rem', marginBottom: '8px', textAlign: 'center' }}>
-          {isLogin ? 'Welcome back' : 'Create your account'}
-        </h2>
-        <p style={{ color: 'var(--text-secondary)', textAlign: 'center', fontSize: '0.9rem', marginBottom: '32px' }}>
-          {isLogin ? 'Enter your details to access your workspace.' : 'Start your autonomous financial journey today.'}
-        </p>
+        {/* Heading */}
+        <div style={{ textAlign: 'center', width: '100%', marginBottom: 32 }}>
+          <h1 className="text-headline-lg" style={{ letterSpacing: '-0.01em', marginBottom: 8 }}>
+            {isLogin ? 'Welcome back' : 'Create your account'}
+          </h1>
+          <p className="text-body-md" style={{ color: 'var(--text-tertiary)' }}>
+            {isLogin ? 'Enter your details to access your workspace.' : 'Start your autonomous financial journey today.'}
+          </p>
+        </div>
 
+        {/* Error */}
         {error && (
           <div style={{
-            background: 'var(--danger-soft)', color: 'var(--danger)',
-            padding: '12px 16px', borderRadius: 'var(--radius-sm)',
-            fontSize: '0.85rem', marginBottom: '24px', textAlign: 'center',
-            border: '1px solid var(--danger)'
+            width: '100%', padding: '10px 12px', borderRadius: 8,
+            background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.3)',
+            color: 'var(--danger)', marginBottom: 20, textAlign: 'center',
           }}>
-            {error}
+            <span className="text-body-sm">{error}</span>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+        {/* Form — Stitch exact */}
+        <form onSubmit={handleSubmit} style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 20 }}>
           {!isLogin && (
-            <div>
-              <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '8px' }}>Full Name</label>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <label className="label" htmlFor="name">Full Name</label>
               <input
-                type="text"
-                required
+                id="name" type="text" required className="input"
                 value={formData.name}
                 onChange={e => setFormData({ ...formData, name: e.target.value })}
                 placeholder="Rishi"
-                style={{
-                  width: '100%', padding: '12px 16px', borderRadius: 'var(--radius-md)',
-                  background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)',
-                  color: 'var(--text-primary)', outline: 'none', transition: 'border-color 0.2s',
-                }}
-                onFocus={e => e.target.style.borderColor = 'var(--primary)'}
-                onBlur={e => e.target.style.borderColor = 'var(--border-subtle)'}
               />
             </div>
           )}
-          
-          <div>
-            <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '8px' }}>Email Address</label>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <label className="label" htmlFor="email">Email Address</label>
             <input
-              type="email"
-              required
+              id="email" type="email" required className="input"
+              style={{ borderRadius: 8 }}
               value={formData.email}
               onChange={e => setFormData({ ...formData, email: e.target.value })}
-              placeholder="rishi@example.com"
-              style={{
-                width: '100%', padding: '12px 16px', borderRadius: 'var(--radius-md)',
-                background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)',
-                color: 'var(--text-primary)', outline: 'none', transition: 'border-color 0.2s',
-              }}
-              onFocus={e => e.target.style.borderColor = 'var(--primary)'}
-              onBlur={e => e.target.style.borderColor = 'var(--border-subtle)'}
+              placeholder="name@company.com"
             />
           </div>
 
-          <div>
-            <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '8px' }}>Password</label>
-            <input
-              type="password"
-              required
-              value={formData.password}
-              onChange={e => setFormData({ ...formData, password: e.target.value })}
-              placeholder="••••••••"
-              style={{
-                width: '100%', padding: '12px 16px', borderRadius: 'var(--radius-md)',
-                background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)',
-                color: 'var(--text-primary)', outline: 'none', transition: 'border-color 0.2s',
-              }}
-              onFocus={e => e.target.style.borderColor = 'var(--primary)'}
-              onBlur={e => e.target.style.borderColor = 'var(--border-subtle)'}
-            />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <label className="label" htmlFor="password">Password</label>
+              {isLogin && (
+                <button type="button" className="text-label-sm" style={{ color: 'var(--primary)', cursor: 'pointer' }}>
+                  Forgot?
+                </button>
+              )}
+            </div>
+            <div style={{ position: 'relative' }}>
+              <input
+                id="password" type={showPwd ? 'text' : 'password'} required className="input"
+                style={{ paddingRight: 40, borderRadius: 8 }}
+                value={formData.password}
+                onChange={e => setFormData({ ...formData, password: e.target.value })}
+                placeholder="••••••••••••"
+              />
+              {/* Stitch eye toggle with Material Symbols */}
+              <button
+                type="button"
+                onClick={() => setShowPwd(!showPwd)}
+                aria-label="Toggle password visibility"
+                style={{
+                  position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)',
+                  padding: 2, color: 'var(--border-outline-variant)', cursor: 'pointer',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  transition: 'color var(--transition-fast)',
+                }}
+              >
+                <span className="material-symbols-outlined" style={{ fontSize: 18 }}>
+                  {showPwd ? 'visibility_off' : 'visibility'}
+                </span>
+              </button>
+            </div>
           </div>
 
-          <button type="submit" disabled={loading} className="btn-primary" style={{ width: '100%', justifyContent: 'center', marginTop: '8px' }}>
-            {loading ? <Loader2 size={18} className="animate-spin" /> : (
+          {/* Submit — Stitch exact */}
+          <button
+            type="submit" disabled={loading}
+            style={{
+              width: '100%', height: 40, marginTop: 8,
+              background: 'var(--primary-container)', color: 'var(--on-primary-container)',
+              borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center',
+              gap: 6, fontFamily: 'var(--font-heading)', fontSize: 14, fontWeight: 500,
+              border: 'none', cursor: loading ? 'not-allowed' : 'pointer',
+              opacity: loading ? 0.7 : 1, transition: 'opacity var(--transition-fast)',
+            }}
+          >
+            {loading ? (
               <>
-                {isLogin ? 'Sign In' : 'Create Account'}
-                <ArrowRight size={18} />
+                <span className="material-symbols-outlined animate-spin" style={{ fontSize: 16 }}>progress_activity</span>
+                <span>Authenticating...</span>
+              </>
+            ) : (
+              <>
+                <span>{isLogin ? 'Sign In' : 'Create Account'}</span>
+                <span className="material-symbols-outlined" style={{ fontSize: 16 }}>arrow_forward</span>
               </>
             )}
           </button>
         </form>
 
-        <div style={{ marginTop: '24px', textAlign: 'center', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-          {isLogin ? "Don't have an account? " : "Already have an account? "}
-          <button 
-            type="button"
-            onClick={() => { setIsLogin(!isLogin); setError(''); }}
-            style={{ color: 'var(--primary)', fontWeight: 600, textDecoration: 'underline', textUnderlineOffset: '4px' }}
-          >
-            {isLogin ? 'Sign up' : 'Log in'}
-          </button>
+        {/* Bottom actions — Stitch exact */}
+        <div style={{ marginTop: 32, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, width: '100%', textAlign: 'center' }}>
+          <p className="text-body-md" style={{ color: 'var(--text-tertiary)' }}>
+            {isLogin ? "Don't have an account? " : "Already have an account? "}
+            <button
+              type="button"
+              onClick={() => { setIsLogin(!isLogin); setError(''); }}
+              style={{ color: 'var(--primary)', cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: 4, marginLeft: 4 }}
+            >
+              {isLogin ? 'Sign up' : 'Log in'}
+            </button>
+          </p>
+          <Link href="/" className="text-body-sm" style={{ color: 'var(--border-outline-variant)', display: 'inline-flex', alignItems: 'center', gap: 4, transition: 'color var(--transition-fast)' }}>
+            <span className="material-symbols-outlined" style={{ fontSize: 14 }}>arrow_back</span>
+            <span>Back to home</span>
+          </Link>
         </div>
 
-        <Link href="/" style={{ marginTop: '24px', textAlign: 'center', fontSize: '0.8rem', color: 'var(--text-tertiary)', textDecoration: 'underline' }}>
-          Back to home
-        </Link>
+        {/* Security badge — Stitch exact */}
+        <div style={{ marginTop: 32, paddingTop: 24, width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, color: 'var(--border-outline-variant)' }}>
+          <span className="material-symbols-outlined" style={{ fontSize: 14 }}>lock</span>
+          <span className="text-label-sm" style={{ textTransform: 'uppercase', letterSpacing: '0.1em', fontSize: 10 }}>
+            End-to-End Encrypted Session
+          </span>
+        </div>
       </div>
     </div>
   );

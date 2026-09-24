@@ -1,8 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Settings, User, Shield, IndianRupee, Save, Loader2, CheckCircle2, AlertCircle, BrainCircuit } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+// Icons: Material Symbols Outlined (Stitch design system)
 
 const riskOptions = ['Conservative', 'Moderate', 'Aggressive'];
 const currencyOptions = ['INR', 'USD'];
@@ -14,39 +13,30 @@ function formatINR(num) {
 
 export default function SettingsPage() {
   const [profile, setProfile] = useState({
-    name: '',
-    email: '',
-    currency: 'INR',
-    riskTolerance: 'Moderate',
-    income: '',
-    expenses: '',
+    name: '', email: '', currency: 'INR', riskTolerance: 'Moderate', income: '', expenses: '',
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [toast, setToast] = useState(null); // { type: 'success'|'error', message }
+  const [toast, setToast] = useState(null);
   const [memory, setMemory] = useState(null);
 
-  // Fetch profile and memory on mount
   useEffect(() => {
     Promise.all([
       fetch('/api/profile').then(res => res.json()).catch(() => null),
-      fetch('/api/memory').then(res => res.json()).catch(() => null)
-    ])
-      .then(([profileData, memoryData]) => {
-        if (profileData && profileData.profile) {
-          setProfile({
-            name: profileData.profile.name || '',
-            email: profileData.profile.email || '',
-            currency: profileData.profile.currency || 'INR',
-            riskTolerance: profileData.profile.riskTolerance || 'Moderate',
-            income: profileData.profile.monthlyIncome || '',
-            expenses: profileData.profile.monthlyExpenses || '',
-          });
-        }
-        if (memoryData && memoryData.sections) {
-          setMemory(memoryData);
-        }
-      })
+      fetch('/api/memory').then(res => res.json()).catch(() => null),
+    ]).then(([profileData, memoryData]) => {
+      if (profileData?.profile) {
+        setProfile({
+          name: profileData.profile.name || '',
+          email: profileData.profile.email || '',
+          currency: profileData.profile.currency || 'INR',
+          riskTolerance: profileData.profile.riskTolerance || 'Moderate',
+          income: profileData.profile.monthlyIncome || '',
+          expenses: profileData.profile.monthlyExpenses || '',
+        });
+      }
+      if (memoryData?.sections) setMemory(memoryData);
+    })
       .catch(() => showToast('error', 'Failed to load data'))
       .finally(() => setLoading(false));
   }, []);
@@ -64,21 +54,15 @@ export default function SettingsPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           updates: {
-            name: profile.name,
-            email: profile.email,
-            currency: profile.currency,
+            name: profile.name, email: profile.email, currency: profile.currency,
             riskTolerance: profile.riskTolerance.toLowerCase(),
-            monthlyIncome: Number(profile.income),
-            monthlyExpenses: Number(profile.expenses),
+            monthlyIncome: Number(profile.income), monthlyExpenses: Number(profile.expenses),
           },
         }),
       });
       const data = await res.json();
-      if (data.profile) {
-        showToast('success', 'Profile updated successfully!');
-      } else {
-        showToast('error', data.error || 'Failed to update profile');
-      }
+      if (data.profile) showToast('success', 'Profile updated successfully!');
+      else showToast('error', data.error || 'Failed to update profile');
     } catch {
       showToast('error', 'Network error. Please try again.');
     } finally {
@@ -88,325 +72,181 @@ export default function SettingsPage() {
 
   if (loading) {
     return (
-      <div style={{
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        height: '60vh', color: 'var(--text-tertiary)', gap: '12px',
-      }}>
-        <Loader2 size={24} className="animate-spin" />
-        <span>Loading your profile...</span>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '60vh', color: 'var(--text-tertiary)', gap: 12 }}>
+        <span className="material-symbols-outlined animate-spin" style={{ fontSize: 20 }}>progress_activity</span>
+        <span className="text-body-md">Loading your profile...</span>
       </div>
     );
   }
 
+  const savingsAmount = profile.income && profile.expenses && Number(profile.income) > Number(profile.expenses)
+    ? Number(profile.income) - Number(profile.expenses) : 0;
+
   return (
-    <div style={{ maxWidth: '800px', margin: '0 auto' }}>
-      {/* Header */}
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
-        style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '32px' }}
-      >
-        <div style={{
-          width: '40px', height: '40px', borderRadius: '12px',
-          background: 'var(--primary-soft)', display: 'flex',
-          alignItems: 'center', justifyContent: 'center', color: 'var(--primary)',
-        }}>
-          <Settings size={20} />
+    <div className="page-container-narrow" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-lg)' }}>
+
+      {/* ─── Header ─── */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-md)' }}>
+        <div style={{ width: 36, height: 36, borderRadius: 'var(--radius-sm)', background: 'var(--bg-elevated)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-secondary)' }}>
+          <span className="material-symbols-outlined" style={{ fontSize: 18 }}>settings</span>
         </div>
         <div>
-          <h2 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 700 }}>Settings</h2>
-          <p style={{ margin: 0, color: 'var(--text-tertiary)', fontSize: '0.85rem' }}>
-            Manage your profile and financial preferences
-          </p>
+          <h1 className="text-headline-lg" style={{ letterSpacing: '-0.01em' }}>Settings</h1>
+          <p className="text-body-sm" style={{ color: 'var(--text-tertiary)' }}>Manage your profile and financial preferences</p>
         </div>
-      </motion.div>
+      </div>
 
-      {/* ── Personal Info Section ── */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, delay: 0.05 }}
-        className="glass-panel"
-        style={{ padding: '28px', marginBottom: '20px' }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '24px' }}>
-          <User size={18} style={{ color: 'var(--primary)' }} />
-          <h3 style={{ fontSize: '1rem', fontWeight: 600, margin: 0 }}>Personal Information</h3>
+      {/* ─── Personal Info ─── */}
+      <div className="card" style={{ padding: 'var(--space-lg)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)', marginBottom: 'var(--space-lg)' }}>
+          <span className="material-symbols-outlined" style={{ fontSize: 16, color: 'var(--text-secondary)' }}>person</span>
+          <h3 className="text-headline-sm" style={{ fontWeight: 600 }}>Personal Information</h3>
         </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
-          {/* Name */}
-          <div>
-            <label style={labelStyle}>Full Name</label>
-            <input
-              type="text"
-              value={profile.name}
-              onChange={e => setProfile({ ...profile, name: e.target.value })}
-              style={inputStyle}
-              placeholder="Your full name"
-            />
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-md)' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+            <label className="label">Full Name</label>
+            <input className="input" type="text" value={profile.name} onChange={e => setProfile({ ...profile, name: e.target.value })} placeholder="Your full name" />
           </div>
-          {/* Email (read-only) */}
-          <div>
-            <label style={labelStyle}>Email Address</label>
-            <input
-              type="email"
-              value={profile.email}
-              readOnly
-              style={{ ...inputStyle, opacity: 0.6, cursor: 'not-allowed' }}
-              title="Email cannot be changed"
-            />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+            <label className="label">Email Address</label>
+            <input className="input" type="email" value={profile.email} readOnly style={{ opacity: 0.5, cursor: 'not-allowed' }} title="Email cannot be changed" />
           </div>
         </div>
-      </motion.div>
+      </div>
 
-      {/* ── Financial Preferences Section ── */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, delay: 0.1 }}
-        className="glass-panel"
-        style={{ padding: '28px', marginBottom: '20px' }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '24px' }}>
-          <Shield size={18} style={{ color: 'var(--accent)' }} />
-          <h3 style={{ fontSize: '1rem', fontWeight: 600, margin: 0 }}>Financial Preferences</h3>
+      {/* ─── Financial Preferences ─── */}
+      <div className="card" style={{ padding: 'var(--space-lg)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)', marginBottom: 'var(--space-lg)' }}>
+          <span className="material-symbols-outlined" style={{ fontSize: 16, color: 'var(--text-secondary)' }}>shield</span>
+          <h3 className="text-headline-sm" style={{ fontWeight: 600 }}>Financial Preferences</h3>
         </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
-          {/* Currency */}
-          <div>
-            <label style={labelStyle}>Currency</label>
-            <select
-              value={profile.currency}
-              onChange={e => setProfile({ ...profile, currency: e.target.value })}
-              style={inputStyle}
-            >
-              {currencyOptions.map(c => (
-                <option key={c} value={c}>{c === 'INR' ? '🇮🇳 INR (₹)' : '🇺🇸 USD ($)'}</option>
-              ))}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-md)' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+            <label className="label">Currency</label>
+            <select className="input" value={profile.currency} onChange={e => setProfile({ ...profile, currency: e.target.value })} style={{ appearance: 'none', paddingRight: 32, position: 'relative' }}>
+              <option value="INR">🇮🇳 INR (₹)</option>
+              <option value="USD">🇺🇸 USD ($)</option>
+              <option value="EUR">🇪🇺 EUR (€)</option>
+              <option value="GBP">🇬🇧 GBP (£)</option>
             </select>
           </div>
-
-          {/* Risk Tolerance */}
-          <div>
-            <label style={labelStyle}>Risk Tolerance</label>
-            <div style={{ display: 'flex', gap: '8px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+            <label className="label">Risk Tolerance</label>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 4, background: 'var(--bg-base)', padding: 4, borderRadius: 'var(--radius-xs)' }}>
               {riskOptions.map(opt => {
                 const active = profile.riskTolerance === opt;
-                const colorMap = {
-                  Conservative: 'var(--success)',
-                  Moderate: 'var(--warning)',
-                  Aggressive: 'var(--danger)',
-                };
                 return (
-                  <button
-                    key={opt}
-                    onClick={() => setProfile({ ...profile, riskTolerance: opt })}
-                    style={{
-                      flex: 1, padding: '10px 0', borderRadius: 'var(--radius-md)',
-                      fontSize: '0.82rem', fontWeight: active ? 600 : 500,
-                      background: active ? `${colorMap[opt]}18` : 'var(--bg-elevated)',
-                      color: active ? colorMap[opt] : 'var(--text-secondary)',
-                      border: `1px solid ${active ? colorMap[opt] + '40' : 'var(--border-subtle)'}`,
-                      transition: 'all var(--transition-fast)',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {opt}
+                  <button key={opt} onClick={() => setProfile({ ...profile, riskTolerance: opt })} style={{
+                    padding: '6px 8px', borderRadius: 'var(--radius-xs)',
+                    fontFamily: 'var(--font-heading)', fontSize: 12, fontWeight: active ? 500 : 400,
+                    background: active ? 'var(--bg-elevated)' : 'transparent',
+                    color: active ? 'var(--tertiary, #ffb785)' : 'var(--text-tertiary)',
+                    transition: 'all var(--transition-fast)', cursor: 'pointer',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4,
+                  }}>
+                    <span>{opt}</span>
+                    {active && <span className="material-symbols-outlined" style={{ fontSize: 14 }}>check</span>}
                   </button>
                 );
               })}
             </div>
           </div>
         </div>
-      </motion.div>
+      </div>
 
-      {/* ── Income & Expenses Section ── */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, delay: 0.15 }}
-        className="glass-panel"
-        style={{ padding: '28px', marginBottom: '28px' }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '24px' }}>
-          <IndianRupee size={18} style={{ color: 'var(--success)' }} />
-          <h3 style={{ fontSize: '1rem', fontWeight: 600, margin: 0 }}>Income & Expenses</h3>
+      {/* ─── Income & Expenses ─── */}
+      <div className="card" style={{ padding: 'var(--space-lg)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)', marginBottom: 'var(--space-lg)' }}>
+          <span className="material-symbols-outlined" style={{ fontSize: 16, color: 'var(--text-secondary)' }}>currency_rupee</span>
+          <h3 className="text-headline-sm" style={{ fontWeight: 600 }}>Income &amp; Expenses</h3>
         </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
-          {/* Monthly Income */}
-          <div>
-            <label style={labelStyle}>Monthly Income (₹)</label>
-            <input
-              type="number"
-              value={profile.income}
-              onChange={e => setProfile({ ...profile, income: e.target.value })}
-              style={inputStyle}
-              placeholder="e.g. 75000"
-            />
-            {profile.income && (
-              <p style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', marginTop: '4px' }}>
-                ₹{formatINR(Number(profile.income))}/month
-              </p>
-            )}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-md)' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+            <label className="label">Monthly Income (₹)</label>
+            <input className="input" type="number" value={profile.income} onChange={e => setProfile({ ...profile, income: e.target.value })} placeholder="e.g. 75000" />
           </div>
-          {/* Monthly Expenses */}
-          <div>
-            <label style={labelStyle}>Monthly Expenses (₹)</label>
-            <input
-              type="number"
-              value={profile.expenses}
-              onChange={e => setProfile({ ...profile, expenses: e.target.value })}
-              style={inputStyle}
-              placeholder="e.g. 35000"
-            />
-            {profile.expenses && (
-              <p style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', marginTop: '4px' }}>
-                ₹{formatINR(Number(profile.expenses))}/month
-              </p>
-            )}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+            <label className="label">Monthly Expenses (₹)</label>
+            <input className="input" type="number" value={profile.expenses} onChange={e => setProfile({ ...profile, expenses: e.target.value })} placeholder="e.g. 35000" />
           </div>
         </div>
-
-        {/* Savings Preview */}
-        {profile.income && profile.expenses && Number(profile.income) > Number(profile.expenses) && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            style={{
-              marginTop: '20px', padding: '14px 18px', borderRadius: 'var(--radius-md)',
-              background: 'var(--success-soft)', border: '1px solid hsla(145, 65%, 45%, 0.2)',
-              display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-            }}
-          >
-            <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-              Monthly Savings Potential
+        {savingsAmount > 0 && (
+          <div style={{
+            marginTop: 'var(--space-md)', padding: '12px 16px',
+            borderRadius: 'var(--radius-sm)', background: 'var(--bg-elevated)',
+            display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--secondary)', flexShrink: 0 }} />
+              <span className="text-body-sm" style={{ color: 'var(--text-secondary)' }}>Monthly Savings Potential</span>
+              <span style={{ color: 'var(--text-tertiary)' }}>→</span>
+              <span className="text-label-md" style={{ fontWeight: 600, color: 'var(--secondary)' }}>₹{formatINR(savingsAmount)}</span>
+            </div>
+            <span className="text-label-sm" style={{ background: 'var(--bg-surface)', padding: '2px 8px', borderRadius: 'var(--radius-xs)', color: 'var(--secondary)', fontWeight: 500 }}>
+              {profile.income && Number(profile.income) > 0 ? Math.round((savingsAmount / Number(profile.income)) * 100) : 0}% rate
             </span>
-            <span style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--success)' }}>
-              ₹{formatINR(Number(profile.income) - Number(profile.expenses))}
-            </span>
-          </motion.div>
+          </div>
         )}
-      </motion.div>
+      </div>
 
-      {/* ── AI Memory Section ── */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, delay: 0.18 }}
-        className="glass-panel"
-        style={{ padding: '28px', marginBottom: '28px' }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
-          <BrainCircuit size={18} style={{ color: 'var(--primary)' }} />
-          <h3 style={{ fontSize: '1rem', fontWeight: 600, margin: 0 }}>AI Long-Term Memory</h3>
+      {/* ─── AI Memory ─── */}
+      <div className="card" style={{ padding: 'var(--space-lg)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)', marginBottom: 'var(--space-sm)' }}>
+          <span className="material-symbols-outlined" style={{ fontSize: 16, color: 'var(--text-secondary)' }}>psychology</span>
+          <h3 className="text-headline-sm" style={{ fontWeight: 600 }}>AI Long-Term Memory</h3>
         </div>
-        <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '24px', lineHeight: 1.5 }}>
-          This is what the AI remembers about you across chat sessions. It automatically updates this memory when you share new financial facts.
+        <p className="text-body-sm" style={{ color: 'var(--text-tertiary)', marginBottom: 'var(--space-md)', lineHeight: 1.5 }}>
+          What the AI remembers about you across sessions. It automatically updates when you share new financial facts.
         </p>
 
-        {memory && memory.sections ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        {memory?.sections ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-sm)' }}>
             {Object.entries(memory.sectionLabels || {}).map(([key, label]) => {
               const content = memory.sections[key];
               if (!content) return null;
               return (
-                <div key={key} style={{ background: 'var(--bg-elevated)', padding: '16px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
-                  <h4 style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{label}</h4>
-                  <p style={{ fontSize: '0.9rem', color: 'var(--text-primary)', whiteSpace: 'pre-wrap', lineHeight: 1.5, margin: 0 }}>
-                    {content}
-                  </p>
+                <div key={key} style={{ background: 'var(--bg-elevated)', padding: 'var(--space-md)', borderRadius: 'var(--radius-xs)', border: '1px solid var(--border-subtle)' }}>
+                  <h4 className="text-label-sm" style={{ color: 'var(--text-tertiary)', marginBottom: 'var(--space-xs)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{label}</h4>
+                  <p className="text-body-sm" style={{ color: 'var(--text-primary)', whiteSpace: 'pre-wrap', lineHeight: 1.5, margin: 0 }}>{content}</p>
                 </div>
               );
             })}
             {Object.values(memory.sections).every(val => !val) && (
-              <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-tertiary)', background: 'var(--bg-elevated)', borderRadius: 'var(--radius-md)' }}>
-                <p style={{ fontSize: '0.9rem', margin: 0 }}>The AI hasn't memorized any specific details about you yet. Start chatting to build your profile!</p>
+              <div style={{ padding: 24, textAlign: 'center', color: 'var(--text-tertiary)', background: 'var(--bg-elevated)', borderRadius: 'var(--radius-xs)' }}>
+                <p className="text-body-sm" style={{ margin: 0 }}>The AI hasn&apos;t memorized any details yet. Start chatting to build your profile!</p>
               </div>
             )}
           </div>
         ) : (
-          <div style={{ padding: '20px', textAlign: 'center', color: 'var(--text-tertiary)' }}>
-            <Loader2 size={20} className="animate-spin" style={{ margin: '0 auto 8px' }} />
-            <p style={{ fontSize: '0.85rem', margin: 0 }}>Loading memory...</p>
+          <div style={{ padding: 20, textAlign: 'center', color: 'var(--text-tertiary)' }}>
+            <span className="material-symbols-outlined animate-spin" style={{ fontSize: 18, display: 'block', margin: '0 auto 8px' }}>progress_activity</span>
+            <p className="text-body-sm" style={{ margin: 0 }}>Loading memory...</p>
           </div>
         )}
-      </motion.div>
+      </div>
 
-      {/* ── Save Button ── */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, delay: 0.2 }}
-        style={{ display: 'flex', justifyContent: 'flex-end' }}
-      >
-        <button
-          onClick={handleSave}
-          disabled={saving}
-          style={{
-            display: 'flex', alignItems: 'center', gap: '10px',
-            padding: '14px 32px', borderRadius: 'var(--radius-full)',
-            background: saving ? 'var(--bg-elevated)' : 'var(--primary)',
-            color: saving ? 'var(--text-tertiary)' : 'white',
-            fontSize: '0.9rem', fontWeight: 600,
-            boxShadow: saving ? 'none' : 'var(--shadow-glow-primary)',
-            transition: 'all var(--transition-fast)',
-            cursor: saving ? 'not-allowed' : 'pointer',
-          }}
-        >
-          {saving ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} />}
-          {saving ? 'Saving...' : 'Save Changes'}
+      {/* ─── Save Button ─── */}
+      <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+        <button onClick={handleSave} disabled={saving} className="btn-primary" style={{ padding: '10px 28px', opacity: saving ? 0.6 : 1, cursor: saving ? 'not-allowed' : 'pointer' }}>
+          {saving ? <><span className="material-symbols-outlined animate-spin" style={{ fontSize: 16 }}>progress_activity</span> Saving...</> : <><span className="material-symbols-outlined" style={{ fontSize: 16 }}>save</span> Save Changes</>}
         </button>
-      </motion.div>
+      </div>
 
-      {/* ── Toast Notification ── */}
-      <AnimatePresence>
-        {toast && (
-          <motion.div
-            initial={{ opacity: 0, y: 40, x: '-50%' }}
-            animate={{ opacity: 1, y: 0, x: '-50%' }}
-            exit={{ opacity: 0, y: 40, x: '-50%' }}
-            style={{
-              position: 'fixed', bottom: '32px', left: '50%',
-              padding: '14px 24px', borderRadius: 'var(--radius-full)',
-              background: toast.type === 'success' ? 'var(--success)' : 'var(--danger)',
-              color: 'white', fontSize: '0.88rem', fontWeight: 600,
-              display: 'flex', alignItems: 'center', gap: '10px',
-              boxShadow: '0 8px 32px hsla(0, 0%, 0%, 0.4)',
-              zIndex: 9999,
-            }}
-          >
-            {toast.type === 'success' ? <CheckCircle2 size={18} /> : <AlertCircle size={18} />}
-            {toast.message}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* ─── Toast ─── */}
+      {toast && (
+        <div style={{
+          position: 'fixed', bottom: 32, left: '50%', transform: 'translateX(-50%)',
+          padding: '10px 20px', borderRadius: 'var(--radius-sm)',
+          background: toast.type === 'success' ? 'var(--secondary-container)' : 'var(--danger)',
+          color: toast.type === 'success' ? 'var(--on-secondary-container)' : '#fff',
+          display: 'flex', alignItems: 'center', gap: 8,
+          fontFamily: 'var(--font-heading)', fontSize: 13, fontWeight: 500,
+          boxShadow: '0 8px 32px rgba(0,0,0,0.4)', zIndex: 9999,
+        }}>
+          {toast.type === 'success' ? <span className="material-symbols-outlined" style={{ fontSize: 16 }}>check_circle</span> : <span className="material-symbols-outlined" style={{ fontSize: 16 }}>error</span>}
+          {toast.message}
+        </div>
+      )}
     </div>
   );
 }
-
-/* ── Shared Styles ── */
-const labelStyle = {
-  display: 'block',
-  fontSize: '0.8rem',
-  fontWeight: 600,
-  color: 'var(--text-secondary)',
-  marginBottom: '8px',
-  textTransform: 'uppercase',
-  letterSpacing: '0.04em',
-};
-
-const inputStyle = {
-  width: '100%',
-  padding: '12px 16px',
-  borderRadius: 'var(--radius-md)',
-  background: 'var(--bg-elevated)',
-  border: '1px solid var(--border-subtle)',
-  color: 'var(--text-primary)',
-  fontSize: '0.9rem',
-  outline: 'none',
-  transition: 'border-color var(--transition-fast), box-shadow var(--transition-fast)',
-};

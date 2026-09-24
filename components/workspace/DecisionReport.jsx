@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Target, AlertCircle, Lightbulb, Zap, ChevronDown, ChevronUp } from 'lucide-react';
+// Icons: Material Symbols Outlined (Stitch design system)
 
 export default function DecisionReport({ report }) {
   const [expanded, setExpanded] = useState(false);
@@ -37,7 +37,7 @@ export default function DecisionReport({ report }) {
       {report.type === 'goal-planning' && report.feasibility && (
         <div style={{ margin: '0 24px 24px', padding: '16px', background: `${report.feasibility.color}15`, border: `1px solid ${report.feasibility.color}40`, borderRadius: 'var(--radius-sm)', display: 'flex', alignItems: 'center', gap: '16px' }}>
           <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: report.feasibility.color, color: 'var(--bg-base)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <Target size={20} />
+            <span className="material-symbols-outlined" style={{ fontSize: 20 }}>track_changes</span>
           </div>
           <div>
             <div style={{ fontSize: '0.85rem', color: 'var(--text-tertiary)', fontWeight: 500 }}>Feasibility Assessment</div>
@@ -60,14 +60,14 @@ export default function DecisionReport({ report }) {
             style={{ width: '100%', padding: '16px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'transparent', border: 'none', color: 'var(--text-primary)', fontWeight: 600, cursor: 'pointer' }}
           >
             Actionable Recommendations
-            {expanded ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+            {expanded ? <span className="material-symbols-outlined" style={{ fontSize: 20 }}>expand_less</span> : <span className="material-symbols-outlined" style={{ fontSize: 20 }}>expand_more</span>}
           </button>
           
           {expanded && (
             <div style={{ padding: '0 24px 24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
               {report.recommendations.map((rec, i) => (
                 <div key={i} style={{ display: 'flex', gap: '12px', background: 'var(--bg-elevated)', padding: '16px', borderRadius: 'var(--radius-sm)', borderLeft: `3px solid ${color}` }}>
-                  <Lightbulb size={20} color={color} style={{ flexShrink: 0 }} />
+                  <span className="material-symbols-outlined" style={{ fontSize: 20, color: color, flexShrink: 0 }}>lightbulb</span>
                   <div>
                     <div style={{ fontWeight: 600, color: 'var(--text-primary)', marginBottom: '4px' }}>{rec.action || rec.title}</div>
                     <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{rec.explanation || rec.description}</div>

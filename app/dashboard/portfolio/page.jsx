@@ -1,17 +1,13 @@
 'use client';
 
-import { PieChart as PieChartIcon, TrendingUp, TrendingDown, BarChart3, ShieldCheck, Plus, X, Loader2 } from 'lucide-react';
-import { PieChart, Pie, Cell, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
+// Icons: Material Symbols Outlined (Stitch design system)
+import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
 import { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 
 const typeOptions = ['Equity MF', 'Debt MF', 'Gold Bond', 'Debt', 'Stocks', 'PPF', 'FD', 'Other'];
 
-// Colors for pie chart allocation
 const allocationColors = [
-  'hsl(250, 80%, 65%)', 'hsl(170, 75%, 50%)', 'hsl(40, 95%, 55%)',
-  'hsl(220, 15%, 45%)', 'hsl(330, 70%, 55%)', 'hsl(200, 75%, 55%)',
-  'hsl(290, 65%, 60%)', 'hsl(15, 80%, 55%)',
+  '#8781ff', '#3edeb2', '#ffb785', '#918fa1', '#c4c0ff', '#00c297', '#db761f', '#e4e1ee',
 ];
 
 function formatINR(num) {
@@ -21,49 +17,23 @@ function formatINR(num) {
   return `₹${num}`;
 }
 
-const CustomTooltip = ({ active, payload }) => {
-  if (active && payload && payload.length) {
-    return (
-      <div style={{
-        background: 'var(--bg-elevated)', padding: '10px 14px',
-        borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)',
-        fontSize: '0.82rem',
-      }}>
-        <p style={{ fontWeight: 600 }}>{payload[0].payload.month || payload[0].name}</p>
-        <p style={{ color: payload[0].value >= 0 ? 'var(--success)' : 'var(--danger)' }}>
-          {payload[0].value >= 0 ? '+' : ''}{typeof payload[0].value === 'number' ? payload[0].value.toFixed(1) : payload[0].value}%
-        </p>
-      </div>
-    );
-  }
-  return null;
-};
-
 export default function PortfolioPage() {
-  const [mounted, setMounted] = useState(false);
   const [holdings, setHoldings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
+  const [showDrift, setShowDrift] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [newHolding, setNewHolding] = useState({
-    name: '', type: 'Equity MF', invested: '', current: '',
-  });
+  const [newHolding, setNewHolding] = useState({ name: '', type: 'Equity MF', invested: '', current: '' });
 
-  useEffect(() => {
-    setMounted(true);
-    fetchHoldings();
-  }, []);
+  useEffect(() => { fetchHoldings(); }, []);
 
   const fetchHoldings = async () => {
     try {
       const res = await fetch('/api/portfolio');
       const data = await res.json();
       setHoldings(data.holdings || []);
-    } catch (err) {
-      console.error('Failed to fetch portfolio:', err);
-    } finally {
-      setLoading(false);
-    }
+    } catch (err) { console.error('Failed to fetch portfolio:', err); }
+    finally { setLoading(false); }
   };
 
   const handleAddHolding = async () => {
@@ -73,10 +43,8 @@ export default function PortfolioPage() {
       const invested = Number(newHolding.invested);
       const current = Number(newHolding.current || newHolding.invested);
       const returnPct = invested > 0 ? Number(((current - invested) / invested * 100).toFixed(1)) : 0;
-
       const res = await fetch('/api/portfolio', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...newHolding, invested, current, returnPct }),
       });
       const data = await res.json();
@@ -85,37 +53,23 @@ export default function PortfolioPage() {
         setShowModal(false);
         setNewHolding({ name: '', type: 'Equity MF', invested: '', current: '' });
       }
-    } catch (err) {
-      console.error('Failed to add holding:', err);
-    } finally {
-      setSaving(false);
-    }
+    } catch (err) { console.error('Failed to add holding:', err); }
+    finally { setSaving(false); }
   };
 
   const handleDeleteHolding = async (holdingId) => {
     try {
-      await fetch('/api/portfolio', {
-        method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ holdingId }),
-      });
+      await fetch('/api/portfolio', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ holdingId }) });
       setHoldings(prev => prev.filter(h => h.holdingId !== holdingId));
-    } catch (err) {
-      console.error('Failed to delete holding:', err);
-    }
+    } catch (err) { console.error('Failed to delete holding:', err); }
   };
 
-  // Compute derived data
   const totalInvested = holdings.reduce((s, h) => s + (h.invested || 0), 0);
   const totalCurrent = holdings.reduce((s, h) => s + (h.current || 0), 0);
   const totalReturn = totalInvested > 0 ? ((totalCurrent - totalInvested) / totalInvested * 100).toFixed(1) : '0.0';
 
-  // Allocation by type for pie chart
   const allocationMap = {};
-  holdings.forEach(h => {
-    const key = h.type || 'Other';
-    allocationMap[key] = (allocationMap[key] || 0) + (h.current || 0);
-  });
+  holdings.forEach(h => { const k = h.type || 'Other'; allocationMap[k] = (allocationMap[k] || 0) + (h.current || 0); });
   const allocation = Object.entries(allocationMap).map(([name, value], i) => ({
     name, value: totalCurrent > 0 ? Math.round(value / totalCurrent * 100) : 0,
     color: allocationColors[i % allocationColors.length],
@@ -123,136 +77,101 @@ export default function PortfolioPage() {
 
   if (loading) {
     return (
-      <div style={{
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        height: '60vh', color: 'var(--text-tertiary)', gap: '12px',
-      }}>
-        <Loader2 size={24} className="animate-spin" />
-        <span>Loading your portfolio...</span>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '60vh', color: 'var(--text-tertiary)', gap: 12 }}>
+        <span className="material-symbols-outlined animate-spin" style={{ fontSize: 20 }}>progress_activity</span>
+        <span className="text-body-md">Loading your portfolio...</span>
       </div>
     );
   }
 
   return (
-    <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-      {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '28px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div style={{
-            width: '40px', height: '40px', borderRadius: '12px',
-            background: 'var(--primary-soft)', display: 'flex',
-            alignItems: 'center', justifyContent: 'center', color: 'var(--primary)',
-          }}>
-            <PieChartIcon size={20} />
+    <div className="page-container" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-lg)' }}>
+      {/* ─── Header ─── */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-md)' }}>
+          <div style={{ width: 36, height: 36, borderRadius: 'var(--radius-sm)', background: 'var(--bg-elevated)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-secondary)' }}>
+            <span className="material-symbols-outlined" style={{ fontSize: 18 }}>pie_chart</span>
           </div>
           <div>
-            <h2 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 700 }}>Portfolio Intelligence</h2>
-            <p style={{ margin: 0, color: 'var(--text-tertiary)', fontSize: '0.85rem' }}>Asset allocation, returns, and risk analysis</p>
+            <h1 className="text-headline-lg" style={{ letterSpacing: '-0.01em' }}>Portfolio Intelligence</h1>
+            <p className="text-body-sm" style={{ color: 'var(--text-tertiary)' }}>Asset allocation, returns, and risk analysis</p>
           </div>
         </div>
-        <button onClick={() => setShowModal(true)} className="btn-primary" style={{ padding: '10px 20px', fontSize: '0.85rem' }}>
-          <Plus size={16} /> Add Holding
-        </button>
+        <div style={{ display: 'flex', gap: 'var(--space-sm)' }}>
+          <button onClick={() => setShowDrift(true)} className="btn-ghost" style={{ padding: '8px 16px' }}>Analyze Drift</button>
+          <button onClick={() => setShowModal(true)} className="btn-primary" style={{ padding: '8px 16px' }}>
+            <span className="material-symbols-outlined" style={{ fontSize: 16 }}>add</span> Add Holding
+          </button>
+        </div>
       </div>
 
-      {/* Empty State */}
-      {holdings.length === 0 && (
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="glass-panel"
-          style={{
-            padding: '60px 40px', textAlign: 'center',
-            display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '16px',
-          }}
-        >
-          <div style={{ fontSize: '3rem' }}>📊</div>
-          <h3 style={{ fontSize: '1.2rem', fontWeight: 600 }}>No holdings yet</h3>
-          <p style={{ color: 'var(--text-tertiary)', fontSize: '0.9rem', maxWidth: '400px' }}>
+      {holdings.length === 0 ? (
+        <div className="card" style={{ padding: '48px 32px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
+          <span style={{ fontSize: 36 }}>📊</span>
+          <h3 className="text-headline-sm" style={{ fontWeight: 600 }}>No holdings yet</h3>
+          <p className="text-body-sm" style={{ color: 'var(--text-tertiary)', maxWidth: 400 }}>
             Add your investments — mutual funds, stocks, bonds, gold — to get an intelligent analysis of your portfolio.
           </p>
-          <button onClick={() => setShowModal(true)} className="btn-primary" style={{ marginTop: '8px', padding: '12px 28px' }}>
-            <Plus size={16} /> Add First Holding
+          <button onClick={() => setShowModal(true)} className="btn-primary" style={{ marginTop: 8, padding: '8px 20px' }}>
+            <span className="material-symbols-outlined" style={{ fontSize: 16 }}>add</span> Add First Holding
           </button>
-        </motion.div>
-      )}
-
-      {/* Content (only if holdings exist) */}
-      {holdings.length > 0 && (
+        </div>
+      ) : (
         <>
-          {/* Overview Stats */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', marginBottom: '24px' }}>
+          {/* ─── Overview Stats ─── */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 'var(--space-md)' }}>
             {[
-              { label: 'Total Invested', value: formatINR(totalInvested), icon: BarChart3, color: 'var(--text-primary)' },
-              { label: 'Current Value', value: formatINR(totalCurrent), icon: TrendingUp, color: 'var(--success)' },
-              { label: 'Overall Return', value: `${Number(totalReturn) >= 0 ? '+' : ''}${totalReturn}%`, icon: ShieldCheck, color: 'var(--primary)' },
-            ].map((stat, i) => (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.08 }}
-                className="stat-card"
-              >
-                <div style={{
-                  width: '36px', height: '36px', borderRadius: '10px', marginBottom: '12px',
-                  background: `${stat.color}15`, display: 'flex',
-                  alignItems: 'center', justifyContent: 'center', color: stat.color,
-                }}>
-                  <stat.icon size={18} />
-                </div>
-                <p style={{ color: 'var(--text-tertiary)', fontSize: '0.78rem', marginBottom: '4px' }}>{stat.label}</p>
-                <p style={{ fontSize: '1.4rem', fontWeight: 700, fontFamily: 'var(--font-display)', color: stat.color }}>{stat.value}</p>
-              </motion.div>
+              { label: 'Total Invested', value: formatINR(totalInvested) },
+              { label: 'Current Value', value: formatINR(totalCurrent) },
+              { label: 'Overall Return (XIRR)', value: `${Number(totalReturn) >= 0 ? '+' : ''}${totalReturn}%`, color: Number(totalReturn) >= 0 ? 'var(--secondary)' : 'var(--danger)' },
+            ].map(stat => (
+              <div key={stat.label} className="stat-card" style={{ padding: 'var(--space-md)' }}>
+                <p className="text-label-sm" style={{ color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 4 }}>{stat.label}</p>
+                <p className="text-headline-md" style={{ fontWeight: 600, color: stat.color || 'var(--text-primary)' }}>{stat.value}</p>
+              </div>
             ))}
           </div>
 
-          {/* Charts Row */}
-          <div style={{ display: 'grid', gridTemplateColumns: allocation.length > 0 ? '1fr 1.5fr' : '1fr', gap: '20px', marginBottom: '24px' }}>
-            {/* Pie Chart */}
+          {/* ─── Charts Row ─── */}
+          <div style={{ display: 'grid', gridTemplateColumns: allocation.length > 0 ? '1fr 1.5fr' : '1fr', gap: 'var(--space-md)' }}>
             {allocation.length > 0 && (
-              <div className="glass-panel" style={{ padding: '24px' }}>
-                <h3 style={{ fontSize: '0.95rem', fontWeight: 600, marginBottom: '16px' }}>Asset Allocation</h3>
-                <ResponsiveContainer width="100%" height={220}>
+              <div className="card" style={{ padding: 'var(--space-md)' }}>
+                <h3 className="text-headline-sm" style={{ fontWeight: 600, marginBottom: 'var(--space-md)' }}>Asset Allocation</h3>
+                <ResponsiveContainer width="100%" height={200}>
                   <PieChart>
-                    <Pie data={allocation} dataKey="value" cx="50%" cy="50%" innerRadius={55} outerRadius={85} paddingAngle={4} strokeWidth={0}>
-                      {allocation.map((entry, i) => (
-                        <Cell key={i} fill={entry.color} />
-                      ))}
+                    <Pie data={allocation} dataKey="value" cx="50%" cy="50%" innerRadius={50} outerRadius={80} paddingAngle={3} strokeWidth={0}>
+                      {allocation.map((entry, i) => (<Cell key={i} fill={entry.color} />))}
                     </Pie>
                   </PieChart>
                 </ResponsiveContainer>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', justifyContent: 'center', marginTop: '8px' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-sm)', justifyContent: 'center', marginTop: 'var(--space-sm)' }}>
                   {allocation.map(a => (
-                    <div key={a.name} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem' }}>
-                      <div style={{ width: '10px', height: '10px', borderRadius: '3px', background: a.color }} />
-                      <span style={{ color: 'var(--text-secondary)' }}>{a.name} {a.value}%</span>
+                    <div key={a.name} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <div style={{ width: 8, height: 8, borderRadius: 'var(--radius-xs)', background: a.color }} />
+                      <span className="text-body-sm" style={{ color: 'var(--text-secondary)' }}>{a.name} {a.value}%</span>
                     </div>
                   ))}
                 </div>
               </div>
             )}
 
-            {/* Returns Summary */}
-            <div className="glass-panel" style={{ padding: '24px' }}>
-              <h3 style={{ fontSize: '0.95rem', fontWeight: 600, marginBottom: '16px' }}>Holdings Performance</h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <div className="card" style={{ padding: 'var(--space-md)' }}>
+              <h3 className="text-headline-sm" style={{ fontWeight: 600, marginBottom: 'var(--space-md)' }}>Holdings Performance</h3>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-sm)' }}>
                 {holdings.slice(0, 6).map((h, i) => (
                   <div key={h.holdingId || i} style={{
                     display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                    padding: '10px 14px', borderRadius: 'var(--radius-md)',
-                    background: 'var(--bg-elevated)',
+                    padding: '8px 12px', borderRadius: 'var(--radius-xs)', background: 'var(--bg-elevated)',
                   }}>
                     <div>
-                      <p style={{ fontSize: '0.85rem', fontWeight: 500, marginBottom: '2px' }}>{h.name}</p>
-                      <p style={{ fontSize: '0.72rem', color: 'var(--text-tertiary)' }}>{h.type}</p>
+                      <p className="text-label-md" style={{ fontWeight: 500, marginBottom: 2 }}>{h.name}</p>
+                      <p className="text-body-sm" style={{ color: 'var(--text-tertiary)' }}>{h.type}</p>
                     </div>
-                    <span style={{
-                      fontSize: '0.85rem', fontWeight: 600,
-                      color: (h.returnPct || 0) >= 0 ? 'var(--success)' : 'var(--danger)',
-                      display: 'flex', alignItems: 'center', gap: '4px',
+                    <span className="text-label-md" style={{
+                      fontWeight: 500, display: 'flex', alignItems: 'center', gap: 4,
+                      color: (h.returnPct || 0) >= 0 ? 'var(--secondary)' : 'var(--danger)',
                     }}>
-                      {(h.returnPct || 0) >= 0 ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
+                      {(h.returnPct || 0) >= 0 ? <span className="material-symbols-outlined" style={{ fontSize: 14 }}>trending_up</span> : <span className="material-symbols-outlined" style={{ fontSize: 14 }}>trending_down</span>}
                       {(h.returnPct || 0) >= 0 ? '+' : ''}{h.returnPct || 0}%
                     </span>
                   </div>
@@ -261,51 +180,45 @@ export default function PortfolioPage() {
             </div>
           </div>
 
-          {/* Holdings Table */}
-          <div className="glass-panel" style={{ padding: '24px' }}>
-            <h3 style={{ fontSize: '0.95rem', fontWeight: 600, marginBottom: '16px' }}>All Holdings</h3>
+          {/* ─── Holdings Table ─── */}
+          <div className="card" style={{ padding: 'var(--space-md)', overflow: 'hidden' }}>
+            <h3 className="text-headline-sm" style={{ fontWeight: 600, marginBottom: 'var(--space-md)' }}>All Holdings</h3>
             <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
-                  <tr style={{ borderBottom: '2px solid var(--border-strong)' }}>
+                  <tr style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                     {['Name', 'Type', 'Invested', 'Current', 'Return', ''].map(h => (
-                      <th key={h} style={{ textAlign: 'left', padding: '12px 16px', fontWeight: 600, color: 'var(--text-secondary)', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{h}</th>
+                      <th key={h} className="text-label-sm" style={{
+                        textAlign: 'left', padding: '10px 12px',
+                        color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 500,
+                      }}>{h}</th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
                   {holdings.map((h, i) => (
-                    <tr key={h.holdingId || i} style={{
-                      borderBottom: '1px solid var(--border-subtle)',
-                      transition: 'background var(--transition-fast)',
-                    }}>
-                      <td style={{ padding: '14px 16px', fontWeight: 500 }}>{h.name}</td>
-                      <td style={{ padding: '14px 16px', color: 'var(--text-tertiary)' }}>
-                        <span style={{
-                          padding: '3px 10px', borderRadius: 'var(--radius-full)', fontSize: '0.75rem',
-                          background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)',
-                        }}>{h.type}</span>
+                    <tr key={h.holdingId || i} style={{ borderBottom: '1px solid var(--border-subtle)', transition: 'background var(--transition-fast)' }}>
+                      <td className="text-label-md" style={{ padding: '10px 12px', fontWeight: 500 }}>{h.name}</td>
+                      <td style={{ padding: '10px 12px' }}>
+                        <span className="badge">{h.type}</span>
                       </td>
-                      <td style={{ padding: '14px 16px', color: 'var(--text-secondary)' }}>{formatINR(h.invested)}</td>
-                      <td style={{ padding: '14px 16px', fontWeight: 600 }}>{formatINR(h.current)}</td>
-                      <td style={{ padding: '14px 16px' }}>
-                        <span style={{
-                          display: 'inline-flex', alignItems: 'center', gap: '4px',
-                          color: (h.returnPct || 0) >= 0 ? 'var(--success)' : 'var(--danger)', fontWeight: 600,
+                      <td className="text-body-sm" style={{ padding: '10px 12px', color: 'var(--text-secondary)' }}>{formatINR(h.invested)}</td>
+                      <td className="text-label-md" style={{ padding: '10px 12px', fontWeight: 500 }}>{formatINR(h.current)}</td>
+                      <td style={{ padding: '10px 12px' }}>
+                        <span className="text-label-md" style={{
+                          display: 'inline-flex', alignItems: 'center', gap: 4, fontWeight: 500,
+                          color: (h.returnPct || 0) >= 0 ? 'var(--secondary)' : 'var(--danger)',
                         }}>
-                          {(h.returnPct || 0) >= 0 ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
+                          {(h.returnPct || 0) >= 0 ? <span className="material-symbols-outlined" style={{ fontSize: 14 }}>trending_up</span> : <span className="material-symbols-outlined" style={{ fontSize: 14 }}>trending_down</span>}
                           {(h.returnPct || 0) >= 0 ? '+' : ''}{h.returnPct || 0}%
                         </span>
                       </td>
-                      <td style={{ padding: '14px 8px' }}>
-                        <button
-                          onClick={() => handleDeleteHolding(h.holdingId)}
-                          title="Remove"
-                          style={{ color: 'var(--text-tertiary)', padding: '4px', borderRadius: '6px', opacity: 0.5, transition: 'all var(--transition-fast)' }}
+                      <td style={{ padding: '10px 8px' }}>
+                        <button onClick={() => handleDeleteHolding(h.holdingId)} title="Remove"
+                          style={{ color: 'var(--text-tertiary)', padding: 4, borderRadius: 'var(--radius-xs)', opacity: 0.5, transition: 'all var(--transition-fast)' }}
                           onMouseOver={e => { e.currentTarget.style.color = 'var(--danger)'; e.currentTarget.style.opacity = '1'; }}
-                          onMouseOut={e => { e.currentTarget.style.color = 'var(--text-tertiary)'; e.currentTarget.style.opacity = '0.5'; }}
-                        >
-                          <X size={14} />
+                          onMouseOut={e => { e.currentTarget.style.color = 'var(--text-tertiary)'; e.currentTarget.style.opacity = '0.5'; }}>
+                          <span className="material-symbols-outlined" style={{ fontSize: 14 }}>close</span>
                         </button>
                       </td>
                     </tr>
@@ -313,116 +226,101 @@ export default function PortfolioPage() {
                 </tbody>
               </table>
             </div>
+            <div style={{ marginTop: 'var(--space-md)', paddingTop: 'var(--space-sm)', borderTop: '1px solid var(--border-subtle)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <span className="text-body-sm" style={{ color: 'var(--text-tertiary)' }}>{holdings.length} position{holdings.length !== 1 ? 's' : ''} tracked</span>
+              <span className="text-body-sm" style={{ color: 'var(--text-tertiary)' }}>Last synced: just now</span>
+            </div>
           </div>
         </>
       )}
 
-      {/* ── Add Holding Modal ── */}
-      <AnimatePresence>
-        {showModal && (
-            <motion.div
-              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              onClick={() => setShowModal(false)}
-              style={{
-                position: 'fixed', inset: 0, zIndex: 9998,
-                background: 'hsla(0, 0%, 0%, 0.5)', backdropFilter: 'blur(4px)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-              }}
-            >
-            <motion.div
-              initial={{ opacity: 0, y: 20, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 20, scale: 0.97 }}
-              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              onClick={e => e.stopPropagation()}
-              style={{
-                width: '440px', maxWidth: '90vw', maxHeight: '90vh', overflowY: 'auto',
-                zIndex: 9999,
-                background: 'var(--bg-surface)', borderRadius: 'var(--radius-lg)',
-                border: '1px solid var(--border-strong)',
-                boxShadow: '0 24px 80px hsla(0, 0%, 0%, 0.5)', padding: '28px',
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-                <h3 style={{ fontSize: '1.1rem', fontWeight: 600, margin: 0 }}>Add Holding</h3>
-                <button onClick={() => setShowModal(false)} style={{ color: 'var(--text-tertiary)', padding: '4px' }}>
-                  <X size={18} />
-                </button>
+      {/* ─── Add Holding Modal ─── */}
+      {showModal && (
+        <div onClick={() => setShowModal(false)} style={{ position: 'fixed', inset: 0, zIndex: 9998, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div onClick={e => e.stopPropagation()} style={{ width: 440, maxWidth: '90vw', maxHeight: '90vh', overflowY: 'auto', background: 'var(--bg-card)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)', boxShadow: '0 24px 64px rgba(0,0,0,0.5)', padding: 'var(--space-lg)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-lg)' }}>
+              <h3 className="text-headline-sm" style={{ fontWeight: 600 }}>Add Holding</h3>
+              <button onClick={() => setShowModal(false)} style={{ color: 'var(--text-tertiary)', padding: 4 }}><span className="material-symbols-outlined" style={{ fontSize: 18 }}>close</span></button>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-md)' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+                <label className="label">Investment Name</label>
+                <input className="input" type="text" placeholder="e.g. Nifty 50 Index Fund" value={newHolding.name} onChange={e => setNewHolding({ ...newHolding, name: e.target.value })} />
               </div>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                <div>
-                  <label style={modalLabelStyle}>Investment Name</label>
-                  <input
-                    type="text" placeholder="e.g. Nifty 50 Index Fund"
-                    value={newHolding.name} onChange={e => setNewHolding({ ...newHolding, name: e.target.value })}
-                    style={modalInputStyle}
-                  />
-                </div>
-
-                <div>
-                  <label style={modalLabelStyle}>Type</label>
-                  <select
-                    value={newHolding.type} onChange={e => setNewHolding({ ...newHolding, type: e.target.value })}
-                    style={modalInputStyle}
-                  >
-                    {typeOptions.map(t => <option key={t} value={t}>{t}</option>)}
-                  </select>
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                  <div>
-                    <label style={modalLabelStyle}>Amount Invested (₹)</label>
-                    <input
-                      type="number" placeholder="e.g. 500000"
-                      value={newHolding.invested} onChange={e => setNewHolding({ ...newHolding, invested: e.target.value })}
-                      style={modalInputStyle}
-                    />
-                  </div>
-                  <div>
-                    <label style={modalLabelStyle}>Current Value (₹)</label>
-                    <input
-                      type="number" placeholder="e.g. 585000"
-                      value={newHolding.current} onChange={e => setNewHolding({ ...newHolding, current: e.target.value })}
-                      style={modalInputStyle}
-                    />
-                  </div>
-                </div>
-
-                <button
-                  onClick={handleAddHolding}
-                  disabled={saving || !newHolding.name || !newHolding.invested}
-                  style={{
-                    padding: '14px', borderRadius: 'var(--radius-md)',
-                    background: (saving || !newHolding.name || !newHolding.invested) ? 'var(--bg-elevated)' : 'var(--primary)',
-                    color: (saving || !newHolding.name || !newHolding.invested) ? 'var(--text-tertiary)' : 'white',
-                    fontWeight: 600, fontSize: '0.9rem',
-                    cursor: (saving || !newHolding.name || !newHolding.invested) ? 'not-allowed' : 'pointer',
-                    transition: 'all var(--transition-fast)',
-                    boxShadow: (saving || !newHolding.name || !newHolding.invested) ? 'none' : 'var(--shadow-glow-primary)',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
-                  }}
-                >
-                  {saving ? <Loader2 size={18} className="animate-spin" /> : <Plus size={18} />}
-                  {saving ? 'Adding...' : 'Add Holding'}
-                </button>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+                <label className="label">Type</label>
+                <select className="input" value={newHolding.type} onChange={e => setNewHolding({ ...newHolding, type: e.target.value })}>
+                  {typeOptions.map(t => <option key={t} value={t}>{t}</option>)}
+                </select>
               </div>
-            </motion.div>
-            </motion.div>
-        )}
-      </AnimatePresence>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-md)' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+                  <label className="label">Amount Invested (₹)</label>
+                  <input className="input" type="number" placeholder="e.g. 500000" value={newHolding.invested} onChange={e => setNewHolding({ ...newHolding, invested: e.target.value })} />
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+                  <label className="label">Current Value (₹)</label>
+                  <input className="input" type="number" placeholder="e.g. 585000" value={newHolding.current} onChange={e => setNewHolding({ ...newHolding, current: e.target.value })} />
+                </div>
+              </div>
+              <button onClick={handleAddHolding} disabled={saving || !newHolding.name || !newHolding.invested} className="btn-primary"
+                style={{ width: '100%', justifyContent: 'center', padding: '10px', opacity: (saving || !newHolding.name || !newHolding.invested) ? 0.5 : 1, cursor: (saving || !newHolding.name || !newHolding.invested) ? 'not-allowed' : 'pointer' }}>
+                {saving ? <><span className="material-symbols-outlined animate-spin" style={{ fontSize: 16 }}>progress_activity</span> Adding...</> : <><span className="material-symbols-outlined" style={{ fontSize: 16 }}>add</span> Add Holding</>}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ─── Drift Analysis Modal ─── */}
+      {showDrift && (
+        <div onClick={() => setShowDrift(false)} style={{ position: 'fixed', inset: 0, zIndex: 9998, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div onClick={e => e.stopPropagation()} style={{ width: 520, maxWidth: '90vw', maxHeight: '90vh', overflowY: 'auto', background: 'var(--bg-card)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)', boxShadow: '0 24px 64px rgba(0,0,0,0.5)', padding: 'var(--space-lg)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-lg)' }}>
+              <h3 className="text-headline-sm" style={{ fontWeight: 600 }}>Drift Analysis</h3>
+              <button onClick={() => setShowDrift(false)} style={{ color: 'var(--text-tertiary)', padding: 4 }}><span className="material-symbols-outlined" style={{ fontSize: 18 }}>close</span></button>
+            </div>
+            <p className="text-body-sm" style={{ color: 'var(--text-tertiary)', marginBottom: 'var(--space-md)' }}>Comparing your current allocation against recommended targets.</p>
+            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <thead>
+                <tr style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+                  {['Asset Class', 'Current %', 'Target %', 'Drift'].map(h => (
+                    <th key={h} className="text-label-sm" style={{ textAlign: 'left', padding: '8px 10px', color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 500 }}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {(() => {
+                  const targets = { 'Equity MF': 40, 'Debt MF': 20, 'Gold Bond': 10, 'Stocks': 15, 'PPF': 5, 'FD': 5, 'Debt': 5, 'Other': 0 };
+                  const totalCur = holdings.reduce((s, h) => s + (h.current || 0), 0);
+                  const typeMap = {};
+                  holdings.forEach(h => { const k = h.type || 'Other'; typeMap[k] = (typeMap[k] || 0) + (h.current || 0); });
+                  return Object.entries(targets).filter(([k]) => typeMap[k] || targets[k] > 0).map(([type, target]) => {
+                    const current = totalCur > 0 ? Math.round((typeMap[type] || 0) / totalCur * 100) : 0;
+                    const drift = current - target;
+                    return (
+                      <tr key={type} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+                        <td className="text-label-md" style={{ padding: '8px 10px', fontWeight: 500 }}>{type}</td>
+                        <td className="text-body-sm" style={{ padding: '8px 10px' }}>{current}%</td>
+                        <td className="text-body-sm" style={{ padding: '8px 10px' }}>{target}%</td>
+                        <td className="text-label-md" style={{ padding: '8px 10px', fontWeight: 500, color: drift > 0 ? 'var(--secondary)' : drift < 0 ? 'var(--danger)' : 'var(--text-tertiary)' }}>
+                          {drift > 0 ? '+' : ''}{drift}%
+                        </td>
+                      </tr>
+                    );
+                  });
+                })()}
+              </tbody>
+            </table>
+            <div style={{ marginTop: 'var(--space-md)', padding: '10px 14px', borderRadius: 'var(--radius-xs)', background: 'rgba(135, 129, 255, 0.08)', border: '1px solid rgba(135, 129, 255, 0.2)' }}>
+              <p className="text-body-sm" style={{ color: 'var(--text-secondary)', margin: 0 }}>
+                <span className="material-symbols-outlined" style={{ fontSize: 14, verticalAlign: 'middle', marginRight: 4 }}>lightbulb</span>
+                Consider rebalancing by shifting over-allocated classes towards under-allocated ones to maintain your target risk profile.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
-
-const modalLabelStyle = {
-  display: 'block', fontSize: '0.78rem', fontWeight: 600,
-  color: 'var(--text-secondary)', marginBottom: '6px',
-  textTransform: 'uppercase', letterSpacing: '0.04em',
-};
-
-const modalInputStyle = {
-  width: '100%', padding: '11px 14px', borderRadius: 'var(--radius-md)',
-  background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)',
-  color: 'var(--text-primary)', fontSize: '0.88rem', outline: 'none',
-};

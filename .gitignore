@@ -1,4 +1,68 @@
-# Logs
+# ─── Dependencies ───
+/node_modules
+/.pnp
+.pnp.js
+
+# ─── Next.js & Build Outputs ───
+/.next/
+/out/
+/build/
+/dist/
+/dist-ssr/
+.turbo/
+*.tsbuildinfo
+
+# ─── Environment Variables & Secrets ───
+.env
+.env*.local
+.env.development
+.env.test
+.env.production
+*.pem
+*.key
+*.cert
+
+# ─── Temporary & Scratch Files ───
+temp_extracted/
+temp_extracted*
+scratch/
+*.tmp
+*.temp
+
+# ─── Prototypes & Reference Assets ───
+# Raw Stitch HTML exports and mockup screenshots (already implemented in code)
+prototype/
+
+# ─── Heavy Non-Project Skills & Video Assets ───
+# brag skill contains ~16MB of MP3 music tracks and SFX for launch videos
+.agents/skills/brag/
+skills-lock.json
+
+# ─── Operating System Files ───
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Thumbs.db:encryptable
+desktop.ini
+
+# ─── Editor & IDE Files ───
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*.sublime-project
+*.sublime-workspace
+
+# ─── Logs & Debugging ───
 logs
 *.log
 npm-debug.log*
@@ -7,19 +71,6 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-.next
-dist
-dist-ssr
-*.local
-
-# Editor directories and files
-.vscode/*
-!.vscode/extensions.json
-.idea
-.DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
+# ─── Testing & Coverage ───
+coverage/
+.nyc_output/

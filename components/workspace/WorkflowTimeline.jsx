@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Loader2, Circle } from 'lucide-react';
+// Icons: Material Symbols Outlined (Stitch design system)
 
 export default function WorkflowTimeline({ steps, visible = true }) {
   if (!visible || !steps || steps.length === 0) return null;
@@ -24,9 +24,9 @@ export default function WorkflowTimeline({ steps, visible = true }) {
                 border: `1px solid ${step.status === 'done' ? 'var(--success)' : step.status === 'running' ? 'var(--primary)' : 'var(--border-strong)'}`,
                 display: 'flex', alignItems: 'center', justifyContent: 'center', color: step.status === 'done' ? 'white' : 'var(--primary)'
               }}>
-                {step.status === 'done' && <Check size={14} />}
-                {step.status === 'running' && <Loader2 size={14} className="animate-spin" />}
-                {step.status === 'pending' && <Circle size={10} />}
+                {step.status === 'done' && <span className="material-symbols-outlined" style={{ fontSize: 14 }}>check</span>}
+                {step.status === 'running' && <span className="material-symbols-outlined animate-spin" style={{ fontSize: 14 }}>progress_activity</span>}
+                {step.status === 'pending' && <span className="material-symbols-outlined" style={{ fontSize: 10 }}>circle</span>}
               </div>
               {i < steps.length - 1 && (
                 <div style={{ width: '2px', height: '100%', background: step.status === 'done' ? 'var(--success)' : 'var(--border-strong)', flex: 1, margin: '4px 0' }} />

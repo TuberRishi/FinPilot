@@ -125,7 +125,7 @@ export async function extractAndSaveMemory(userMessage, aiResponse) {
 
     // Use a lightweight LLM call for extraction
     const llm = new ChatGoogleGenerativeAI({
-      model: 'gemini-2.5-flash',
+      model: 'gemini-3.6-flash',
       temperature: 0,
       maxOutputTokens: 1024,
       apiKey: process.env.GOOGLE_API_KEY,

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Send, CheckCircle2, ChevronDown } from 'lucide-react';
+// Icons: Material Symbols Outlined (Stitch design system)
 
 /**
  * InteractiveUI — Renders interactive form elements inline in the AI chat.
@@ -100,7 +100,7 @@ export default function InteractiveUI({ component, onSubmit, submitted }) {
           display: 'flex', alignItems: 'center', gap: '10px',
           fontSize: '0.85rem', color: 'var(--success)', fontWeight: 500,
         }}>
-          <CheckCircle2 size={16} />
+          <span className="material-symbols-outlined" style={{ fontSize: 16 }}>check_circle</span>
           Response submitted! Processing your information...
         </div>
       ) : (
@@ -153,10 +153,11 @@ export default function InteractiveUI({ component, onSubmit, submitted }) {
                         <option key={opt} value={opt}>{opt}</option>
                       ))}
                     </select>
-                    <ChevronDown size={14} style={{
+                    <span className="material-symbols-outlined" style={{
+                      fontSize: 14,
                       position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)',
                       color: 'var(--text-tertiary)', pointerEvents: 'none',
-                    }} />
+                    }}>expand_more</span>
                   </div>
                 )}
 
@@ -226,7 +227,7 @@ export default function InteractiveUI({ component, onSubmit, submitted }) {
               boxShadow: 'var(--shadow-glow-primary)',
             }}
           >
-            <Send size={14} /> Submit
+            <span className="material-symbols-outlined" style={{ fontSize: 14 }}>send</span> Submit
           </button>
         </>
       )}

@@ -2,19 +2,19 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Compass, Target, PieChart, Heart, FileText, Settings, Sparkles, ChevronLeft, ChevronRight, LogOut } from 'lucide-react';
+import FinPilotLogo from '../common/FinPilotLogo';
 import { useState } from 'react';
 
 const mainItems = [
-  { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard, exact: true },
-  { label: 'AI Workspace', path: '/dashboard/workspace', icon: Compass },
+  { label: 'Dashboard', path: '/dashboard', icon: 'dashboard', exact: true },
+  { label: 'AI Workspace', path: '/dashboard/workspace', icon: 'explore' },
 ];
 
 const lifeItems = [
-  { label: 'Goals', path: '/dashboard/goals', icon: Target },
-  { label: 'Portfolio', path: '/dashboard/portfolio', icon: PieChart },
-  { label: 'Health Score', path: '/dashboard/health', icon: Heart },
-  { label: 'Reports', path: '/dashboard/reports', icon: FileText },
+  { label: 'Goals', path: '/dashboard/goals', icon: 'track_changes' },
+  { label: 'Portfolio', path: '/dashboard/portfolio', icon: 'pie_chart' },
+  { label: 'Health Score', path: '/dashboard/health', icon: 'favorite' },
+  { label: 'Reports', path: '/dashboard/reports', icon: 'description' },
 ];
 
 export default function Sidebar() {
@@ -41,13 +41,7 @@ export default function Sidebar() {
         marginBottom: '32px', padding: collapsed ? '0 6px' : '0 10px',
         overflow: 'hidden', whiteSpace: 'nowrap',
       }}>
-        <div style={{
-          width: '36px', height: '36px', borderRadius: '10px', flexShrink: 0,
-          background: 'linear-gradient(135deg, var(--primary), var(--accent))',
-          display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white',
-        }}>
-          <Sparkles size={18} />
-        </div>
+        <FinPilotLogo size={36} />
         {!collapsed && (
           <div style={{ overflow: 'hidden' }}>
             <h2 style={{ fontSize: '1.1rem', margin: 0, fontWeight: 700, lineHeight: 1.2 }}>FinPilot</h2>
@@ -64,7 +58,7 @@ export default function Sidebar() {
 
       {/* Bottom area */}
       <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '16px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-        <NavItem item={{ label: 'Settings', path: '/dashboard/settings', icon: Settings }} isActive={isActive} collapsed={collapsed} />
+        <NavItem item={{ label: 'Settings', path: '/dashboard/settings', icon: 'settings' }} isActive={isActive} collapsed={collapsed} />
         
         {/* Collapse Toggle */}
         <button
@@ -76,7 +70,7 @@ export default function Sidebar() {
             width: '100%', fontSize: '0.85rem',
           }}
         >
-          {collapsed ? <ChevronRight size={18} /> : <><ChevronLeft size={18} /> Collapse</>}
+          {collapsed ? <span className="material-symbols-outlined" style={{ fontSize: 18 }}>chevron_right</span> : <><span className="material-symbols-outlined" style={{ fontSize: 18 }}>chevron_left</span> Collapse</>}
         </button>
       </div>
     </aside>
@@ -128,10 +122,11 @@ function NavItem({ item, isActive, collapsed }) {
           boxShadow: '0 0 8px var(--primary-glow)',
         }} />
       )}
-      <item.icon size={18} style={{
+      <span className="material-symbols-outlined" style={{
+        fontSize: 18,
         color: active ? 'var(--primary)' : 'inherit',
         flexShrink: 0,
-      }} />
+      }}>{item.icon}</span>
       {!collapsed && item.label}
     </Link>
   );

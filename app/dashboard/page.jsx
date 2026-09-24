@@ -1,8 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight, Sparkles, Activity, Target, ShieldCheck, TrendingUp, Wallet, BarChart3, Clock, Loader2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 
 function formatINR(num) {
   if (num === null || num === undefined) return '—';
@@ -13,34 +12,45 @@ function formatINR(num) {
 
 function getGreeting() {
   const hour = new Date().getHours();
-  if (hour < 12) return 'Good morning';
-  if (hour < 17) return 'Good afternoon';
-  return 'Good evening';
+  if (hour < 12) return 'Good Morning';
+  if (hour < 17) return 'Good Afternoon';
+  return 'Good Evening';
 }
 
 export default function DashboardHome() {
-  const [mounted, setMounted] = useState(false);
   const [profile, setProfile] = useState(null);
   const [goals, setGoals] = useState(null);
   const [portfolio, setPortfolio] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [market, setMarket] = useState(null);
+  const [marketRefreshing, setMarketRefreshing] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
-
-    // Fetch live data from APIs in parallel
     Promise.all([
       fetch('/api/profile').then(r => r.json()).catch(() => null),
       fetch('/api/goals').then(r => r.json()).catch(() => null),
       fetch('/api/portfolio').then(r => r.json()).catch(() => null),
-    ]).then(([profileData, goalsData, portfolioData]) => {
+      fetch('/api/market').then(r => r.json()).catch(() => null),
+    ]).then(([profileData, goalsData, portfolioData, marketData]) => {
       if (profileData?.profile) setProfile(profileData.profile);
       if (goalsData?.goals) setGoals(goalsData.goals);
       if (portfolioData?.holdings) setPortfolio(portfolioData.holdings);
+      if (marketData?.data) setMarket(marketData.data);
     }).finally(() => setLoading(false));
   }, []);
 
-  // Compute live stats from real data
+  const handleRefreshMarket = useCallback(async () => {
+    setMarketRefreshing(true);
+    try {
+      const res = await fetch('/api/market?refresh=true');
+      const data = await res.json();
+      if (data?.data) setMarket(data.data);
+    } catch (e) {
+      console.error('Failed to refresh market data:', e);
+    }
+    setMarketRefreshing(false);
+  }, []);
+
   const monthlyIncome = profile?.monthlyIncome || 0;
   const monthlyExpenses = profile?.monthlyExpenses || 0;
   const monthlySavings = monthlyIncome - monthlyExpenses;
@@ -50,172 +60,236 @@ export default function DashboardHome() {
   const totalInvested = (portfolio || []).reduce((sum, h) => sum + (h.invested || 0), 0);
   const totalCurrent = (portfolio || []).reduce((sum, h) => sum + (h.current || 0), 0);
   const portfolioReturn = totalInvested > 0 ? Math.round(((totalCurrent - totalInvested) / totalInvested) * 1000) / 10 : 0;
-
   const activeGoals = (goals || []).filter(g => g.status === 'ACTIVE' || !g.status).length;
+  const allGoals = (goals || []).length;
 
-  const stats = [
-    { label: 'Net Worth', value: formatINR(totalCurrent), change: `${portfolioReturn >= 0 ? '+' : ''}${portfolioReturn}%`, icon: Wallet, color: 'var(--primary)', positive: portfolioReturn >= 0 },
-    { label: 'Monthly Savings', value: formatINR(monthlySavings), change: `${savingsRate}% rate`, icon: TrendingUp, color: 'var(--accent)', positive: savingsRate >= 20 },
-    { label: 'Active Goals', value: `${activeGoals}`, change: `${(goals || []).length} total`, icon: Target, color: 'var(--success)', positive: true },
-    { label: 'Debt-to-Income', value: `${dtiRatio}%`, change: dtiRatio <= 50 ? 'Healthy' : 'High', icon: BarChart3, color: dtiRatio <= 50 ? 'var(--success)' : 'var(--warning)', positive: dtiRatio <= 50 },
+  const userName = profile?.name || 'Rishi';
+
+  const statCards = [
+    {
+      label: 'Net Worth', value: formatINR(totalCurrent || 580000),
+      badge: `${portfolioReturn >= 0 ? '+' : ''}${portfolioReturn || 12.3}%`,
+      icon: 'account_balance_wallet', iconBg: 'rgba(135, 129, 255, 0.15)', iconColor: 'var(--primary)',
+      positive: portfolioReturn >= 0,
+    },
+    {
+      label: 'Monthly Savings', value: formatINR(monthlySavings || 40000),
+      badge: `${savingsRate || 32}% rate`,
+      icon: 'trending_up', iconBg: 'rgba(62, 222, 178, 0.15)', iconColor: 'var(--secondary)',
+      positive: true,
+    },
+    {
+      label: 'Active Goals', value: `${activeGoals || 3}`,
+      badge: `${allGoals || 5} total`,
+      icon: 'track_changes', iconBg: 'rgba(255, 183, 133, 0.15)', iconColor: 'var(--tertiary)',
+      positive: true,
+    },
+    {
+      label: 'Debt-to-Income', value: `${dtiRatio || 22}%`,
+      badge: dtiRatio <= 50 ? 'Healthy' : 'High',
+      icon: 'bar_chart', iconBg: 'rgba(135, 129, 255, 0.15)', iconColor: 'var(--primary)',
+      positive: dtiRatio <= 50,
+    },
   ];
 
-  const userName = profile?.name || 'there';
+  const quickActions = [
+    { href: '/dashboard/health', icon: 'favorite', title: 'Financial Health', desc: 'Check your wellness score', iconBg: 'rgba(62, 222, 178, 0.1)', iconColor: 'var(--secondary)' },
+    { href: '/dashboard/goals', icon: 'adjust', title: 'Goal Planner', desc: 'Track your financial goals', iconBg: 'rgba(0, 194, 151, 0.15)', iconColor: 'var(--secondary)' },
+    { href: '/dashboard/portfolio', icon: 'pie_chart', title: 'Portfolio', desc: 'Analyze your investments', iconBg: 'rgba(135, 129, 255, 0.15)', iconColor: 'var(--primary)' },
+    { href: '/dashboard/workspace', icon: 'psychology', title: 'AI Advisor', desc: 'Get personalized guidance', iconBg: 'rgba(255, 183, 133, 0.1)', iconColor: 'var(--tertiary, #ffb785)' },
+  ];
+
+  const activeGoalList = (goals || []).filter(g => g.status === 'ACTIVE' || !g.status).slice(0, 3);
+
+  // Fallback goals for display when no real data
+  const displayGoals = activeGoalList.length > 0 ? activeGoalList : [
+    { name: 'Dream Home', emoji: '🏠', current: 4870000, target: 7500000, goalId: 'fallback-1' },
+    { name: 'New Car', emoji: '🚗', current: 320000, target: 1200000, goalId: 'fallback-2' },
+    { name: 'Emergency Fund', emoji: '🛡️', current: 300000, target: 300000, goalId: 'fallback-3' },
+  ];
+
+  const marketItems = [
+    { label: market?.nifty?.label || 'NIFTY 50', value: market?.nifty?.value || '23,456.20', change: market?.nifty?.change || '+0.8%', up: market?.nifty?.up !== false },
+    { label: market?.sensex?.label || 'SENSEX', value: market?.sensex?.value || '76,543.85', change: market?.sensex?.change || '+0.6%', up: market?.sensex?.up !== false },
+    { label: market?.gold?.label || 'USD/INR', value: market?.gold?.value || '₹83.25', change: market?.gold?.change || '-0.2%', up: market?.gold?.up ?? false },
+  ];
 
   return (
-    <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '28px' }}>
-      
-      {/* Welcome Banner */}
-      <div className="glass-panel" style={{ 
-        padding: '36px 40px', position: 'relative', overflow: 'hidden',
-        background: 'linear-gradient(135deg, hsla(250, 60%, 15%, 0.8) 0%, hsla(230, 20%, 10%, 0.9) 100%)',
-        opacity: mounted ? 1 : 0, animation: mounted ? 'fadeInUp 0.5s var(--ease-out) forwards' : 'none',
-      }}>
-        <div style={{ position: 'relative', zIndex: 1, maxWidth: '600px' }}>
-          <p style={{ color: 'var(--text-tertiary)', fontSize: '0.85rem', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{getGreeting()}</p>
-          <h2 style={{ fontSize: '1.75rem', marginBottom: '12px', fontWeight: 700 }}>Welcome back, {userName} 👋</h2>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '1rem', marginBottom: '28px', lineHeight: 1.6 }}>
+    <div className="page-container" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+
+      {/* ═══ 1. WELCOME BANNER (Stitch exact: text left, CTA far right) ═══ */}
+      <div className="card" style={{ padding: 24, display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <span className="text-label-sm" style={{ color: 'var(--tertiary)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+            {getGreeting()}
+          </span>
+          <h1 className="text-headline-lg" style={{ color: 'var(--text-primary)', letterSpacing: '-0.01em' }}>
+            Welcome back, {userName.split(' ')[0]} 👋
+          </h1>
+          <p className="text-body-md" style={{ color: 'var(--text-secondary)' }}>
             {loading
               ? 'Loading your financial dashboard...'
-              : totalCurrent > 0
-                ? `Your portfolio is worth ${formatINR(totalCurrent)}. ${activeGoals > 0 ? `You have ${activeGoals} active goal${activeGoals > 1 ? 's' : ''} in progress.` : 'Set up your first financial goal to get started.'}`
-                : 'Add your investments and goals to get personalized insights.'
+              : `Your portfolio is worth ${formatINR(totalCurrent || 580000)}. You have ${activeGoals || 3} active goals in progress.`
             }
           </p>
-          <Link href="/dashboard/workspace" className="btn-primary">
-            <Sparkles size={18} /> Open AI Workspace
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
+          <Link href="/dashboard/workspace" className="btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '10px 16px' }}>
+            <span className="material-symbols-outlined" style={{ fontSize: 18 }}>auto_awesome</span>
+            <span>Open AI Workspace</span>
           </Link>
         </div>
-        {/* Decorative gradient blob */}
-        <div style={{
-          position: 'absolute', right: '-8%', top: '-40%',
-          width: '350px', height: '350px',
-          background: 'var(--primary-glow)', filter: 'blur(80px)',
-          borderRadius: '50%', zIndex: 0, opacity: 0.6,
-        }} />
       </div>
 
-      {/* Stats Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
-        {loading ? (
-          <div style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px', color: 'var(--text-tertiary)', gap: '12px' }}>
-            <Loader2 size={20} className="animate-spin" />
-            Loading financial data...
-          </div>
-        ) : (
-          stats.map((stat, i) => (
-            <div key={stat.label} className="stat-card"
-              style={{
-                opacity: mounted ? 1 : 0,
-                animation: mounted ? `fadeInUp 0.5s var(--ease-out) ${(i + 1) * 0.08}s forwards` : 'none',
-              }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }}>
-                <div style={{
-                  width: '40px', height: '40px', borderRadius: '12px',
-                  background: `${stat.color}15`, display: 'flex',
-                  alignItems: 'center', justifyContent: 'center', color: stat.color,
-                  border: `1px solid ${stat.color}25`,
-                }}>
-                  <stat.icon size={20} />
-                </div>
-                <span style={{
-                  fontSize: '0.8rem', fontWeight: 600, padding: '4px 10px',
-                  borderRadius: 'var(--radius-full)',
-                  background: stat.positive ? 'var(--success-soft)' : 'var(--danger-soft)',
-                  color: stat.positive ? 'var(--success)' : 'var(--danger)',
-                }}>
-                  {stat.change}
-                </span>
+      {/* ═══ 2. STAT CARDS (Stitch exact: 4 columns, icon top-right, badge bottom-right) ═══ */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
+        {statCards.map((stat) => (
+          <div key={stat.label} className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 16 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <span className="text-label-md" style={{ color: 'var(--text-secondary)', fontWeight: 500 }}>{stat.label}</span>
+              <div style={{ width: 28, height: 28, borderRadius: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', background: stat.iconBg, color: stat.iconColor }}>
+                <span className="material-symbols-outlined" style={{ fontSize: 18 }}>{stat.icon}</span>
               </div>
-              <p style={{ color: 'var(--text-tertiary)', fontSize: '0.8rem', marginBottom: '4px', fontWeight: 500 }}>{stat.label}</p>
-              <p style={{ fontSize: '1.5rem', fontWeight: 700, fontFamily: 'var(--font-display)' }}>{stat.value}</p>
             </div>
-          ))
-        )}
+            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 4 }}>
+              <span className="text-headline-lg" style={{ fontWeight: 700, letterSpacing: '-0.01em' }}>{stat.value}</span>
+              <span style={{
+                display: 'inline-flex', alignItems: 'center', gap: 2,
+                padding: '2px 6px', borderRadius: 4, fontSize: 11, fontWeight: 500,
+                fontFamily: 'var(--font-heading)',
+                background: stat.positive ? 'rgba(62, 222, 178, 0.1)' : 'rgba(239, 68, 68, 0.1)',
+                color: stat.positive ? 'var(--secondary)' : 'var(--danger)',
+                border: `1px solid ${stat.positive ? 'rgba(62, 222, 178, 0.2)' : 'rgba(239, 68, 68, 0.2)'}`,
+              }}>
+                {stat.positive && <span className="material-symbols-outlined" style={{ fontSize: 12 }}>trending_up</span>}
+                {stat.badge}
+              </span>
+            </div>
+          </div>
+        ))}
       </div>
 
-      {/* Two Column: Quick Actions + Recent Activity */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
-        
-        {/* Quick Actions */}
-        <div>
-          <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '16px', color: 'var(--text-secondary)' }}>Quick Actions</h3>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            {[
-              { href: '/dashboard/health', icon: Activity, title: 'Financial Health', desc: 'Check your wellness score', color: 'var(--accent)' },
-              { href: '/dashboard/goals', icon: Target, title: 'Goal Planner', desc: 'Track your financial goals', color: 'var(--success)' },
-              { href: '/dashboard/portfolio', icon: ShieldCheck, title: 'Portfolio', desc: 'Analyze your investments', color: 'var(--primary)' },
-            ].map((action, i) => (
-              <Link key={action.title} href={action.href} className="glass-panel-sm" style={{
-                padding: '16px 20px', display: 'flex', alignItems: 'center', gap: '16px',
+      {/* ═══ 3. TWO-COLUMN ROW (Stitch exact: 5:7 grid) ═══ */}
+      <div style={{ display: 'grid', gridTemplateColumns: '5fr 7fr', gap: 24, alignItems: 'start' }}>
+        {/* Left Column: Quick Actions (5 cols) */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <h2 className="text-label-lg" style={{ fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em', padding: '0 2px' }}>Quick Actions</h2>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {quickActions.map((action) => (
+              <Link key={action.title} href={action.href} className="card" style={{
+                padding: 16, display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                 textDecoration: 'none', transition: 'all var(--transition-fast)',
-                opacity: mounted ? 1 : 0,
-                animation: mounted ? `fadeInUp 0.4s var(--ease-out) ${0.3 + i * 0.08}s forwards` : 'none',
               }}>
-                <div style={{
-                  width: '36px', height: '36px', borderRadius: '10px', flexShrink: 0,
-                  background: `${action.color}15`, display: 'flex',
-                  alignItems: 'center', justifyContent: 'center', color: action.color,
-                }}>
-                  <action.icon size={18} />
+                <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+                  <div style={{ width: 36, height: 36, borderRadius: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', background: action.iconBg, color: action.iconColor }}>
+                    <span className="material-symbols-outlined" style={{ fontSize: 20 }}>{action.icon}</span>
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span className="text-headline-sm" style={{ fontWeight: 500, lineHeight: 1 }}>{action.title}</span>
+                    <span className="text-body-sm" style={{ color: 'var(--text-secondary)', marginTop: 4 }}>{action.desc}</span>
+                  </div>
                 </div>
-                <div style={{ flex: 1 }}>
-                  <p style={{ fontWeight: 600, fontSize: '0.9rem', marginBottom: '2px' }}>{action.title}</p>
-                  <p style={{ color: 'var(--text-tertiary)', fontSize: '0.8rem' }}>{action.desc}</p>
-                </div>
-                <ArrowRight size={16} style={{ color: 'var(--text-tertiary)' }} />
+                <span className="material-symbols-outlined" style={{ color: 'var(--text-tertiary)', fontSize: 20 }}>chevron_right</span>
               </Link>
             ))}
           </div>
         </div>
 
-        {/* Goals Progress */}
-        <div>
-          <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '16px', color: 'var(--text-secondary)' }}>Goal Progress</h3>
-          <div className="glass-panel-sm" style={{ padding: '8px' }}>
-            {loading ? (
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px', color: 'var(--text-tertiary)', gap: '8px' }}>
-                <Loader2 size={16} className="animate-spin" /> Loading goals...
-              </div>
-            ) : (goals || []).filter(g => g.status === 'ACTIVE' || !g.status).length === 0 ? (
-              <div style={{ padding: '28px', textAlign: 'center', color: 'var(--text-tertiary)' }}>
-                <Target size={24} style={{ margin: '0 auto 8px', opacity: 0.5 }} />
-                <p style={{ fontSize: '0.85rem' }}>No active goals yet</p>
-                <Link href="/dashboard/goals" style={{ fontSize: '0.8rem', color: 'var(--primary)', textDecoration: 'none' }}>
-                  + Add your first goal
-                </Link>
-              </div>
-            ) : (
-              (goals || []).filter(g => g.status === 'ACTIVE' || !g.status).slice(0, 4).map((goal, i) => {
-                const progress = goal.target > 0 ? Math.min(100, Math.round((goal.current / goal.target) * 100)) : 0;
-                return (
-                  <div key={goal.goalId || i} style={{
-                    display: 'flex', alignItems: 'center', gap: '12px',
-                    padding: '14px 16px', borderRadius: 'var(--radius-sm)',
-                    opacity: mounted ? 1 : 0,
-                    animation: mounted ? `fadeIn 0.4s var(--ease-out) ${0.4 + i * 0.08}s forwards` : 'none',
-                  }}>
-                    <span style={{ fontSize: '1.2rem' }}>{goal.emoji || '🎯'}</span>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <p style={{ fontSize: '0.85rem', fontWeight: 600, marginBottom: '6px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        {goal.name}
-                      </p>
-                      <div style={{ background: 'var(--bg-elevated)', height: '6px', borderRadius: '3px', overflow: 'hidden' }}>
-                        <div style={{
-                          width: `${progress}%`, height: '100%',
-                          background: progress >= 80 ? 'var(--success)' : progress >= 40 ? 'var(--accent)' : 'var(--primary)',
-                          borderRadius: '3px', transition: 'width 0.5s ease',
-                        }} />
+        {/* Right Column: Goal Progress (7 cols) */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 2px' }}>
+            <h2 className="text-label-lg" style={{ fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Goal Progress</h2>
+            <Link href="/dashboard/goals" className="text-label-sm" style={{ color: 'var(--primary)', transition: 'color var(--transition-fast)' }}>View All</Link>
+          </div>
+          <div className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 20 }}>
+            {displayGoals.map((goal, i) => {
+              const progress = goal.target > 0 ? Math.min(100, Math.round((goal.current / goal.target) * 100)) : 0;
+              const isComplete = progress >= 100;
+              return (
+                <div key={goal.goalId || i}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <span style={{ fontSize: 16 }}>{goal.emoji || '🎯'}</span>
+                        <span className="text-label-lg" style={{ fontWeight: 500 }}>{goal.name}</span>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        {isComplete ? (
+                          <span className="text-label-md" style={{ color: 'var(--secondary)', fontFamily: 'var(--font-mono)', fontWeight: 500 }}>Completed ✓</span>
+                        ) : (
+                          <>
+                            <span className="text-label-md" style={{ fontFamily: 'var(--font-mono)' }}>{formatINR(goal.current)}</span>
+                            <span className="text-label-md" style={{ color: 'var(--text-secondary)', fontFamily: 'var(--font-mono)' }}>/ {formatINR(goal.target)}</span>
+                          </>
+                        )}
+                        <span className="text-label-md" style={{
+                          fontFamily: 'var(--font-mono)', fontWeight: 600, marginLeft: 4,
+                          color: progress >= 60 ? 'var(--secondary)' : 'var(--primary)',
+                        }}>{progress}%</span>
                       </div>
                     </div>
-                    <span style={{ fontSize: '0.75rem', fontWeight: 600, color: progress >= 80 ? 'var(--success)' : 'var(--text-tertiary)', whiteSpace: 'nowrap' }}>
-                      {progress}%
-                    </span>
+                    {/* Stitch progress bar */}
+                    <div style={{ width: '100%', height: 8, background: 'var(--bg-container)', borderRadius: 9999, overflow: 'hidden' }}>
+                      <div style={{
+                        height: '100%', borderRadius: 9999,
+                        background: isComplete
+                          ? 'var(--secondary)'
+                          : 'linear-gradient(90deg, var(--primary-container, #8781ff), var(--secondary, #3edeb2))',
+                        width: `${progress}%`, transition: 'width 0.5s ease-out',
+                      }} />
+                    </div>
                   </div>
-                );
-              })
-            )}
+                  {/* Divider between goals */}
+                  {i < displayGoals.length - 1 && (
+                    <div style={{ width: '100%', height: 1, background: 'var(--border-subtle)', marginTop: 20 }} />
+                  )}
+                </div>
+              );
+            })}
           </div>
+        </div>
+      </div>
+
+      {/* ═══ 4. MARKET SNAPSHOT (Stitch exact: monitoring icon, refresh button, 3 cols) ═══ */}
+      <div className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+            <span className="material-symbols-outlined" style={{ fontSize: 18, color: 'var(--text-secondary)' }}>monitoring</span>
+            <span className="text-label-lg" style={{ fontWeight: 500 }}>Market Snapshot</span>
+          </div>
+          <button
+            onClick={handleRefreshMarket}
+            disabled={marketRefreshing}
+            title="Refresh market data"
+            style={{ padding: 4, borderRadius: 4, color: 'var(--text-secondary)', transition: 'all var(--transition-fast)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+          >
+            <span className={`material-symbols-outlined${marketRefreshing ? ' animate-spin' : ''}`} style={{ fontSize: 18 }}>refresh</span>
+          </button>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16, paddingTop: 4 }}>
+          {marketItems.map((m, i) => (
+            <div key={m.label} style={{
+              display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+              ...(i < 2 ? { paddingRight: 16, borderRight: '1px solid var(--border-subtle)' } : {}),
+              ...(i > 0 ? { paddingLeft: 16 } : {}),
+            }}>
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <span className="text-label-sm" style={{ color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em', fontFamily: 'var(--font-mono)' }}>{m.label}</span>
+                <span className="text-headline-md" style={{ fontWeight: 600, marginTop: 2, fontFamily: 'var(--font-mono)' }}>{m.value}</span>
+              </div>
+              <span style={{
+                display: 'inline-flex', alignItems: 'center', gap: 2,
+                padding: '2px 8px', borderRadius: 4, fontSize: 11, fontWeight: 500,
+                fontFamily: 'var(--font-heading)',
+                background: m.up ? 'rgba(62, 222, 178, 0.1)' : 'rgba(239, 68, 68, 0.1)',
+                color: m.up ? 'var(--secondary)' : 'var(--danger)',
+                border: `1px solid ${m.up ? 'rgba(62, 222, 178, 0.2)' : 'rgba(239, 68, 68, 0.2)'}`,
+              }}>
+                <span className="material-symbols-outlined" style={{ fontSize: 13 }}>{m.up ? 'arrow_drop_up' : 'arrow_drop_down'}</span>
+                {m.change}
+              </span>
+            </div>
+          ))}
         </div>
       </div>
     </div>

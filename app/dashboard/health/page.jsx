@@ -1,67 +1,42 @@
 'use client';
 
-import { Heart, ShieldCheck, Wallet, TrendingUp, AlertTriangle, CheckCircle2 } from 'lucide-react';
+// Icons: Material Symbols Outlined (Stitch design system)
 import { useEffect, useState } from 'react';
+import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Cell } from 'recharts';
 
 const healthScore = 72;
 
 const metrics = [
-  {
-    label: 'Emergency Fund',
-    current: '6 months',
-    recommended: '6 months',
-    score: 100,
-    status: 'excellent',
-    icon: ShieldCheck,
-    detail: 'You have ₹3L saved — covering 6 months of expenses.',
-  },
-  {
-    label: 'Debt-to-Income',
-    current: '22%',
-    recommended: '< 35%',
-    score: 78,
-    status: 'good',
-    icon: Wallet,
-    detail: 'Your EMIs are ₹27,500/mo against ₹1.25L income.',
-  },
-  {
-    label: 'Savings Rate',
-    current: '28%',
-    recommended: '> 20%',
-    score: 85,
-    status: 'good',
-    icon: TrendingUp,
-    detail: 'You save ₹35K/mo out of ₹1.25L. Above average!',
-  },
-  {
-    label: 'Insurance Coverage',
-    current: '15x income',
-    recommended: '20x income',
-    score: 45,
-    status: 'warning',
-    icon: AlertTriangle,
-    detail: 'Your life cover is ₹1.87Cr. Recommended: ₹2.5Cr.',
-  },
+  { label: 'Emergency Fund', current: '6 months', recommended: '6 months', score: 100, status: 'excellent', icon: 'verified_user', detail: 'You have ₹3L saved — covering 6 months of expenses.' },
+  { label: 'Debt-to-Income', current: '22%', recommended: '< 35%', score: 78, status: 'good', icon: 'account_balance_wallet', detail: 'Your EMIs are ₹27,500/mo against ₹1.25L income.' },
+  { label: 'Savings Rate', current: '28%', recommended: '> 20%', score: 85, status: 'good', icon: 'trending_up', detail: 'You save ₹35K/mo out of ₹1.25L. Above average!' },
+  { label: 'Insurance Coverage', current: '15x income', recommended: '20x income', score: 45, status: 'warning', icon: 'warning', detail: 'Your life cover is ₹1.87Cr. Recommended: ₹2.5Cr.' },
+];
+
+const scoreHistory = [
+  { month: 'Apr', score: 58 },
+  { month: 'May', score: 61 },
+  { month: 'Jun', score: 65 },
+  { month: 'Jul', score: 68 },
+  { month: 'Aug', score: 70 },
+  { month: 'Sep', score: 72 },
 ];
 
 function getStatusColor(status) {
   switch (status) {
-    case 'excellent': return 'var(--success)';
-    case 'good': return 'var(--accent)';
+    case 'excellent': return 'var(--secondary)';
+    case 'good': return 'var(--primary)';
     case 'warning': return 'var(--warning)';
     case 'critical': return 'var(--danger)';
     default: return 'var(--text-secondary)';
   }
 }
 
-function getStatusBg(status) {
-  switch (status) {
-    case 'excellent': return 'var(--success-soft)';
-    case 'good': return 'var(--accent-soft)';
-    case 'warning': return 'var(--warning-soft)';
-    case 'critical': return 'var(--danger-soft)';
-    default: return 'var(--bg-elevated)';
-  }
+function getScoreColor(score) {
+  if (score >= 80) return 'var(--secondary)';
+  if (score >= 60) return 'var(--primary)';
+  if (score >= 40) return 'var(--warning)';
+  return 'var(--danger)';
 }
 
 function getScoreLabel(score) {
@@ -71,20 +46,10 @@ function getScoreLabel(score) {
   return 'Critical';
 }
 
-function getScoreColor(score) {
-  if (score >= 80) return 'var(--success)';
-  if (score >= 60) return 'var(--accent)';
-  if (score >= 40) return 'var(--warning)';
-  return 'var(--danger)';
-}
-
 export default function HealthPage() {
-  const [mounted, setMounted] = useState(false);
   const [animatedScore, setAnimatedScore] = useState(0);
 
   useEffect(() => {
-    setMounted(true);
-    // Animate the score counter
     let current = 0;
     const interval = setInterval(() => {
       current += 1;
@@ -102,107 +67,137 @@ export default function HealthPage() {
   const strokeDashoffset = circumference - (animatedScore / 100) * circumference;
 
   return (
-    <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-      {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '28px' }}>
-        <div style={{
-          width: '40px', height: '40px', borderRadius: '12px',
-          background: 'var(--accent-soft)', display: 'flex',
-          alignItems: 'center', justifyContent: 'center', color: 'var(--accent)',
-        }}>
-          <Heart size={20} />
+    <div className="page-container" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-lg)' }}>
+
+      {/* ─── Header ─── */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-md)' }}>
+          <div style={{ width: 36, height: 36, borderRadius: 'var(--radius-sm)', background: 'var(--bg-elevated)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-secondary)' }}>
+            <span className="material-symbols-outlined" style={{ fontSize: 18 }}>favorite</span>
+          </div>
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)' }}>
+              <h1 className="text-headline-lg" style={{ letterSpacing: '-0.01em' }}>Financial Wellness</h1>
+              <span className="badge" style={{ background: 'rgba(62, 222, 178, 0.1)', color: 'var(--secondary)', border: 'none', fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.08em' }}>AI Evaluated</span>
+            </div>
+            <p className="text-body-sm" style={{ color: 'var(--text-tertiary)' }}>Your overall financial health assessment and real-time stress index</p>
+          </div>
         </div>
-        <div>
-          <h2 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 700 }}>Financial Wellness</h2>
-          <p style={{ margin: 0, color: 'var(--text-tertiary)', fontSize: '0.85rem' }}>Your overall financial health assessment</p>
-        </div>
+        <button className="btn-ghost" style={{ padding: '8px 16px' }}>
+          <span className="material-symbols-outlined" style={{ fontSize: 14 }}>refresh</span> Recalculate
+        </button>
       </div>
 
-      {/* Score Section */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '20px', marginBottom: '24px' }}>
-        {/* Circular Score */}
-        <div className="glass-panel" style={{
-          padding: '32px', display: 'flex', flexDirection: 'column',
-          alignItems: 'center', justifyContent: 'center',
-          opacity: mounted ? 1 : 0,
-          animation: mounted ? 'scaleIn 0.5s var(--ease-spring) forwards' : 'none',
-        }}>
-          <div style={{ position: 'relative', width: '160px', height: '160px' }}>
-            <svg width="160" height="160" style={{ transform: 'rotate(-90deg)' }}>
-              {/* Background circle */}
-              <circle cx="80" cy="80" r="70" fill="none" stroke="var(--bg-elevated)" strokeWidth="10" />
-              {/* Score circle */}
-              <circle
-                cx="80" cy="80" r="70" fill="none"
-                stroke={getScoreColor(animatedScore)}
-                strokeWidth="10" strokeLinecap="round"
-                strokeDasharray={circumference}
-                strokeDashoffset={strokeDashoffset}
-                style={{ transition: 'stroke-dashoffset 0.05s linear, stroke 0.3s ease' }}
-              />
-            </svg>
-            <div style={{
-              position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column',
-              alignItems: 'center', justifyContent: 'center',
-            }}>
-              <span style={{ fontSize: '2.5rem', fontWeight: 800, fontFamily: 'var(--font-display)', lineHeight: 1, color: getScoreColor(animatedScore) }}>
-                {animatedScore}
-              </span>
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', fontWeight: 500 }}>out of 100</span>
+      {/* ─── Score + Metrics Layout ─── */}
+      <div style={{ display: 'grid', gridTemplateColumns: '5fr 7fr', gap: 'var(--space-md)', alignItems: 'start' }}>
+        {/* Left: Score Ring + Pillar Diagnostics */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-md)' }}>
+          <div className="card" style={{ padding: 'var(--space-lg)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+            {/* Composite Engine label — Stitch exact */}
+            <div style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 12 }}>
+              <span className="text-label-sm" style={{ textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-tertiary)' }}>Composite Engine</span>
+              <span className="text-label-sm" style={{ color: 'var(--secondary)', fontFamily: 'monospace' }}>FIN-V3.8</span>
+            </div>
+            <div style={{ position: 'relative', width: 160, height: 160 }}>
+              <svg width="160" height="160" style={{ transform: 'rotate(-90deg)' }}>
+                <circle cx="80" cy="80" r="70" fill="none" stroke="var(--bg-elevated)" strokeWidth="8" />
+                <circle
+                  cx="80" cy="80" r="70" fill="none"
+                  stroke={getScoreColor(animatedScore)}
+                  strokeWidth="8" strokeLinecap="round"
+                  strokeDasharray={circumference}
+                  strokeDashoffset={strokeDashoffset}
+                  style={{ transition: 'stroke-dashoffset 0.05s linear, stroke 0.3s ease' }}
+                />
+              </svg>
+              <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+                <span style={{ fontSize: 36, fontWeight: 700, fontFamily: 'var(--font-heading)', lineHeight: 1, color: getScoreColor(animatedScore) }}>
+                  {animatedScore}
+                </span>
+                <span className="text-body-sm" style={{ color: 'var(--text-tertiary)' }}>out of 100</span>
+              </div>
+            </div>
+            <p className="text-headline-sm" style={{ marginTop: 16, fontWeight: 600, color: getScoreColor(healthScore) }}>
+              {getScoreLabel(healthScore)}
+            </p>
+            <p className="text-body-sm" style={{ color: 'var(--text-tertiary)', textAlign: 'center', marginTop: 4 }}>
+              Your financial health is above average
+            </p>
+          </div>
+
+          {/* Pillar diagnostics */}
+          <div className="card" style={{ padding: 'var(--space-md)', display: 'flex', flexDirection: 'column', gap: 'var(--space-sm)' }}>
+            <h3 className="text-label-md" style={{ color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 4 }}>Pillar Diagnostics</h3>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+              {metrics.map(m => (
+                <div key={m.label} style={{ padding: '10px', borderRadius: 'var(--radius-xs)', background: 'var(--bg-elevated)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <span className="text-body-sm">{m.label.split(' ')[0]}</span>
+                  <span className="text-label-sm" style={{
+                    padding: '2px 6px', borderRadius: 'var(--radius-xs)', fontWeight: 500,
+                    background: m.status === 'warning' ? 'rgba(245, 158, 11, 0.1)' : 'rgba(62, 222, 178, 0.1)',
+                    color: m.status === 'warning' ? 'var(--warning)' : 'var(--secondary)',
+                    textTransform: 'capitalize',
+                  }}>{m.status}</span>
+                </div>
+              ))}
             </div>
           </div>
-          <p style={{
-            marginTop: '16px', fontSize: '1rem', fontWeight: 600,
-            color: getScoreColor(healthScore),
-          }}>
-            {getScoreLabel(healthScore)}
-          </p>
-          <p style={{ color: 'var(--text-tertiary)', fontSize: '0.82rem', textAlign: 'center', marginTop: '4px' }}>
-            Your financial health is above average
-          </p>
         </div>
 
-        {/* Metrics */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-          {metrics.map((metric, i) => (
-            <div key={metric.label} className="stat-card" style={{
-              opacity: mounted ? 1 : 0,
-              animation: mounted ? `fadeInUp 0.4s var(--ease-out) ${(i + 1) * 0.1}s forwards` : 'none',
-            }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
+        {/* Right: Health Metric Cards */}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-md)' }}>
+          {metrics.map(metric => (
+            <div key={metric.label} className="card" style={{ padding: 'var(--space-md)', display: 'flex', flexDirection: 'column', gap: 'var(--space-sm)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                 <div style={{
-                  width: '36px', height: '36px', borderRadius: '10px',
-                  background: getStatusBg(metric.status), display: 'flex',
-                  alignItems: 'center', justifyContent: 'center',
-                  color: getStatusColor(metric.status),
+                  width: 32, height: 32, borderRadius: 'var(--radius-sm)',
+                  background: 'var(--bg-elevated)', display: 'flex',
+                  alignItems: 'center', justifyContent: 'center', color: getStatusColor(metric.status),
                 }}>
-                  <metric.icon size={18} />
+                  <span className="material-symbols-outlined" style={{ fontSize: 16 }}>{metric.icon}</span>
                 </div>
                 <span style={{
-                  fontSize: '0.72rem', fontWeight: 600, padding: '3px 10px',
-                  borderRadius: 'var(--radius-full)', textTransform: 'capitalize',
-                  background: getStatusBg(metric.status),
+                  padding: '2px 8px', borderRadius: 'var(--radius-xs)',
+                  fontSize: 10, fontWeight: 500, textTransform: 'capitalize',
+                  fontFamily: 'var(--font-heading)',
+                  background: metric.status === 'excellent' ? 'rgba(62, 222, 178, 0.1)' :
+                    metric.status === 'good' ? 'rgba(196, 192, 255, 0.1)' :
+                      metric.status === 'warning' ? 'rgba(245, 158, 11, 0.1)' : 'rgba(239, 68, 68, 0.1)',
                   color: getStatusColor(metric.status),
                 }}>
                   {metric.status}
                 </span>
               </div>
-              <p style={{ fontSize: '0.78rem', color: 'var(--text-tertiary)', marginBottom: '4px', fontWeight: 500 }}>{metric.label}</p>
-              <p style={{ fontSize: '1.2rem', fontWeight: 700, fontFamily: 'var(--font-display)', marginBottom: '8px' }}>{metric.current}</p>
-              
-              {/* Mini progress */}
-              <div className="progress-track" style={{ height: '4px', marginBottom: '8px' }}>
-                <div className="progress-fill" style={{
-                  width: mounted ? `${metric.score}%` : '0%',
-                  background: getStatusColor(metric.status),
-                  transition: 'width 1s var(--ease-out)',
+              <div>
+                <p className="text-label-sm" style={{ color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 4 }}>{metric.label}</p>
+                <p className="text-headline-md" style={{ fontWeight: 600 }}>{metric.current}</p>
+              </div>
+              <div className="progress-track" style={{ height: 4 }}>
+                <div style={{
+                  width: `${metric.score}%`, height: '100%', borderRadius: 'var(--radius-full)',
+                  background: getStatusColor(metric.status), transition: 'width 1s var(--ease-out)',
                 }} />
               </div>
-              
-              <p style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', lineHeight: 1.4 }}>{metric.detail}</p>
+              <p className="text-body-sm" style={{ color: 'var(--text-tertiary)', lineHeight: 1.4 }}>{metric.detail}</p>
             </div>
           ))}
         </div>
+      </div>
+
+      {/* ─── Score Trajectory ─── */}
+      <div className="card" style={{ padding: 'var(--space-md)' }}>
+        <h3 className="text-headline-sm" style={{ fontWeight: 600, marginBottom: 'var(--space-md)' }}>6-Month Score Trajectory</h3>
+        <ResponsiveContainer width="100%" height={200}>
+          <BarChart data={scoreHistory} barSize={32}>
+            <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#918fa1', fontSize: 12, fontFamily: 'var(--font-heading)' }} />
+            <YAxis domain={[0, 100]} axisLine={false} tickLine={false} tick={{ fill: '#918fa1', fontSize: 11 }} />
+            <Bar dataKey="score" radius={[4, 4, 0, 0]}>
+              {scoreHistory.map((entry, i) => (
+                <Cell key={i} fill={i === scoreHistory.length - 1 ? '#8781ff' : '#1f1f2a'} />
+              ))}
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
       </div>
     </div>
   );

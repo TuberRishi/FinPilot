@@ -1,42 +1,37 @@
 'use client';
 
 import { usePathname, useRouter } from 'next/navigation';
-import { Bell, Search, Command, LogOut, CheckCheck, Sparkles } from 'lucide-react';
 import { useEffect, useState, useCallback } from 'react';
+import Link from 'next/link';
 import CommandPalette from './CommandPalette';
+import FinPilotLogo from '../common/FinPilotLogo';
 
-const pageTitles = {
-  '/dashboard': 'Dashboard',
-  '/dashboard/workspace': 'AI Workspace',
-  '/dashboard/goals': 'Financial Goals',
-  '/dashboard/portfolio': 'Portfolio Intelligence',
-  '/dashboard/health': 'Financial Wellness',
-  '/dashboard/reports': 'Monthly Reports',
-  '/dashboard/settings': 'Settings',
-};
+const navItems = [
+  { path: '/dashboard', label: 'Dashboard' },
+  { path: '/dashboard/workspace', label: 'AI Workspace' },
+  { path: '/dashboard/goals', label: 'Goals' },
+  { path: '/dashboard/portfolio', label: 'Portfolio' },
+  { path: '/dashboard/health', label: 'Health' },
+  { path: '/dashboard/reports', label: 'Reports' },
+];
 
 export default function Topbar() {
   const pathname = usePathname();
   const router = useRouter();
-  const title = pageTitles[pathname] || 'Dashboard';
-  
+
   const [user, setUser] = useState(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
-  const [selectedNotif, setSelectedNotif] = useState(null);
 
   useEffect(() => {
     fetch('/api/auth/me')
       .then(res => res.json())
-      .then(data => {
-        if (data.user) setUser(data.user);
-      })
+      .then(data => { if (data.user) setUser(data.user); })
       .catch(console.error);
   }, []);
 
-  // Fetch live notifications
   const fetchNotifications = useCallback(async () => {
     try {
       const res = await fetch('/api/notifications?limit=10');
@@ -52,12 +47,10 @@ export default function Topbar() {
 
   useEffect(() => {
     fetchNotifications();
-    // Refresh every 60 seconds
     const interval = setInterval(fetchNotifications, 60000);
     return () => clearInterval(interval);
   }, [fetchNotifications]);
 
-  // Global Cmd+K / Ctrl+K shortcut
   useEffect(() => {
     const handleKeyDown = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
@@ -68,6 +61,16 @@ export default function Topbar() {
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, []);
+
+  // Close notification dropdown when clicking outside
+  useEffect(() => {
+    if (!notifOpen) return;
+    const handler = (e) => {
+      if (!e.target.closest('[data-notif-container]')) setNotifOpen(false);
+    };
+    document.addEventListener('click', handler);
+    return () => document.removeEventListener('click', handler);
+  }, [notifOpen]);
 
   const handleLogout = async () => {
     await fetch('/api/auth/logout', { method: 'POST' });
@@ -89,8 +92,6 @@ export default function Topbar() {
     }
   };
 
-  const closePalette = useCallback(() => setPaletteOpen(false), []);
-
   const formatTimeAgo = (dateStr) => {
     const diff = Date.now() - new Date(dateStr).getTime();
     const mins = Math.floor(diff / 60000);
@@ -101,342 +102,186 @@ export default function Topbar() {
     return `${days}d ago`;
   };
 
-  const getSeverityColor = (severity) => {
-    switch (severity) {
-      case 'high': return 'var(--danger)';
-      case 'medium': return 'var(--warning)';
-      case 'low': return 'var(--success)';
-      default: return 'var(--primary)';
-    }
-  };
+  const closePalette = useCallback(() => setPaletteOpen(false), []);
+
+  const userName = user?.name || 'User';
 
   return (
     <>
+      {/* ═══ Stitch Topbar: fixed h-14, bg-background-base, border-b ═══ */}
       <header style={{
-        height: 'var(--topbar-height)',
-        padding: '0 24px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        borderBottom: '1px solid var(--border-subtle)',
-        background: 'var(--bg-base)',
-        flexShrink: 0,
+        position: 'fixed', top: 0, left: 0, right: 0, zIndex: 50,
+        background: 'var(--bg-base)', borderBottom: '1px solid var(--border-subtle)',
       }}>
-        {/* Left: Title */}
-        <h1 style={{ fontSize: '1.15rem', margin: 0, fontWeight: 600, fontFamily: 'var(--font-display)' }}>
-          {title}
-        </h1>
-        
-        {/* Right: Actions */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-          {/* Search (opens palette) */}
-          <button
-            onClick={() => setPaletteOpen(true)}
-            style={{
-              display: 'flex', alignItems: 'center', gap: '8px',
-              padding: '8px 16px', borderRadius: 'var(--radius-full)',
-              background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)',
-              color: 'var(--text-tertiary)', fontSize: '0.85rem',
-              transition: 'all var(--transition-fast)', cursor: 'pointer',
-            }}
-          >
-            <Search size={14} />
-            <span>Search...</span>
-            <kbd style={{
-              background: 'var(--bg-surface)', padding: '2px 6px', borderRadius: '4px',
-              fontSize: '0.7rem', border: '1px solid var(--border-subtle)', color: 'var(--text-tertiary)',
-              display: 'flex', alignItems: 'center', gap: '2px',
-            }}>
-              <Command size={10} /> K
-            </kbd>
-          </button>
+        <div style={{
+          height: 56, width: '100%', padding: '0 24px',
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        }}>
+          {/* ─── Left: Logo + Nav ─── */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
+            <Link href="/dashboard" style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 0' }}>
+              <FinPilotLogo size={32} />
+              <span className="text-headline-sm" style={{ color: 'var(--text-primary)', fontWeight: 500, letterSpacing: '-0.01em' }}>
+                FinPilot
+              </span>
+            </Link>
 
-          {/* Notification */}
-          <div style={{ position: 'relative' }}>
+            <nav style={{ display: 'flex', alignItems: 'center', gap: 16, height: 56 }}>
+              {navItems.map(item => (
+                <Link
+                  key={item.path}
+                  href={item.path}
+                  className={`nav-link${pathname === item.path ? ' active' : ''}`}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+
+          {/* ─── Right: Search + Notifications + Settings + Profile ─── */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+            {/* Search pill — Stitch exact */}
             <button
-              onClick={() => setNotifOpen(!notifOpen)}
+              onClick={() => setPaletteOpen(true)}
               style={{
-                color: 'var(--text-secondary)', padding: '8px', borderRadius: 'var(--radius-md)',
-                transition: 'all var(--transition-fast)', position: 'relative',
+                display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                gap: 16, padding: '4px 8px',
+                background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)',
+                borderRadius: 4, color: 'var(--text-secondary)',
+                transition: 'all var(--transition-fast)', cursor: 'pointer',
               }}
             >
-              <Bell size={18} />
-              {unreadCount > 0 && (
-                <span style={{
-                  position: 'absolute', top: '2px', right: '2px',
-                  minWidth: '16px', height: '16px', borderRadius: 'var(--radius-full)',
-                  background: 'var(--danger)', border: '2px solid var(--bg-base)',
-                  fontSize: '0.6rem', fontWeight: 700, color: 'white',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  padding: '0 3px',
-                }}>
-                  {unreadCount > 9 ? '9+' : unreadCount}
-                </span>
-              )}
+              <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                <span className="material-symbols-outlined" style={{ fontSize: 16 }}>search</span>
+                <span className="text-body-sm" style={{ color: 'var(--text-secondary)' }}>Search...</span>
+              </span>
+              <kbd style={{
+                padding: '2px 6px', background: 'var(--bg-card)',
+                border: '1px solid var(--border-subtle)', borderRadius: 4,
+                fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--text-secondary)',
+              }}>⌘K</kbd>
             </button>
 
-            {/* Notification Dropdown */}
-            {notifOpen && (
-              <>
-                {/* Invisible click-away overlay */}
-                <div
-                  onClick={() => setNotifOpen(false)}
-                  style={{ position: 'fixed', inset: 0, zIndex: 999 }}
-                />
-                <div style={{
-                  position: 'absolute', top: 'calc(100% + 8px)', right: 0,
-                  width: '380px', background: 'var(--bg-surface)',
-                  border: '1px solid var(--border-strong)',
-                  borderRadius: 'var(--radius-lg)',
-                  boxShadow: '0 16px 48px hsla(0, 0%, 0%, 0.4)',
-                  zIndex: 1000, overflow: 'hidden',
-                  animation: 'fadeInUp 0.2s var(--ease-out) forwards',
-                }}>
+            {/* Action icons */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+              {/* Notifications */}
+              <div style={{ position: 'relative' }} data-notif-container>
+                <button
+                  onClick={() => setNotifOpen(!notifOpen)}
+                  aria-label="Notifications"
+                  style={{
+                    position: 'relative', padding: 6, borderRadius: 4,
+                    color: 'var(--text-secondary)', transition: 'all var(--transition-fast)',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  }}
+                >
+                  <span className="material-symbols-outlined" style={{ fontSize: 20 }}>notifications</span>
+                  {unreadCount > 0 && (
+                    <span style={{
+                      position: 'absolute', top: 4, right: 4,
+                      width: 14, height: 14, borderRadius: 9999,
+                      background: 'var(--danger)', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      fontSize: 9, fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1,
+                    }}>
+                      {unreadCount > 9 ? '9+' : unreadCount}
+                    </span>
+                  )}
+                </button>
+
+                {/* Notification Dropdown */}
+                {notifOpen && (
                   <div style={{
-                    padding: '14px 18px', borderBottom: '1px solid var(--border-subtle)',
-                    display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                    position: 'absolute', top: '100%', right: 0, marginTop: 8,
+                    width: 360, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)',
+                    borderRadius: 8, overflow: 'hidden', zIndex: 100,
+                    boxShadow: '0 8px 32px rgba(0,0,0,0.4)',
                   }}>
-                    <span style={{ fontSize: '0.88rem', fontWeight: 600 }}>Notifications</span>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <div style={{
+                      padding: '12px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                      borderBottom: '1px solid var(--border-subtle)',
+                    }}>
+                      <span className="text-headline-sm" style={{ fontWeight: 600 }}>Notifications</span>
                       {unreadCount > 0 && (
-                        <>
-                          <span style={{
-                            fontSize: '0.7rem', padding: '2px 8px', borderRadius: 'var(--radius-full)',
-                            background: 'var(--primary-soft)', color: 'var(--primary)', fontWeight: 600,
+                        <button onClick={handleMarkAllRead} style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--secondary)', fontSize: 11 }}>
+                          <span className="material-symbols-outlined" style={{ fontSize: 14 }}>done_all</span>
+                          Mark all read
+                        </button>
+                      )}
+                    </div>
+                    <div style={{ maxHeight: 320, overflowY: 'auto' }}>
+                      {notifications.length === 0 ? (
+                        <div style={{ padding: '24px 16px', textAlign: 'center', color: 'var(--text-tertiary)' }}>
+                          <span className="text-body-sm">No notifications</span>
+                        </div>
+                      ) : (
+                        notifications.map((n, i) => (
+                          <div key={n._id || i} style={{
+                            padding: '12px 16px', display: 'flex', gap: 12, alignItems: 'flex-start',
+                            borderBottom: '1px solid var(--border-subtle)',
+                            background: n.read ? 'transparent' : 'rgba(135, 129, 255, 0.03)',
+                            cursor: 'pointer', transition: 'background var(--transition-fast)',
                           }}>
-                            {unreadCount} new
-                          </span>
-                          <button
-                            onClick={handleMarkAllRead}
-                            title="Mark all as read"
-                            style={{
-                              color: 'var(--text-tertiary)', padding: '4px',
-                              borderRadius: '4px', transition: 'color var(--transition-fast)',
-                            }}
-                          >
-                            <CheckCheck size={14} />
-                          </button>
-                        </>
+                            <div style={{
+                              width: 8, height: 8, borderRadius: 9999, marginTop: 6, flexShrink: 0,
+                              background: n.read ? 'var(--bg-container-high)' : 'var(--primary-container)',
+                            }} />
+                            <div style={{ flex: 1, minWidth: 0 }}>
+                              <div className="text-body-sm" style={{ fontWeight: 500, color: 'var(--text-primary)', lineHeight: 1.4 }}>
+                                {n.title || n.message}
+                              </div>
+                              {n.body && (
+                                <div className="text-body-sm" style={{ color: 'var(--text-tertiary)', marginTop: 2 }}>
+                                  {n.body}
+                                </div>
+                              )}
+                              <div className="text-label-sm" style={{ color: 'var(--text-tertiary)', marginTop: 4 }}>
+                                {n.timestamp ? formatTimeAgo(n.timestamp) : ''}
+                              </div>
+                            </div>
+                          </div>
+                        ))
                       )}
                     </div>
                   </div>
-                  <div style={{ maxHeight: '360px', overflowY: 'auto' }}>
-                    {notifications.length === 0 ? (
-                      <div style={{
-                        padding: '32px 18px', textAlign: 'center',
-                        color: 'var(--text-tertiary)', fontSize: '0.85rem',
-                      }}>
-                        No notifications yet. Run the news processor to generate alerts!
-                      </div>
-                    ) : (
-                      notifications.map(n => (
-                        <div key={n.notificationId} 
-                          onClick={() => {
-                            if (!n.read) {
-                              fetch('/api/notifications', {
-                                method: 'PATCH',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ notificationId: n.notificationId }),
-                              }).then(() => {
-                                setNotifications(prev => prev.map(x => x.notificationId === n.notificationId ? { ...x, read: true } : x));
-                                setUnreadCount(prev => Math.max(0, prev - 1));
-                              }).catch(console.error);
-                            }
-                            setSelectedNotif(n);
-                            setNotifOpen(false);
-                          }}
-                          style={{
-                          padding: '12px 18px',
-                          borderBottom: '1px solid var(--border-subtle)',
-                          background: n.read ? 'transparent' : 'hsla(250, 80%, 65%, 0.05)',
-                          transition: 'background var(--transition-fast)',
-                          cursor: 'pointer',
-                        }}>
-                          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                            {/* Severity dot */}
-                            <div style={{
-                              width: '8px', height: '8px', borderRadius: '50%',
-                              background: getSeverityColor(n.severity),
-                              marginTop: '6px', flexShrink: 0,
-                              boxShadow: `0 0 6px ${getSeverityColor(n.severity)}40`,
-                            }} />
-                            <div style={{ flex: 1, minWidth: 0 }}>
-                              <p style={{
-                                fontSize: '0.84rem', marginBottom: '4px',
-                                color: n.read ? 'var(--text-secondary)' : 'var(--text-primary)',
-                                fontWeight: n.read ? 400 : 600,
-                              }}>
-                                {n.title}
-                              </p>
-                              {n.sourceHeadline && (
-                                <p style={{
-                                  fontSize: '0.78rem', color: 'var(--text-tertiary)',
-                                  marginBottom: '4px', lineHeight: 1.4,
-                                  overflow: 'hidden', textOverflow: 'ellipsis',
-                                  display: '-webkit-box', WebkitLineClamp: 2,
-                                  WebkitBoxOrient: 'vertical',
-                                }}>
-                                  {n.sourceHeadline}
-                                </p>
-                              )}
-                              <p style={{ fontSize: '0.7rem', color: 'var(--text-tertiary)' }}>
-                                {formatTimeAgo(n.createdAt)}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                      ))
-                    )}
-                  </div>
-                </div>
-              </>
-            )}
-          </div>
+                )}
+              </div>
 
-          <div style={{ width: '1px', height: '24px', background: 'var(--border-subtle)' }} />
-
-          {/* Profile Area */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
-              <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{user?.name || 'Guest'}</span>
-              <span style={{ fontSize: '0.7rem', color: 'var(--text-tertiary)' }}>Pro Member</span>
-            </div>
-            
-            <div style={{
-              width: '34px', height: '34px', borderRadius: '50%',
-              background: 'linear-gradient(135deg, var(--primary), var(--accent))',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontWeight: 700, fontSize: '0.9rem', color: 'white',
-              boxShadow: '0 0 0 2px var(--bg-base), 0 0 0 3px var(--border-strong)',
-            }}>
-              {user?.name ? user.name.charAt(0).toUpperCase() : 'G'}
+              {/* Settings */}
+              <Link
+                href="/dashboard/settings"
+                style={{
+                  padding: 6, borderRadius: 4,
+                  color: 'var(--text-secondary)', transition: 'all var(--transition-fast)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                }}
+              >
+                <span className="material-symbols-outlined" style={{ fontSize: 20 }}>settings</span>
+              </Link>
             </div>
 
-            <button onClick={handleLogout} title="Log out" style={{
-              color: 'var(--text-tertiary)', padding: '6px', borderRadius: '8px',
-              marginLeft: '4px', transition: 'all var(--transition-fast)',
-            }} onMouseOver={e => e.currentTarget.style.color = 'var(--danger)'}
-               onMouseOut={e => e.currentTarget.style.color = 'var(--text-tertiary)'}>
-              <LogOut size={16} />
-            </button>
+            {/* Divider */}
+            <div style={{ height: 16, width: 1, background: 'var(--border-subtle)' }} />
+
+            {/* Profile */}
+            <Link href="/dashboard/settings" style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 4px 4px 4px', borderRadius: 4, transition: 'all var(--transition-fast)' }}>
+              <img
+                src="/avatar.png"
+                alt="Profile"
+                style={{
+                  width: 32, height: 32, borderRadius: 9999,
+                  objectFit: 'cover', border: '1px solid var(--border-subtle)',
+                }}
+              />
+              <span className="text-label-md" style={{ fontWeight: 500, color: 'var(--text-primary)' }}>
+                {userName.split(' ')[0]}
+              </span>
+            </Link>
           </div>
         </div>
       </header>
 
-      {/* Command Palette (rendered outside header to avoid overflow clipping) */}
-      <CommandPalette isOpen={paletteOpen} onClose={closePalette} />
-
-      {/* Notification Detailed Modal */}
-      {selectedNotif && (
-        <div style={{
-          position: 'fixed', inset: 0, zIndex: 2000,
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          background: 'rgba(0, 0, 0, 0.6)', backdropFilter: 'blur(6px)',
-          padding: '20px',
-          animation: 'fadeIn 0.2s ease-out forwards',
-        }}>
-          {/* Clickaway */}
-          <div style={{ position: 'absolute', inset: 0 }} onClick={() => setSelectedNotif(null)} />
-          
-          <div className="glass-panel" style={{
-            position: 'relative', width: '100%', maxWidth: '520px',
-            padding: '28px', display: 'flex', flexDirection: 'column', gap: '20px',
-            animation: 'fadeInUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-          }}>
-            <button onClick={() => setSelectedNotif(null)} style={{
-              position: 'absolute', top: '16px', right: '16px',
-              background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)',
-              width: '28px', height: '28px', borderRadius: '50%',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              cursor: 'pointer', color: 'var(--text-secondary)',
-            }}>✕</button>
-
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-                <span style={{
-                  padding: '2px 8px', borderRadius: '4px', fontSize: '0.7rem', fontWeight: 600,
-                  background: 'var(--bg-elevated)', color: getSeverityColor(selectedNotif.severity),
-                  border: `1px solid ${getSeverityColor(selectedNotif.severity)}40`,
-                  textTransform: 'uppercase', letterSpacing: '0.05em',
-                }}>
-                  {selectedNotif.type.replace('-', ' ')}
-                </span>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)' }}>
-                  {formatTimeAgo(selectedNotif.createdAt)}
-                </span>
-              </div>
-              <h3 style={{ fontSize: '1.25rem', fontWeight: 600, margin: '0 0 12px 0', lineHeight: 1.3 }}>
-                {selectedNotif.title}
-              </h3>
-              {selectedNotif.sourceHeadline && (
-                <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.5 }}>
-                  "{selectedNotif.sourceHeadline}"
-                </p>
-              )}
-            </div>
-
-            {selectedNotif.impactDetails?.affectedSectors && (
-              <div style={{
-                background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)',
-                borderRadius: 'var(--radius-lg)', padding: '16px',
-              }}>
-                <p style={{ fontSize: '0.8rem', fontWeight: 600, margin: '0 0 12px 0', color: 'var(--text-primary)' }}>
-                  Causal Ripple Simulation — Affected Sectors
-                </p>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  {selectedNotif.impactDetails.affectedSectors.slice(0, 5).map((sector, i) => (
-                    <div key={i} style={{
-                      display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                      padding: '8px 12px', background: 'var(--bg-surface)',
-                      borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)',
-                    }}>
-                      <span style={{ fontSize: '0.85rem', fontWeight: 500 }}>{sector.label}</span>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                        <span style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)' }}>
-                          {sector.probability}% prob
-                        </span>
-                        <span style={{
-                          fontSize: '0.85rem', fontWeight: 600,
-                          color: sector.direction === 'positive' ? 'var(--success)' : 'var(--danger)'
-                        }}>
-                          {sector.direction === 'positive' ? '+' : ''}{(sector.meanImpact * 100).toFixed(1)}%
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                {selectedNotif.impactDetails.portfolioRelevance && (
-                  <p style={{
-                    fontSize: '0.8rem', margin: '12px 0 0 0',
-                    color: 'var(--text-secondary)', fontStyle: 'italic',
-                  }}>
-                    💡 {selectedNotif.impactDetails.portfolioRelevance}
-                  </p>
-                )}
-              </div>
-            )}
-
-            <div style={{ display: 'flex', gap: '12px', marginTop: '8px' }}>
-              <button
-                onClick={() => {
-                  const query = encodeURIComponent(`How does the news "${selectedNotif.sourceHeadline || selectedNotif.title}" affect my specific portfolio and goals? Should I rebalance?`);
-                  router.push(`/dashboard/workspace?q=${query}`);
-                }}
-                style={{
-                  flex: 1, padding: '12px', borderRadius: 'var(--radius-md)',
-                  background: 'var(--primary)', color: 'white',
-                  fontWeight: 600, fontSize: '0.9rem', border: 'none', cursor: 'pointer',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
-                  boxShadow: 'var(--shadow-glow-primary)', transition: 'all var(--transition-fast)',
-                }}
-              >
-                <Sparkles size={16} />
-                Analyze with FinPilot AI
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {paletteOpen && <CommandPalette onClose={closePalette} />}
     </>
   );
 }

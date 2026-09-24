@@ -70,54 +70,153 @@ All tools are built using standardized input schemas (`baseTool.js`), registered
 
 ---
 
-## 🚀 Getting Started
+## 🚀 Getting Started & Execution Guide
 
-### Prerequisites
-- **Node.js**: v18.17+ or v20+
-- **MongoDB**: Local MongoDB instance running on `localhost:27017` (or a MongoDB Atlas connection URI)
-- **Google Gemini API Key**: Obtain a key from [Google AI Studio](https://aistudio.google.com/)
+Follow these step-by-step instructions to set up and run FinPilot AI locally.
 
-### 1. Clone the Repository
+### 📋 Prerequisites
+Ensure you have the following installed on your system:
+- **Node.js**: v18.17+ or v20+ (`node -v`)
+- **npm**: v9+ (`npm -v`)
+- **MongoDB**: A running MongoDB instance on `mongodb://localhost:27017` (or MongoDB Atlas URI)
+- **Google Gemini API Key**: A free API key from [Google AI Studio](https://aistudio.google.com/)
+
+---
+
+### Step 1: Clone the Repository
 ```bash
 git clone https://github.com/TuberRishi/College-Project.git
 cd "College Project"
 ```
 
-### 2. Install Dependencies
+---
+
+### Step 2: Install Dependencies
+Install all project and AI engine dependencies:
 ```bash
 npm install
 ```
 
-### 3. Configure Environment Variables
-Create a `.env.local` file in the project root with the following variables:
+---
 
+### Step 3: Configure Environment Variables
+Create a `.env.local` file in the root directory:
+```bash
+cp .env.local.example .env.local
+```
+
+Populate `.env.local` with your database and API credentials:
 ```env
-# MongoDB Configuration
+# ─── MongoDB Configuration ───
 MONGODB_URI=mongodb://localhost:27017/finpilot
 MONGODB_DB_NAME=finpilot
 
-# Google Gemini API
-GOOGLE_API_KEY=your_gemini_api_key_here
+# ─── Google Gemini API Key (Required for Agent & PCRE) ───
+GOOGLE_API_KEY=AIzaSyYourGoogleGeminiApiKeyHere
 
-# LangSmith Tracing (Optional for debugging)
+# ─── LangSmith Tracing (Optional for Agent Debugging) ───
 LANGCHAIN_TRACING_V2=false
 LANGCHAIN_ENDPOINT=https://api.smith.langchain.com
 LANGCHAIN_API_KEY=your_langsmith_api_key_here
 LANGCHAIN_PROJECT=finpilot-ai
 ```
 
-### 4. Run the Development Server
+---
+
+### Step 4: Ensure MongoDB is Running
+Make sure your local MongoDB service is active on port `27017`.
+
+- **Windows (Service)**:
+  ```powershell
+  # Check MongoDB service status
+  Get-Service -Name MongoDB
+  # Start if not running
+  Start-Service -Name MongoDB
+  ```
+- **macOS / Linux**:
+  ```bash
+  brew services start mongodb-community
+  # or
+  sudo systemctl start mongod
+  ```
+- **Docker Alternative**:
+  ```bash
+  docker run -d -p 27017:27017 --name finpilot-mongo mongo:latest
+  ```
+
+---
+
+### Step 5: Seed the Database
+Initialize the required collections, compound indexes, and sample user profile (`master_user`):
+```bash
+npm run seed
+```
+*Expected Output:*
+```text
+🌱 FinPilot Database Seeder
+   Connecting to: mongodb://localhost:27017/finpilot
+✓ Connected to MongoDB
+📑 Creating indexes...
+   ✓ users.userId (unique)
+   ✓ sessions.sessionId (unique)
+   ✓ sessions.userId + createdAt (compound)
+👤 Seeding default user...
+✓ Database seeded successfully!
+```
+
+---
+
+### Step 6: Start the Development Server
+Run the Next.js local development server:
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser to access FinPilot.
+Once started, open your browser and navigate to:
+👉 **[http://localhost:3000](http://localhost:3000)**
 
-### 5. Production Build
+---
+
+### Step 7: How to Use & Test Key Features
+
+| Feature | URL / Command | What to Test |
+| :--- | :--- | :--- |
+| **Dashboard Home** | [`/dashboard`](http://localhost:3000/dashboard) | View live net worth, monthly savings, active goals, and debt-to-income (DTI) ratio. |
+| **AI Copilot & PCRE** | [`/dashboard/workspace`](http://localhost:3000/dashboard/workspace) | Ask questions like *"What happens if RBI hikes the repo rate?"* or *"Help me plan a 50L retirement corpus"*. The AI will execute tools or render interactive forms. |
+| **Goals Tracker** | [`/dashboard/goals`](http://localhost:3000/dashboard/goals) | Add new financial goals (House, Education, Car) with target dates and target amounts. |
+| **Portfolio Manager** | [`/dashboard/portfolio`](http://localhost:3000/dashboard/portfolio) | Add investment holdings across Equity MFs, Stocks, FDs, and view dynamic asset allocation charts. |
+| **Monthly Reports** | [`/dashboard/reports`](http://localhost:3000/dashboard/reports) | View AI-generated executive summaries and macro portfolio impacts. |
+| **Memory Manager** | [`/dashboard/settings`](http://localhost:3000/dashboard/settings) | Inspect, edit, or delete persistent memories extracted by the Dual-Tier memory engine. |
+
+---
+
+### Step 8: Running Causal Intelligence (PCRE) Experiments
+To execute the empirical backtesting (Study 1) and human evaluation scenarios (Study 2) documented in our IEEE research paper:
+```bash
+node src/lib/pcre/runExperiments.js
+```
+*This runs 1,000 Monte Carlo iterations over the 12-node causal DAG for 3 historical shocks and 5 evaluation scenarios.*
+
+---
+
+### Step 9: Production Build & Start
+To test the production compilation:
 ```bash
 npm run build
 npm run start
 ```
+
+---
+
+### 🔧 Troubleshooting & Tips
+
+- **MongoDB Connection Error (`ECONNREFUSED 127.0.0.1:27017`)**: Ensure MongoDB is running (`mongod` or `Start-Service -Name MongoDB`).
+- **Google API Key Error**: Verify that `GOOGLE_API_KEY` in `.env.local` is valid and has access to `gemini-2.5-flash`.
+- **Port 3000 Already in Use**: If port 3000 is occupied, run on another port:
+  ```bash
+  npx next dev -p 3001
+  ```
+- **Login Session / Middleware**: Authentication operates in single-user mode (`master_user`). If you encounter cookie issues, visit `/login` to refresh your session.
 
 ---
 
@@ -129,8 +228,9 @@ npm run start
 │   ├── current_state.md        # Real-time tracking of milestones & recent updates
 │   ├── master_plan.md          # End-to-end roadmap & architectural phases
 │   ├── architecture_decisions.md # ADRs (Single-user mode, Dual-tier memory, PCRE)
+│   ├── research_log.md         # Research logs and IEEE paper submission details
 │   └── tool_schemas.md         # Schema definitions for all 20 AI tools
-├── app/                        # Next.js 14 App Router
+├── app/                        # Next.js 15 App Router
 │   ├── api/                    # Backend API routes (chat, goals, portfolio, notifications, cron)
 │   ├── dashboard/              # Dashboard pages (home, workspace, goals, portfolio, health, reports, settings)
 │   ├── login/                  # Authentication page
@@ -145,22 +245,27 @@ npm run start
 │   ├── engine/                 # LangGraph orchestrator, tool bridge, tool registry, memory engine
 │   ├── lib/                    # Shared utilities & MongoDB client
 │   │   └── pcre/               # PCRE Causal Graph, Monte Carlo simulation, ripple propagation
-│   └── tools/                  # All 16 financial modules + live DB tools
+│   └── tools/                  # All 16 financial modules + 4 live DB tools
 ├── FINPILOT_PROJECT_STATUS_AND_ARCHITECTURE.md # Full architecture diagrams & specs
-├── PCRE_Research_Spec.md       # Academic research paper specification (v1.0)
+├── PCRE_Research_Paper.tex     # Full academic paper submitted to IEEE Conference (LaTeX source)
+├── PCRE_Research_Paper.md      # Full academic research paper (Markdown version)
+├── PCRE_Research_Spec.md       # Original research specification & reviewer defense table
 └── package.json
 ```
 
 ---
 
-## 📖 Deep-Dive Architecture & Research Specs
+## 📖 Deep-Dive Architecture & Research Papers
 
-For comprehensive system diagrams and academic specifications, see:
+For comprehensive technical diagrams and academic papers, see:
 - 📊 **[FINPILOT_PROJECT_STATUS_AND_ARCHITECTURE.md](FINPILOT_PROJECT_STATUS_AND_ARCHITECTURE.md)** — Complete 5-tier architecture, sequence diagrams, and pipeline flows rendered in Mermaid.
-- 🔬 **[PCRE_Research_Spec.md](PCRE_Research_Spec.md)** — Academic research paper specification detailing the *Probabilistic Causal Ripple Explainer (PCRE)* methodology, backtest studies, and differentiation vs. *FinRipple (Xu et al., ACL Findings 2025)*.
+- 📄 **[PCRE_Research_Paper.md](PCRE_Research_Paper.md)** / **[PCRE_Research_Paper.tex](PCRE_Research_Paper.tex)** — Full IEEE research paper: *"PCRE: Probabilistic Causal Ripple Explainer for Financial Shocks"* submitted to IEEE conference (results in November 2026).
+- 🔬 **[PCRE_Research_Spec.md](PCRE_Research_Spec.md)** — Detailed blueprint with formulas, hyperparameters, and 4-axis differentiation against *FinRipple (Xu et al., ACL Findings 2025)*.
 
 ---
 
-## 📄 License
+## 📄 License & Academic Attribution
 
-This project is developed as a College Capstone Project. All rights reserved.
+This project is developed as an AI Engineering Capstone Project at G H Raisoni College of Engineering (GHRCE), Nagpur.  
+Research paper submitted to IEEE. All rights reserved.
+

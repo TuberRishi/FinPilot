@@ -1,16 +1,15 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { Send, Sparkles, User, Zap, PanelRightOpen, PanelRightClose, CheckCircle2, Loader2, Bot } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import InteractiveUI from '../../../components/workspace/InteractiveUI';
 
 const workflowSuggestions = [
-  "How should I invest a 5L bonus for 5 years?",
-  "Calculate EMI for a 50L home loan at 8.5%",
-  "Which tax regime saves me more on 15L salary?",
-  "Help me assess my risk tolerance",
+  "Calculate EMI for a 50L home loan",
+  "Which tax regime saves me more?",
+  "Assess my risk tolerance",
+  "Plan my retirement",
 ];
 
 export default function Workspace() {
@@ -22,9 +21,7 @@ export default function Workspace() {
   ]);
   const [input, setInput] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
-  const [showTimeline, setShowTimeline] = useState(true);
-  const [activeTimeline, setActiveTimeline] = useState([]);
-  
+
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
 
@@ -32,19 +29,13 @@ export default function Workspace() {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isProcessing]);
 
-  // Read query params for AI pre-fill
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const urlParams = new URLSearchParams(window.location.search);
       const q = urlParams.get('q');
       if (q) {
-        // Remove the query param from URL without reloading the page
         window.history.replaceState({}, '', '/dashboard/workspace');
-        
-        // We use a small timeout to allow initial render to finish
-        setTimeout(() => {
-          handleSend(q);
-        }, 100);
+        setTimeout(() => { handleSend(q); }, 100);
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -58,7 +49,6 @@ export default function Workspace() {
     setMessages(prev => [...prev, userMessage]);
     setInput('');
     setIsProcessing(true);
-    setActiveTimeline([{ label: 'Analyzing query...', status: 'running' }]);
 
     try {
       const history = [...messages, userMessage]
@@ -75,22 +65,11 @@ export default function Workspace() {
       handleAgentResult(result);
     } catch (e) {
       setIsProcessing(false);
-      setActiveTimeline([]);
       setMessages(prev => [...prev, { role: 'system', text: '⚠️ Error connecting to the AI engine. Please try again.' }]);
     }
   };
 
   const handleAgentResult = (result) => {
-    if (result.response?.toolsUsed?.length > 0) {
-      setActiveTimeline(result.response.toolsUsed.map(tc => ({
-        label: tc.tool.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
-        detail: `${Object.keys(tc.args || {}).length} params`,
-        status: 'done',
-      })));
-    } else {
-      setActiveTimeline([{ label: 'Direct Response', status: 'done' }]);
-    }
-
     setMessages(prev => [
       ...prev,
       {
@@ -103,12 +82,7 @@ export default function Workspace() {
     setIsProcessing(false);
   };
 
-  /**
-   * Handle interactive form submission.
-   * Sends the form data back to the AI as a structured user message.
-   */
   const handleInteractiveSubmit = async (formData) => {
-    // Build a readable summary of what the user submitted
     const entries = Object.entries(formData)
       .map(([key, value]) => {
         const label = key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
@@ -116,85 +90,94 @@ export default function Workspace() {
         return `${label}: ${displayValue}`;
       })
       .join('\n');
+    await handleSend(`Here are my details:\n${entries}`);
+  };
 
-    const formMessage = `Here are my details:\n${entries}`;
-    
-    // Send it as a regular user message
-    await handleSend(formMessage);
+  const getTimestamp = () => {
+    return new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }).toUpperCase();
   };
 
   return (
-    <div style={{ display: 'flex', height: 'calc(100vh - var(--topbar-height) - 48px)', gap: '16px' }}>
-      {/* Main Chat */}
-      <div style={{
-        flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden',
-        background: 'var(--bg-surface)', borderRadius: 'var(--radius-lg)',
-        border: '1px solid var(--border-subtle)',
-      }}>
-        {/* Header */}
-        <div style={{
-          padding: '14px 20px', borderBottom: '1px solid var(--border-subtle)',
-          display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <div style={{
-              width: '28px', height: '28px', borderRadius: '8px',
-              background: 'var(--primary-soft)', display: 'flex',
-              alignItems: 'center', justifyContent: 'center', color: 'var(--primary)',
-            }}>
-              <Bot size={16} />
-            </div>
-            <h2 style={{ fontSize: '0.95rem', margin: 0, fontWeight: 600 }}>FinPilot AI</h2>
-            <span style={{
-              fontSize: '0.7rem', padding: '2px 8px', borderRadius: 'var(--radius-full)',
-              background: 'var(--success-soft)', color: 'var(--success)', fontWeight: 500,
-            }}>Online</span>
-          </div>
-          <button
-            onClick={() => setShowTimeline(!showTimeline)}
-            style={{ color: 'var(--text-tertiary)', padding: '6px', borderRadius: '6px', transition: 'all var(--transition-fast)' }}
-            title={showTimeline ? 'Hide timeline' : 'Show timeline'}
-          >
-            {showTimeline ? <PanelRightClose size={18} /> : <PanelRightOpen size={18} />}
-          </button>
-        </div>
+    /* ═══ Stitch Exact: Full-height single-column focused stream ═══ */
+    <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: 'calc(100vh - 56px)', overflow: 'hidden' }}>
 
-        {/* Messages */}
-        <div style={{ flex: 1, overflowY: 'auto', padding: '20px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      {/* ─── Sticky Context Strip (Stitch exact) ─── */}
+      <div style={{ borderBottom: '1px solid var(--border-subtle)', background: 'rgba(17, 17, 23, 0.6)', padding: '8px 24px', flexShrink: 0, zIndex: 10 }}>
+        <div style={{ maxWidth: 800, margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ width: 24, height: 24, borderRadius: 9999, background: 'var(--primary-container)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <span className="material-symbols-outlined" style={{ fontSize: 15, color: 'var(--on-primary)' }}>bolt</span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+              <span className="text-headline-sm" style={{ fontWeight: 600 }}>FinPilot AI</span>
+              <span style={{ color: 'var(--text-tertiary)', margin: '0 4px' }}>•</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '2px 8px', borderRadius: 9999, background: 'rgba(62, 222, 178, 0.1)', border: '1px solid rgba(62, 222, 178, 0.2)' }}>
+                <span style={{ width: 6, height: 6, borderRadius: 9999, background: 'var(--secondary)', display: 'inline-block' }} className="animate-pulse" />
+                <span className="text-label-sm" style={{ color: 'var(--secondary)', fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Online</span>
+              </div>
+            </div>
+          </div>
+          <span className="text-label-sm" style={{ color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 6 }}>
+            <span className="material-symbols-outlined" style={{ fontSize: 16, color: 'var(--text-tertiary)' }}>tune</span>
+            20 specialized analytical tools active
+          </span>
+        </div>
+      </div>
+
+      {/* ─── Messages Scrollable Stream (Stitch exact: centered 800px) ─── */}
+      <div style={{ flex: 1, overflowY: 'auto', padding: '24px 24px', display: 'flex', justifyContent: 'center' }}>
+        <div style={{ maxWidth: 800, width: '100%', display: 'flex', flexDirection: 'column', gap: 24 }}>
           {messages.map((msg, i) => (
             <div key={i} style={{
-              display: 'flex', gap: '12px',
+              display: 'flex', alignItems: 'flex-start', gap: 8,
+              maxWidth: msg.role === 'user' ? '80%' : '85%',
+              alignSelf: msg.role === 'user' ? 'flex-end' : 'flex-start',
               flexDirection: msg.role === 'user' ? 'row-reverse' : 'row',
-              animation: 'fadeInUp 0.3s var(--ease-out) forwards',
             }}>
               {/* Avatar */}
               <div style={{
-                width: '30px', height: '30px', borderRadius: '50%', flexShrink: 0,
-                background: msg.role === 'user'
-                  ? 'linear-gradient(135deg, var(--primary), hsl(280, 70%, 60%))'
-                  : 'var(--primary-soft)',
-                border: msg.role === 'user' ? 'none' : '1px solid var(--border-subtle)',
+                width: 28, height: 28, borderRadius: 9999, flexShrink: 0, marginTop: 2,
+                background: msg.role === 'user' ? 'var(--bg-container-highest)' : 'var(--primary-container)',
+                border: msg.role === 'user' ? '1px solid var(--border-subtle)' : 'none',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                color: msg.role === 'user' ? 'white' : 'var(--primary)',
-                fontSize: '0.75rem', fontWeight: 700,
+                color: msg.role === 'user' ? 'var(--text-primary)' : 'var(--on-primary)',
+                fontWeight: 600, fontSize: 12,
               }}>
-                {msg.role === 'user' ? <User size={14} /> : <Zap size={14} />}
+                {msg.role === 'user' ? 'R' : (
+                  <span className="material-symbols-outlined" style={{ fontSize: 16 }}>bolt</span>
+                )}
               </div>
 
-              {/* Message Bubble */}
-              <div style={{ maxWidth: '80%' }}>
+              {/* Bubble */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 4, alignItems: msg.role === 'user' ? 'flex-end' : 'flex-start', minWidth: 0 }}>
+                {/* Name + Time */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 2 }}>
+                  {msg.role === 'user' ? (
+                    <>
+                      <span className="text-label-sm" style={{ color: 'var(--text-tertiary)' }}>{getTimestamp()}</span>
+                      <span className="text-label-md" style={{ fontWeight: 600 }}>Rishi</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="text-label-md" style={{ fontWeight: 600 }}>FinPilot</span>
+                      <span className="text-label-sm" style={{ color: 'var(--text-tertiary)' }}>{getTimestamp()}</span>
+                    </>
+                  )}
+                </div>
+
+                {/* Message content */}
                 <div style={{
-                  background: msg.role === 'user' ? 'var(--primary)' : 'var(--bg-elevated)',
-                  color: msg.role === 'user' ? 'white' : 'var(--text-primary)',
-                  padding: msg.role === 'user' ? '12px 18px' : '16px 20px',
-                  borderRadius: '16px',
-                  borderTopRightRadius: msg.role === 'user' ? '4px' : '16px',
-                  borderTopLeftRadius: msg.role === 'user' ? '16px' : '4px',
+                  background: msg.role === 'user' ? 'var(--primary-container)' : 'var(--bg-card)',
+                  color: msg.role === 'user' ? 'var(--on-primary)' : 'var(--text-primary)',
+                  padding: 16,
+                  borderRadius: 12,
+                  borderBottomRightRadius: msg.role === 'user' ? 0 : 12,
+                  borderBottomLeftRadius: msg.role === 'user' ? 12 : 0,
                   border: msg.role === 'user' ? 'none' : '1px solid var(--border-subtle)',
-                  lineHeight: 1.6,
+                  lineHeight: 1.6, width: '100%',
                 }}>
                   {msg.role === 'user' ? (
-                    <span style={{ fontSize: '0.93rem' }}>{msg.text}</span>
+                    <span className="text-body-md" style={{ fontWeight: 500 }}>{msg.text}</span>
                   ) : (
                     <div className="prose">
                       <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.text}</ReactMarkdown>
@@ -202,166 +185,113 @@ export default function Workspace() {
                   )}
                 </div>
 
-                {/* Interactive UI Component (rendered below the message bubble) */}
+                {/* Tool badges (Stitch exact) */}
+                {msg.toolsUsed && msg.toolsUsed.length > 0 && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingTop: 8, borderTop: '1px solid rgba(31,31,42,0.8)', flexWrap: 'wrap', width: '100%' }}>
+                    <span className="text-label-sm" style={{ color: 'var(--text-tertiary)', display: 'flex', alignItems: 'center', gap: 4 }}>
+                      <span className="material-symbols-outlined" style={{ fontSize: 14 }}>terminal</span>
+                      Tools Used:
+                    </span>
+                    {msg.toolsUsed.map((tc, j) => (
+                      <span key={j} style={{
+                        padding: '2px 8px', borderRadius: 4,
+                        background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)',
+                        fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--primary)',
+                      }}>
+                        {tc.tool}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                {/* Interactive UI component */}
                 {msg.uiComponent && (
-                  <InteractiveUI
-                    component={msg.uiComponent}
-                    onSubmit={handleInteractiveSubmit}
-                    submitted={false}
-                  />
+                  <InteractiveUI component={msg.uiComponent} onSubmit={handleInteractiveSubmit} submitted={false} />
                 )}
               </div>
             </div>
           ))}
 
-          {/* Processing Indicator */}
+          {/* Processing indicator (Stitch style) */}
           {isProcessing && (
-            <div style={{ display: 'flex', gap: '12px', animation: 'fadeIn 0.3s ease forwards' }}>
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, maxWidth: '85%' }}>
               <div style={{
-                width: '30px', height: '30px', borderRadius: '50%', flexShrink: 0,
-                background: 'var(--primary-soft)', border: '1px solid var(--border-subtle)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--primary)',
+                width: 28, height: 28, borderRadius: 9999, flexShrink: 0, marginTop: 2,
+                background: 'var(--primary-container)', display: 'flex', alignItems: 'center', justifyContent: 'center',
               }}>
-                <Loader2 size={14} className="animate-spin" />
+                <span className="material-symbols-outlined animate-spin" style={{ fontSize: 16, color: 'var(--on-primary)' }}>progress_activity</span>
               </div>
-              <div style={{
-                background: 'var(--bg-elevated)', padding: '14px 20px',
-                borderRadius: '16px', borderTopLeftRadius: '4px',
-                border: '1px solid var(--border-subtle)',
-                display: 'flex', alignItems: 'center', gap: '8px',
-                color: 'var(--text-secondary)', fontSize: '0.9rem',
-              }}>
-                <div className="animate-shimmer" style={{
-                  width: '120px', height: '12px', borderRadius: '6px',
-                  background: 'var(--bg-hover)',
-                }} />
-                Thinking...
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 2 }}>
+                  <span className="text-label-md" style={{ fontWeight: 600 }}>FinPilot</span>
+                  <span className="text-label-sm" style={{ color: 'var(--text-tertiary)' }}>now</span>
+                </div>
+                <div style={{
+                  background: 'var(--bg-card)', padding: 16, borderRadius: 12, borderBottomLeftRadius: 0,
+                  border: '1px solid var(--border-subtle)',
+                  display: 'flex', alignItems: 'center', gap: 8, color: 'var(--text-secondary)',
+                }}>
+                  <div className="animate-shimmer" style={{ width: 80, height: 10, borderRadius: 4, background: 'var(--bg-container-high)' }} />
+                  <span className="text-body-sm">Thinking...</span>
+                </div>
               </div>
             </div>
           )}
           <div ref={messagesEndRef} />
         </div>
+      </div>
 
-        {/* Input Area */}
-        <div style={{ padding: '16px 20px', borderTop: '1px solid var(--border-subtle)' }}>
-          {/* Suggestions */}
-          {messages.length <= 1 && (
-            <div style={{
-              display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '12px',
-              scrollbarWidth: 'none', msOverflowStyle: 'none',
-            }}>
-              {workflowSuggestions.map((s, i) => (
-                <button key={i} onClick={() => handleSend(s)} style={{
-                  padding: '8px 16px', background: 'var(--bg-elevated)',
-                  border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-full)',
-                  whiteSpace: 'nowrap', fontSize: '0.82rem', color: 'var(--text-secondary)',
-                  transition: 'all var(--transition-fast)', cursor: 'pointer',
-                  animation: `fadeInUp 0.4s var(--ease-out) ${i * 0.05}s forwards`,
-                  opacity: 0,
-                }}>
-                  {s}
-                </button>
-              ))}
-            </div>
-          )}
+      {/* ─── Fixed Bottom Input Bar (Stitch exact: pill, chips, compliance) ─── */}
+      <div style={{ borderTop: '1px solid var(--border-subtle)', background: 'var(--bg-card)', padding: '12px 24px', flexShrink: 0 }}>
+        <div style={{ maxWidth: 800, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 10 }}>
+          {/* Suggestion Chips */}
+          <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 4 }}>
+            {workflowSuggestions.map((s, i) => (
+              <button key={i} onClick={() => handleSend(s)} className="chip-btn">
+                {s}
+              </button>
+            ))}
+          </div>
 
-          {/* Input */}
-          <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+          {/* Pill Search Input (Stitch exact: rounded-full, arrow_upward button) */}
+          <form onSubmit={e => { e.preventDefault(); handleSend(); }} style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
             <input
               ref={inputRef}
               type="text"
               value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+              onChange={e => setInput(e.target.value)}
               placeholder="Ask a financial question..."
               style={{
-                flex: 1, background: 'var(--bg-elevated)',
-                border: '1px solid var(--border-subtle)',
-                padding: '14px 20px', borderRadius: 'var(--radius-full)',
-                color: 'var(--text-primary)', fontSize: '0.93rem', outline: 'none',
-                transition: 'border-color var(--transition-fast), box-shadow var(--transition-fast)',
-              }}
-              onFocus={(e) => {
-                e.target.style.borderColor = 'var(--primary)';
-                e.target.style.boxShadow = '0 0 0 3px var(--primary-soft)';
-              }}
-              onBlur={(e) => {
-                e.target.style.borderColor = 'var(--border-subtle)';
-                e.target.style.boxShadow = 'none';
+                width: '100%', height: 48,
+                background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)',
+                borderRadius: 9999, padding: '0 56px 0 16px',
+                fontFamily: 'var(--font-body)', fontSize: 14, color: 'var(--text-primary)',
+                outline: 'none', transition: 'border-color var(--transition-fast)',
               }}
             />
             <button
-              onClick={() => handleSend()}
+              type="submit"
               disabled={!input.trim() || isProcessing}
               style={{
-                width: '48px', height: '48px', borderRadius: '50%',
-                background: (!input.trim() || isProcessing) ? 'var(--bg-elevated)' : 'var(--primary)',
-                color: (!input.trim() || isProcessing) ? 'var(--text-tertiary)' : 'var(--bg-base)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                boxShadow: (!input.trim() || isProcessing) ? 'none' : 'var(--shadow-glow-primary)',
-                transition: 'all var(--transition-fast)',
+                position: 'absolute', right: 4, width: 40, height: 40,
+                borderRadius: 9999, background: 'var(--primary-container)',
+                color: 'var(--on-primary-container)', display: 'flex', alignItems: 'center', justifyContent: 'center',
                 cursor: (!input.trim() || isProcessing) ? 'not-allowed' : 'pointer',
-                flexShrink: 0,
+                opacity: (!input.trim() || isProcessing) ? 0.4 : 1,
+                transition: 'opacity var(--transition-fast)',
               }}
             >
-              <Send size={18} />
+              <span className="material-symbols-outlined" style={{ fontSize: 20 }}>arrow_upward</span>
             </button>
+          </form>
+
+          {/* Compliance footer */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 8px' }}>
+            <span className="text-label-sm" style={{ color: 'var(--text-tertiary)', fontSize: 11 }}>FinPilot calculates models with SEBI & Income Tax Act 2024 compliance assumptions</span>
+            <span className="text-label-sm" style={{ color: 'var(--text-tertiary)', fontSize: 11, fontFamily: 'var(--font-mono)' }}>v2.4.0-finCore</span>
           </div>
         </div>
       </div>
-
-      {/* Timeline Panel */}
-      {showTimeline && (
-        <div style={{
-          width: '280px', flexShrink: 0,
-          background: 'var(--bg-surface)', borderRadius: 'var(--radius-lg)',
-          border: '1px solid var(--border-subtle)', padding: '20px',
-          display: 'flex', flexDirection: 'column',
-          animation: 'slideInRight 0.3s var(--ease-out) forwards',
-        }}>
-          <h3 style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '20px' }}>
-            Execution Timeline
-          </h3>
-          
-          {activeTimeline.length === 0 ? (
-            <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', color: 'var(--text-tertiary)', fontSize: '0.85rem', padding: '20px' }}>
-              <p>Ask a question to see the AI&apos;s execution steps here.</p>
-            </div>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0' }}>
-              {activeTimeline.map((step, i) => (
-                <div key={i} style={{
-                  display: 'flex', gap: '12px', alignItems: 'flex-start',
-                  padding: '12px 0',
-                  animation: `fadeInUp 0.3s var(--ease-out) ${i * 0.1}s forwards`,
-                  opacity: 0,
-                }}>
-                  {/* Dot + Line */}
-                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0' }}>
-                    <div style={{
-                      width: '24px', height: '24px', borderRadius: '50%', flexShrink: 0,
-                      background: step.status === 'done' ? 'var(--success-soft)' : 'var(--primary-soft)',
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      color: step.status === 'done' ? 'var(--success)' : 'var(--primary)',
-                      border: `1px solid ${step.status === 'done' ? 'var(--success)' : 'var(--primary)'}25`,
-                    }}>
-                      {step.status === 'done' ? <CheckCircle2 size={12} /> : <Loader2 size={12} className="animate-spin" />}
-                    </div>
-                    {i < activeTimeline.length - 1 && (
-                      <div style={{ width: '2px', height: '24px', background: 'var(--border-subtle)' }} />
-                    )}
-                  </div>
-                  {/* Text */}
-                  <div style={{ paddingTop: '2px' }}>
-                    <p style={{ fontSize: '0.85rem', fontWeight: 500, marginBottom: '2px' }}>{step.label}</p>
-                    {step.detail && <p style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)' }}>{step.detail}</p>}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
     </div>
   );
 }

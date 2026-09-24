@@ -57,7 +57,7 @@ export async function POST(request) {
 
     // ─── 3. Generate the report with Gemini ───
     const llm = new ChatGoogleGenerativeAI({
-      model: 'gemini-2.5-flash',
+      model: 'gemini-3.6-flash',
       temperature: 0.3,
       maxOutputTokens: 4096,
       apiKey: process.env.GOOGLE_API_KEY,
