@@ -1,9 +1,9 @@
 'use client';
 
+import Link from 'next/link';
 // Icons: Material Symbols Outlined (Stitch design system)
 import { useEffect, useState, useMemo } from 'react';
-
-const emojiOptions = ['🏠', '🚗', '🛡️', '🎓', '✈️', '💍', '📱', '🎯'];
+import GoalIcon, { GOAL_ICON_OPTIONS } from '../../../components/common/GoalIcon';
 
 function formatINR(num) {
   if (num >= 10000000) return `₹${(num / 10000000).toFixed(1)}Cr`;
@@ -19,7 +19,7 @@ export default function GoalsPage() {
   const [saving, setSaving] = useState(false);
   const [filter, setFilter] = useState('all');
   const [newGoal, setNewGoal] = useState({
-    name: '', emoji: '🎯', target: '', current: '', monthlyReq: '', deadline: '',
+    name: '', emoji: 'track_changes', target: '', current: '', monthlyReq: '', deadline: '',
   });
 
   useEffect(() => { fetchGoals(); }, []);
@@ -49,7 +49,7 @@ export default function GoalsPage() {
       if (data.goal) {
         setGoals(prev => [data.goal, ...prev]);
         setShowModal(false);
-        setNewGoal({ name: '', emoji: '🎯', target: '', current: '', monthlyReq: '', deadline: '' });
+        setNewGoal({ name: '', emoji: 'track_changes', target: '', current: '', monthlyReq: '', deadline: '' });
       }
     } catch (err) {
       console.error('Failed to add goal:', err);
@@ -98,7 +98,7 @@ export default function GoalsPage() {
     <div className="page-container" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-lg)' }}>
 
       {/* ─── Header ─── */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+      <div className="goals-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-md)' }}>
           <div style={{
             width: 36, height: 36, borderRadius: 'var(--radius-sm)',
@@ -118,7 +118,7 @@ export default function GoalsPage() {
       </div>
 
       {/* ─── Metric Row ─── */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 'var(--space-md)' }}>
+      <div className="resp-grid-4" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 'var(--space-md)' }}>
         {[
           { label: 'Total Allocation', value: formatINR(totalAllocation) },
           { label: 'Monthly Run-Rate', value: formatINR(totalMonthly) + '/mo' },
@@ -133,7 +133,7 @@ export default function GoalsPage() {
       </div>
 
       {/* ─── Filter Tabs ─── */}
-      <div style={{ display: 'flex', gap: 'var(--space-xs)' }}>
+      <div style={{ display: 'flex', gap: 'var(--space-xs)', overflowX: 'auto', paddingBottom: 4, scrollbarWidth: 'none' }}>
         {[
           { key: 'all', label: `All (${goals.length})` },
           { key: 'active', label: `In Progress (${goals.filter(g => !g.target || g.current < g.target).length})` },
@@ -171,7 +171,7 @@ export default function GoalsPage() {
       )}
 
       {/* ─── Goals Grid ─── */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 'var(--space-md)' }}>
+      <div className="resp-grid-3" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 'var(--space-md)' }}>
         {filteredGoals.map((goal, i) => {
           const progress = goal.target > 0 ? Math.round((goal.current / goal.target) * 100) : 0;
           const isComplete = progress >= 100;
@@ -193,13 +193,23 @@ export default function GoalsPage() {
               </button>
 
               {/* Top */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <span style={{ fontSize: 24 }}>{goal.emoji}</span>
-                <div>
-                  <h3 className="text-headline-sm" style={{ fontWeight: 600 }}>{goal.name}</h3>
-                  <p className="text-body-sm" style={{ color: 'var(--text-tertiary)', display: 'flex', alignItems: 'center', gap: 4 }}>
-                    <span className="material-symbols-outlined" style={{ fontSize: 12 }}>calendar_today</span> {goal.deadline || 'No deadline'}
-                  </p>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                  <GoalIcon icon={goal.emoji} size="md" />
+                  <div style={{ minWidth: 0 }}>
+                    <h3 className="text-headline-sm" style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{goal.name}</h3>
+                    <p className="text-body-sm" style={{ color: 'var(--text-tertiary)', display: 'flex', alignItems: 'center', gap: 4 }}>
+                      <span className="material-symbols-outlined" style={{ fontSize: 12 }}>calendar_today</span> {goal.deadline || 'No deadline'}
+                    </p>
+                  </div>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', flexShrink: 0, paddingRight: 24 }}>
+                  <span className="text-label-md" style={{ fontWeight: 600, color: isComplete ? 'var(--secondary)' : 'var(--primary)' }}>
+                    {progress}%
+                  </span>
+                  <span className="text-label-sm" style={{ fontSize: 11, color: isComplete ? 'var(--secondary)' : 'var(--text-tertiary)' }}>
+                    {isComplete ? 'Achieved' : 'On track'}
+                  </span>
                 </div>
               </div>
 
@@ -244,16 +254,69 @@ export default function GoalsPage() {
               {isComplete && (
                 <div style={{
                   padding: '8px 12px', borderRadius: 'var(--radius-xs)',
-                  textAlign: 'center', fontSize: 12, fontWeight: 500, color: 'var(--secondary)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+                  fontSize: 12, fontWeight: 500, color: 'var(--secondary)',
                   background: 'rgba(62, 222, 178, 0.08)',
                 }}>
-                  ✅ Goal Achieved!
+                  <span className="material-symbols-outlined" style={{ fontSize: 16 }}>verified</span>
+                  Goal Achieved!
                 </div>
               )}
             </div>
           );
         })}
       </div>
+
+      {/* ─── FinPilot Insight Banner (Stitch exact) ─── */}
+      {goals.length > 0 && (
+        <div className="card" style={{
+          padding: 'var(--space-md)',
+          background: 'var(--bg-container-low, #1b1b24)',
+          border: '1px solid var(--border-subtle)',
+          borderRadius: 'var(--radius-md)',
+          display: 'flex', alignItems: 'flex-start', gap: 12,
+        }}>
+          <div style={{
+            width: 32, height: 32, borderRadius: 'var(--radius-xs)',
+            background: 'rgba(196, 192, 255, 0.15)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            color: 'var(--primary)', flexShrink: 0, marginTop: 2,
+          }}>
+            <span className="material-symbols-outlined" style={{ fontSize: 18 }}>auto_awesome</span>
+          </div>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+              <span className="text-label-sm" style={{ color: 'var(--primary)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                FinPilot Insight
+              </span>
+              <span style={{ width: 4, height: 4, borderRadius: '50%', background: 'var(--primary)' }} />
+              <span className="text-label-sm" style={{ color: 'var(--text-tertiary)' }}>Optimization</span>
+            </div>
+            {(() => {
+              const activeWithSIP = goals.find(g => (!g.target || g.current < g.target) && g.monthlyReq > 0) || goals[0];
+              const boostAmount = activeWithSIP?.monthlyReq ? Math.max(1000, Math.round(activeWithSIP.monthlyReq * 0.15 / 500) * 500) : 2500;
+              return (
+                <p className="text-body-sm" style={{ color: 'var(--text-primary)', margin: 0 }}>
+                  Increasing your <strong style={{ color: 'var(--primary-fixed, #e3dfff)' }}>{activeWithSIP?.name || 'Top Goal'} SIP</strong> by <strong style={{ color: 'var(--secondary)' }}>{formatINR(boostAmount)}/mo</strong> brings your estimated milestone completion forward by <span style={{ color: 'var(--secondary)', fontWeight: 600 }}>~5 to 7 months</span>.
+                </p>
+              );
+            })()}
+            <div style={{ marginTop: 8 }}>
+              <Link
+                href="/dashboard/workspace?q=How can I optimize my SIPs to reach my goals faster?"
+                className="text-label-sm"
+                style={{
+                  color: 'var(--primary)', fontWeight: 600, display: 'inline-flex',
+                  alignItems: 'center', gap: 4, textDecoration: 'none',
+                }}
+              >
+                <span>Simulate in AI Workspace</span>
+                <span className="material-symbols-outlined" style={{ fontSize: 14 }}>arrow_forward</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ─── Add Goal Modal ─── */}
       {showModal && (
@@ -266,6 +329,7 @@ export default function GoalsPage() {
           }}
         >
           <div
+            className="modal-card"
             onClick={e => e.stopPropagation()}
             style={{
               width: 480, maxWidth: '90vw', maxHeight: '90vh', overflowY: 'auto',
@@ -289,23 +353,35 @@ export default function GoalsPage() {
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
-                <label className="label">Icon</label>
-                <div style={{ display: 'flex', gap: 'var(--space-sm)', flexWrap: 'wrap' }}>
-                  {emojiOptions.map(e => (
-                    <button key={e} onClick={() => setNewGoal({ ...newGoal, emoji: e })} style={{
-                      width: 36, height: 36, borderRadius: 'var(--radius-xs)',
-                      fontSize: 18, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      background: newGoal.emoji === e ? 'rgba(196, 192, 255, 0.1)' : 'var(--bg-elevated)',
-                      border: newGoal.emoji === e ? '1px solid var(--primary)' : '1px solid var(--border-subtle)',
-                      cursor: 'pointer', transition: 'all var(--transition-fast)',
-                    }}>
-                      {e}
-                    </button>
-                  ))}
+                <label className="label">Icon / Category</label>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  {GOAL_ICON_OPTIONS.map(opt => {
+                    const isSelected = newGoal.emoji === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setNewGoal({ ...newGoal, emoji: opt.id })}
+                        style={{
+                          display: 'flex', alignItems: 'center', gap: 6,
+                          padding: '6px 10px', borderRadius: 8,
+                          background: isSelected ? opt.bg : 'var(--bg-elevated)',
+                          border: isSelected ? `1.5px solid ${opt.color}` : '1px solid var(--border-subtle)',
+                          color: isSelected ? opt.color : 'var(--text-secondary)',
+                          cursor: 'pointer', transition: 'all var(--transition-fast)',
+                        }}
+                      >
+                        <span className="material-symbols-outlined" style={{ fontSize: 16, color: opt.color }}>
+                          {opt.icon}
+                        </span>
+                        <span className="text-label-sm" style={{ fontWeight: 500 }}>{opt.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-md)' }}>
+              <div className="resp-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-md)' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
                   <label className="label">Target Amount (₹)</label>
                   <input className="input" type="number" placeholder="e.g. 7500000"
@@ -318,7 +394,7 @@ export default function GoalsPage() {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-md)' }}>
+              <div className="resp-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-md)' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
                   <label className="label">Monthly SIP (₹)</label>
                   <input className="input" type="number" placeholder="e.g. 45000"

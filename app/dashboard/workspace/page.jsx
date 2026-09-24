@@ -147,7 +147,7 @@ export default function Workspace() {
 
   return (
     /* ═══ Stitch Exact: Full-height single-column focused stream ═══ */
-    <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: 'calc(100vh - 56px)', overflow: 'hidden' }}>
+    <div className="ws-container" style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%', overflow: 'hidden' }}>
 
       {/* ─── Session Drawer ─── */}
       <SessionDrawer
@@ -158,63 +158,78 @@ export default function Workspace() {
         activeSessionId={activeSessionId}
       />
 
-      {/* ─── Sticky Context Strip (Stitch exact) ─── */}
-      <div style={{ borderBottom: '1px solid var(--border-subtle)', background: 'rgba(17, 17, 23, 0.6)', padding: '8px 24px', flexShrink: 0, zIndex: 10 }}>
-        <div style={{ maxWidth: 800, margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            {/* History toggle */}
-            <button
-              onClick={() => setIsDrawerOpen(true)}
-              title="Chat History"
-              style={{
-                width: 28, height: 28, borderRadius: 'var(--radius-xs)',
-                background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                color: 'var(--text-secondary)', cursor: 'pointer',
-                transition: 'all var(--transition-fast)', flexShrink: 0,
-              }}
-            >
-              <span className="material-symbols-outlined" style={{ fontSize: 16 }}>menu</span>
-            </button>
-            <div style={{ width: 24, height: 24, borderRadius: 9999, background: 'var(--primary-container)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <span className="material-symbols-outlined" style={{ fontSize: 15, color: 'var(--on-primary)' }}>bolt</span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-              <span className="text-headline-sm" style={{ fontWeight: 600 }}>FinPilot AI</span>
-              <span style={{ color: 'var(--text-tertiary)', margin: '0 4px' }}>•</span>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '2px 8px', borderRadius: 9999, background: 'rgba(62, 222, 178, 0.1)', border: '1px solid rgba(62, 222, 178, 0.2)' }}>
-                <span style={{ width: 6, height: 6, borderRadius: 9999, background: 'var(--secondary)', display: 'inline-block' }} className="animate-pulse" />
-                <span className="text-label-sm" style={{ color: 'var(--secondary)', fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Online</span>
-              </div>
-            </div>
+      {/* ─── Fixed Context Strip (ChatGPT style: far-left buttons, centered status, far-right tools) ─── */}
+      <div className="ws-context-strip" style={{
+        height: 48,
+        width: '100%',
+        padding: '0 20px',
+        borderBottom: '1px solid var(--border-subtle)',
+        background: 'rgba(17, 17, 23, 0.75)',
+        backdropFilter: 'blur(12px)',
+        WebkitBackdropFilter: 'blur(12px)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        flexShrink: 0,
+        zIndex: 20,
+      }}>
+        {/* Left: Far-left top hamburger menu + New Chat (exact ChatGPT positioning) */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <button
+            onClick={() => setIsDrawerOpen(true)}
+            title="Chat History"
+            aria-label="Open Chat History"
+            style={{
+              width: 32, height: 32, borderRadius: 'var(--radius-xs)',
+              background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              color: 'var(--text-secondary)', cursor: 'pointer',
+              transition: 'all var(--transition-fast)', flexShrink: 0,
+            }}
+          >
+            <span className="material-symbols-outlined" style={{ fontSize: 18 }}>menu</span>
+          </button>
+          
+          <button
+            onClick={startNewChat}
+            title="New Chat"
+            aria-label="Start New Chat"
+            style={{
+              width: 32, height: 32, borderRadius: 'var(--radius-xs)',
+              background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              color: 'var(--text-secondary)', cursor: 'pointer',
+              transition: 'all var(--transition-fast)', flexShrink: 0,
+            }}
+          >
+            <span className="material-symbols-outlined" style={{ fontSize: 18 }}>edit_square</span>
+          </button>
+        </div>
+
+        {/* Center: Model / AI Status */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div style={{ width: 22, height: 22, borderRadius: 9999, background: 'var(--primary-container)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <span className="material-symbols-outlined" style={{ fontSize: 14, color: 'var(--on-primary)' }}>bolt</span>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span className="text-label-sm" style={{ color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span className="material-symbols-outlined" style={{ fontSize: 16, color: 'var(--text-tertiary)' }}>tune</span>
-              20 specialized analytical tools active
-            </span>
-            {/* New Chat button */}
-            {activeSessionId && (
-              <button
-                onClick={startNewChat}
-                title="New Chat"
-                style={{
-                  width: 28, height: 28, borderRadius: 'var(--radius-xs)',
-                  background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  color: 'var(--text-secondary)', cursor: 'pointer',
-                  transition: 'all var(--transition-fast)', flexShrink: 0,
-                }}
-              >
-                <span className="material-symbols-outlined" style={{ fontSize: 16 }}>edit_square</span>
-              </button>
-            )}
+          <span className="text-headline-sm" style={{ fontWeight: 600, fontSize: 14 }}>FinPilot AI</span>
+          <span style={{ color: 'var(--text-tertiary)', margin: '0 2px' }}>•</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '2px 8px', borderRadius: 9999, background: 'rgba(62, 222, 178, 0.1)', border: '1px solid rgba(62, 222, 178, 0.2)' }}>
+            <span style={{ width: 6, height: 6, borderRadius: 9999, background: 'var(--secondary)', display: 'inline-block' }} className="animate-pulse" />
+            <span className="text-label-sm" style={{ color: 'var(--secondary)', fontWeight: 500, fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Online</span>
           </div>
+        </div>
+
+        {/* Right: Active analytical tools */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span className="text-label-sm ws-tools-label" style={{ color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 6, fontSize: 12 }}>
+            <span className="material-symbols-outlined" style={{ fontSize: 16, color: 'var(--text-tertiary)' }}>tune</span>
+            20 analytical tools active
+          </span>
         </div>
       </div>
 
       {/* ─── Messages Scrollable Stream (Stitch exact: centered 800px) ─── */}
-      <div style={{ flex: 1, overflowY: 'auto', padding: '24px 24px', display: 'flex', justifyContent: 'center' }}>
+      <div className="ws-messages" style={{ flex: 1, overflowY: 'auto', padding: '24px 24px', display: 'flex', justifyContent: 'center' }}>
         <div style={{ maxWidth: 800, width: '100%', display: 'flex', flexDirection: 'column', gap: 24 }}>
           {messages.map((msg, i) => (
             <div key={i} style={{
@@ -331,7 +346,7 @@ export default function Workspace() {
       </div>
 
       {/* ─── Fixed Bottom Input Bar (Stitch exact: pill, chips, compliance) ─── */}
-      <div style={{ borderTop: '1px solid var(--border-subtle)', background: 'var(--bg-card)', padding: '12px 24px', flexShrink: 0 }}>
+      <div className="ws-input-bar" style={{ borderTop: '1px solid var(--border-subtle)', background: 'var(--bg-card)', padding: '12px 24px', flexShrink: 0 }}>
         <div style={{ maxWidth: 800, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 10 }}>
           {/* Suggestion Chips */}
           <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 4 }}>
@@ -375,7 +390,7 @@ export default function Workspace() {
           </form>
 
           {/* Compliance footer */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 8px' }}>
+          <div className="ws-compliance" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 8px' }}>
             <span className="text-label-sm" style={{ color: 'var(--text-tertiary)', fontSize: 11 }}>FinPilot calculates models with SEBI & Income Tax Act 2024 compliance assumptions</span>
             <span className="text-label-sm" style={{ color: 'var(--text-tertiary)', fontSize: 11, fontFamily: 'var(--font-mono)' }}>v2.4.0-finCore</span>
           </div>

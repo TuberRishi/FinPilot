@@ -87,7 +87,7 @@ export default function PortfolioPage() {
   return (
     <div className="page-container" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-lg)' }}>
       {/* ─── Header ─── */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+      <div className="portfolio-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-md)' }}>
           <div style={{ width: 36, height: 36, borderRadius: 'var(--radius-sm)', background: 'var(--bg-elevated)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-secondary)' }}>
             <span className="material-symbols-outlined" style={{ fontSize: 18 }}>pie_chart</span>
@@ -119,7 +119,7 @@ export default function PortfolioPage() {
       ) : (
         <>
           {/* ─── Overview Stats ─── */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 'var(--space-md)' }}>
+          <div className="portfolio-stat-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 'var(--space-md)' }}>
             {[
               { label: 'Total Invested', value: formatINR(totalInvested) },
               { label: 'Current Value', value: formatINR(totalCurrent) },
@@ -132,8 +132,50 @@ export default function PortfolioPage() {
             ))}
           </div>
 
+          {/* ─── AI Diagnostic Banner (Stitch exact) ─── */}
+          <div className="card" style={{
+            padding: '12px 16px',
+            background: 'var(--bg-container-low, #1b1b24)',
+            border: '1px solid var(--border-subtle)',
+            borderRadius: 'var(--radius-md)',
+            display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+              <div style={{
+                width: 32, height: 32, borderRadius: 'var(--radius-xs)',
+                background: 'rgba(196, 192, 255, 0.15)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                color: 'var(--primary)', flexShrink: 0,
+              }}>
+                <span className="material-symbols-outlined" style={{ fontSize: 18 }}>auto_awesome</span>
+              </div>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 2 }}>
+                  <span className="text-label-sm" style={{ color: 'var(--primary)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                    AI Diagnostic
+                  </span>
+                  <span style={{ width: 4, height: 4, borderRadius: '50%', background: 'var(--primary)' }} />
+                  <span className="text-label-sm" style={{ color: Number(totalReturn) >= 0 ? 'var(--secondary)' : 'var(--warning)' }}>
+                    {Number(totalReturn) >= 0 ? `+${totalReturn}% Net Alpha` : 'Rebalance Recommended'}
+                  </span>
+                </div>
+                <p className="text-body-sm" style={{ color: 'var(--text-primary)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  Asset allocation aligned with Moderate Growth profile
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={() => setShowDrift(true)}
+              className="btn-ghost"
+              style={{ padding: '6px 10px', fontSize: 12, whiteSpace: 'nowrap', flexShrink: 0, display: 'flex', alignItems: 'center', gap: 4 }}
+            >
+              <span>View Drift</span>
+              <span className="material-symbols-outlined" style={{ fontSize: 14 }}>chevron_right</span>
+            </button>
+          </div>
+
           {/* ─── Charts Row ─── */}
-          <div style={{ display: 'grid', gridTemplateColumns: allocation.length > 0 ? '1fr 1.5fr' : '1fr', gap: 'var(--space-md)' }}>
+          <div className="resp-grid-split" style={{ display: 'grid', gridTemplateColumns: allocation.length > 0 ? '1fr 1.5fr' : '1fr', gap: 'var(--space-md)' }}>
             {allocation.length > 0 && (
               <div className="card" style={{ padding: 'var(--space-md)' }}>
                 <h3 className="text-headline-sm" style={{ fontWeight: 600, marginBottom: 'var(--space-md)' }}>Asset Allocation</h3>
@@ -180,10 +222,65 @@ export default function PortfolioPage() {
             </div>
           </div>
 
-          {/* ─── Holdings Table ─── */}
+          {/* ─── Holdings ─── */}
           <div className="card" style={{ padding: 'var(--space-md)', overflow: 'hidden' }}>
             <h3 className="text-headline-sm" style={{ fontWeight: 600, marginBottom: 'var(--space-md)' }}>All Holdings</h3>
-            <div style={{ overflowX: 'auto' }}>
+            
+            {/* Mobile Holdings Card List (Stitch exact) */}
+            <div className="portfolio-mobile-holdings mobile-only" style={{ display: 'none', flexDirection: 'column', gap: 8 }}>
+              {holdings.map((h, i) => {
+                const icon = h.type?.includes('Gold') ? 'shield_moon' :
+                             h.type?.includes('Debt') || h.type?.includes('FD') ? 'account_balance' :
+                             h.type?.includes('PPF') ? 'savings' : 'show_chart';
+                const isPositive = (h.returnPct || 0) >= 0;
+                return (
+                  <div key={h.holdingId || i} style={{
+                    display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                    padding: '12px 14px', borderRadius: 'var(--radius-sm)',
+                    background: 'var(--bg-elevated)', gap: 12,
+                  }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                      <div style={{
+                        width: 36, height: 36, borderRadius: 'var(--radius-xs)',
+                        background: 'var(--bg-container-lowest, #0e0d16)',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        color: isPositive ? 'var(--primary)' : 'var(--warning)', flexShrink: 0,
+                      }}>
+                        <span className="material-symbols-outlined" style={{ fontSize: 18 }}>{icon}</span>
+                      </div>
+                      <div style={{ minWidth: 0 }}>
+                        <p className="text-label-md" style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginBottom: 2 }}>{h.name}</p>
+                        <p className="text-body-sm" style={{ color: 'var(--text-tertiary)', fontSize: 12 }}>{h.type} · Invested {formatINR(h.invested)}</p>
+                      </div>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+                      <div style={{ textAlign: 'right' }}>
+                        <p className="text-label-md" style={{ fontWeight: 600 }}>{formatINR(h.current)}</p>
+                        <span className="text-label-sm" style={{
+                          display: 'inline-flex', alignItems: 'center', gap: 2,
+                          color: isPositive ? 'var(--secondary)' : 'var(--danger)', fontWeight: 600,
+                        }}>
+                          {isPositive ? '+' : ''}{h.returnPct || 0}%
+                        </span>
+                      </div>
+                      <button
+                        onClick={() => handleDeleteHolding(h.holdingId)}
+                        title="Remove"
+                        style={{
+                          color: 'var(--text-tertiary)', padding: 4, borderRadius: 'var(--radius-xs)',
+                          opacity: 0.6, background: 'none', border: 'none', cursor: 'pointer',
+                        }}
+                      >
+                        <span className="material-symbols-outlined" style={{ fontSize: 16 }}>close</span>
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop Table View */}
+            <div className="desktop-only" style={{ overflowX: 'auto', width: '100%' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--border-subtle)' }}>
@@ -237,7 +334,7 @@ export default function PortfolioPage() {
       {/* ─── Add Holding Modal ─── */}
       {showModal && (
         <div onClick={() => setShowModal(false)} style={{ position: 'fixed', inset: 0, zIndex: 9998, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <div onClick={e => e.stopPropagation()} style={{ width: 440, maxWidth: '90vw', maxHeight: '90vh', overflowY: 'auto', background: 'var(--bg-card)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)', boxShadow: '0 24px 64px rgba(0,0,0,0.5)', padding: 'var(--space-lg)' }}>
+          <div className="modal-card" onClick={e => e.stopPropagation()} style={{ width: 440, maxWidth: '90vw', maxHeight: '90vh', overflowY: 'auto', background: 'var(--bg-card)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)', boxShadow: '0 24px 64px rgba(0,0,0,0.5)', padding: 'var(--space-lg)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-lg)' }}>
               <h3 className="text-headline-sm" style={{ fontWeight: 600 }}>Add Holding</h3>
               <button onClick={() => setShowModal(false)} style={{ color: 'var(--text-tertiary)', padding: 4 }}><span className="material-symbols-outlined" style={{ fontSize: 18 }}>close</span></button>
@@ -253,7 +350,7 @@ export default function PortfolioPage() {
                   {typeOptions.map(t => <option key={t} value={t}>{t}</option>)}
                 </select>
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-md)' }}>
+              <div className="resp-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-md)' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
                   <label className="label">Amount Invested (₹)</label>
                   <input className="input" type="number" placeholder="e.g. 500000" value={newHolding.invested} onChange={e => setNewHolding({ ...newHolding, invested: e.target.value })} />
@@ -275,7 +372,7 @@ export default function PortfolioPage() {
       {/* ─── Drift Analysis Modal ─── */}
       {showDrift && (
         <div onClick={() => setShowDrift(false)} style={{ position: 'fixed', inset: 0, zIndex: 9998, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <div onClick={e => e.stopPropagation()} style={{ width: 520, maxWidth: '90vw', maxHeight: '90vh', overflowY: 'auto', background: 'var(--bg-card)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)', boxShadow: '0 24px 64px rgba(0,0,0,0.5)', padding: 'var(--space-lg)' }}>
+          <div className="modal-card" onClick={e => e.stopPropagation()} style={{ width: 520, maxWidth: '90vw', maxHeight: '90vh', overflowY: 'auto', background: 'var(--bg-card)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)', boxShadow: '0 24px 64px rgba(0,0,0,0.5)', padding: 'var(--space-lg)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-lg)' }}>
               <h3 className="text-headline-sm" style={{ fontWeight: 600 }}>Drift Analysis</h3>
               <button onClick={() => setShowDrift(false)} style={{ color: 'var(--text-tertiary)', padding: 4 }}><span className="material-symbols-outlined" style={{ fontSize: 18 }}>close</span></button>

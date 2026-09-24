@@ -113,7 +113,7 @@ export default function Topbar() {
         position: 'fixed', top: 0, left: 0, right: 0, zIndex: 50,
         background: 'var(--bg-base)', borderBottom: '1px solid var(--border-subtle)',
       }}>
-        <div style={{
+        <div className="topbar-header" style={{
           height: 56, width: '100%', padding: '0 24px',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         }}>
@@ -126,7 +126,7 @@ export default function Topbar() {
               </span>
             </Link>
 
-            <nav style={{ display: 'flex', alignItems: 'center', gap: 16, height: 56 }}>
+            <nav className="topbar-nav" style={{ display: 'flex', alignItems: 'center', gap: 16, height: 56 }}>
               {navItems.map(item => (
                 <Link
                   key={item.path}
@@ -143,6 +143,7 @@ export default function Topbar() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
             {/* Search pill — Stitch exact */}
             <button
+              className="topbar-search"
               onClick={() => setPaletteOpen(true)}
               style={{
                 display: 'flex', alignItems: 'center', justifyContent: 'space-between',
@@ -191,7 +192,7 @@ export default function Topbar() {
 
                 {/* Notification Dropdown */}
                 {notifOpen && (
-                  <div style={{
+                  <div className="notif-dropdown" style={{
                     position: 'absolute', top: '100%', right: 0, marginTop: 8,
                     width: 360, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)',
                     borderRadius: 8, overflow: 'hidden', zIndex: 100,
@@ -247,13 +248,14 @@ export default function Topbar() {
                 )}
               </div>
 
-              {/* Settings */}
+              {/* Settings — hidden on mobile to avoid redundancy with profile avatar */}
               <Link
                 href="/dashboard/settings"
+                className="desktop-only"
                 style={{
                   padding: 6, borderRadius: 4,
                   color: 'var(--text-secondary)', transition: 'all var(--transition-fast)',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  alignItems: 'center', justifyContent: 'center',
                 }}
               >
                 <span className="material-symbols-outlined" style={{ fontSize: 20 }}>settings</span>
@@ -261,7 +263,7 @@ export default function Topbar() {
             </div>
 
             {/* Divider */}
-            <div style={{ height: 16, width: 1, background: 'var(--border-subtle)' }} />
+            <div className="topbar-divider" style={{ height: 16, width: 1, background: 'var(--border-subtle)' }} />
 
             {/* Profile */}
             <Link href="/dashboard/settings" style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 4px 4px 4px', borderRadius: 4, transition: 'all var(--transition-fast)' }}>
@@ -273,7 +275,7 @@ export default function Topbar() {
                   objectFit: 'cover', border: '1px solid var(--border-subtle)',
                 }}
               />
-              <span className="text-label-md" style={{ fontWeight: 500, color: 'var(--text-primary)' }}>
+              <span className="text-label-md topbar-profile-name" style={{ fontWeight: 500, color: 'var(--text-primary)' }}>
                 {userName.split(' ')[0]}
               </span>
             </Link>

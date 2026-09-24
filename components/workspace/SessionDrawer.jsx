@@ -86,7 +86,7 @@ export default function SessionDrawer({ isOpen, onClose, onSelectSession, onNewC
       )}
 
       {/* Drawer */}
-      <div style={{
+      <div className="session-drawer" style={{
         position: 'fixed', top: 0, left: 0, bottom: 0, width: 320, zIndex: 999,
         background: 'var(--bg-card)',
         borderRight: '1px solid var(--border-subtle)',

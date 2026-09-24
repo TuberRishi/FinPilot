@@ -57,7 +57,7 @@ export default function ReportsPage() {
   return (
     <div className="page-container" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-lg)' }}>
       {/* ─── Header ─── */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+      <div className="reports-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-md)' }}>
           <div style={{ width: 36, height: 36, borderRadius: 'var(--radius-sm)', background: 'var(--bg-elevated)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-secondary)' }}>
             <span className="material-symbols-outlined" style={{ fontSize: 18 }}>description</span>
@@ -75,10 +75,47 @@ export default function ReportsPage() {
         </div>
       </div>
 
+      {/* ─── Mobile Month Selector Tabs (Stitch exact) ─── */}
+      {reports.length > 0 && (
+        <div className="reports-month-tabs mobile-only" style={{
+          display: 'none', alignItems: 'center', gap: 8,
+          overflowX: 'auto', paddingBottom: 4, scrollbarWidth: 'none',
+          WebkitOverflowScrolling: 'touch',
+        }}>
+          {reports.map(r => {
+            const isActive = selectedReport?.month === r.month;
+            const ret = r.portfolioSnapshot?.returnPercent;
+            return (
+              <button
+                key={r.month}
+                onClick={() => loadReport(r.month)}
+                style={{
+                  flexShrink: 0, padding: '8px 14px', borderRadius: 'var(--radius-sm)',
+                  background: isActive ? 'var(--primary)' : 'var(--bg-card)',
+                  color: isActive ? 'var(--bg-base)' : 'var(--text-secondary)',
+                  fontWeight: 600, fontSize: 13, border: isActive ? 'none' : '1px solid var(--border-subtle)',
+                  display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer',
+                }}
+              >
+                <span>{formatMonth(r.month)}</span>
+                {ret !== undefined && (
+                  <span style={{
+                    fontSize: 11, fontWeight: 500,
+                    color: isActive ? 'var(--bg-base)' : ret >= 0 ? 'var(--secondary)' : 'var(--danger)',
+                  }}>
+                    ({ret >= 0 ? '+' : ''}{ret}%)
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {/* ─── Master-Detail Layout ─── */}
-      <div style={{ display: 'flex', gap: 'var(--space-md)', minHeight: 500 }}>
+      <div className="reports-layout" style={{ display: 'flex', gap: 'var(--space-md)', minHeight: 500 }}>
         {/* Left sidebar */}
-        <div className="card" style={{ width: 280, flexShrink: 0, padding: 'var(--space-md)', display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+        <div className="card reports-sidebar desktop-only" style={{ width: 280, flexShrink: 0, padding: 'var(--space-md)', display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
           <h3 className="text-label-sm" style={{ color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 'var(--space-xs)', padding: '0 8px' }}>
             Past Reports
           </h3>
@@ -138,11 +175,11 @@ export default function ReportsPage() {
         </div>
 
         {/* Right: Report content */}
-        <div className="card" style={{ flex: 1, minHeight: 500, overflow: 'hidden' }}>
+        <div className="card reports-content" style={{ flex: 1, minHeight: 500, overflow: 'hidden' }}>
           {selectedReport ? (
             <>
               {/* Report Header */}
-              <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div className="report-card-header" style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div>
                   {/* FIN-RPT document ID */}
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -156,7 +193,7 @@ export default function ReportsPage() {
                   </p>
                 </div>
                 {selectedReport.portfolioSnapshot && (
-                  <div style={{ display: 'flex', gap: 'var(--space-md)', alignItems: 'center', padding: '6px 12px', borderRadius: 'var(--radius-xs)', background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)' }}>
+                  <div className="report-stats-pill" style={{ display: 'flex', gap: 'var(--space-md)', alignItems: 'center', padding: '6px 12px', borderRadius: 'var(--radius-xs)', background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)' }}>
                     {[
                       { label: 'INVESTED', value: `₹${((selectedReport.portfolioSnapshot.totalInvested || 0) / 100000).toFixed(1)}L` },
                       { label: 'CURRENT', value: `₹${((selectedReport.portfolioSnapshot.currentValue || 0) / 100000).toFixed(1)}L` },
@@ -175,7 +212,7 @@ export default function ReportsPage() {
               </div>
 
               {/* Markdown */}
-              <div style={{ padding: '20px' }}>
+              <div className="report-markdown-container" style={{ padding: '20px' }}>
                 <div className="prose">
                   <ReactMarkdown remarkPlugins={[remarkGfm]}>
                     {selectedReport.markdownContent}
@@ -184,7 +221,7 @@ export default function ReportsPage() {
               </div>
 
               {/* SEBI Compliance Footer */}
-              <div style={{ padding: '12px 20px', borderTop: '1px solid var(--border-subtle)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div className="report-compliance-footer" style={{ padding: '12px 20px', borderTop: '1px solid var(--border-subtle)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--text-tertiary)' }}>
                   <span className="material-symbols-outlined" style={{ fontSize: 14 }}>verified</span>
                   <span className="text-label-sm" style={{ textTransform: 'uppercase', letterSpacing: '0.06em' }}>SEBI Compliant Report · For Internal Use Only</span>

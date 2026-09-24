@@ -43,4 +43,16 @@ You are acting as the Main Manager Agent for this Next.js (App Router) project.
 - **Fonts**: Inter (body), Outfit (headings) via Google Fonts
 - **Effects**: Glassmorphism (`glass-panel`), gradient text (`text-gradient`), glow shadows
 - **CSS**: All design tokens in `app/globals.css` using CSS custom properties
-- **Icons**: Lucide React
+- **Icons**: Lucide React & Google Material Symbols Outlined
+
+### Design Invariants & Guardrails
+- **Anti-"AI Slop" Iconography Invariant**:
+  - Never use raw Unicode emojis (e.g., ✈️, 🚗, 🏠, 🛡️, 🎯, ✅) directly as data icons, category badges, or button graphics in financial cards or tables.
+  - Always use standardized vector glyphs (Google Material Symbols Outlined or Lucide React) rendered inside themed, tinted containers (`rgba(..., 0.12)` background, translucent borders).
+  - For financial goals or categories, use the unified `GoalIcon` component (`components/common/GoalIcon.jsx`) which provides automatic backwards-compatible fallback mapping for legacy emoji strings.
+- **Viewport-Locked Conversational Layouts Rule**:
+  - Conversational workspace routes (`/dashboard/workspace`) MUST NEVER allow window-level scrolling.
+  - Outer layouts must omit footers and lock the viewport to `100vh` (`overflow: hidden`).
+  - Scrolling must be confined strictly to the internal message stream container (`.ws-messages`).
+  - Action inputs (`.ws-input-bar`) must be permanently docked to the bottom edge with 0px floating gap.
+  - Drawer and session controls must be anchored to the viewport edge, not trapped within reading-width columns.

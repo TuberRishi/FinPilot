@@ -54,7 +54,7 @@ export default function LoginPage() {
       display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center',
       padding: '48px 16px',
     }}>
-      <div style={{
+      <div className="login-card" style={{
         width: '100%', maxWidth: 400, background: 'var(--bg-card)',
         borderRadius: 12, padding: 40,
         display: 'flex', flexDirection: 'column', alignItems: 'center',

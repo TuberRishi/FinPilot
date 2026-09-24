@@ -102,8 +102,8 @@ export default function CommandPalette({ isOpen, onClose }) {
             exit={{ opacity: 0, y: -20, scale: 0.97 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             style={{
-              position: 'fixed', top: '18%', left: '50%', transform: 'translateX(-50%)',
-              width: '560px', maxWidth: '90vw', zIndex: 9999,
+              position: 'fixed', top: '14%', left: 12, right: 12, margin: '0 auto',
+              width: '100%', maxWidth: '520px', zIndex: 9999,
               background: 'var(--bg-surface)',
               border: '1px solid var(--border-strong)',
               borderRadius: 'var(--radius-lg)',

@@ -60,7 +60,7 @@ export default function OnboardingPage() {
       display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center',
       padding: '32px 16px',
     }}>
-      <div style={{ width: '100%', maxWidth: 560, display: 'flex', flexDirection: 'column', gap: 'var(--space-lg)' }}>
+      <div className="onboarding-container" style={{ width: '100%', maxWidth: 560, display: 'flex', flexDirection: 'column', gap: 'var(--space-lg)' }}>
 
         {/* ─── Top Meta ─── */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-md)' }}>

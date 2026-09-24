@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState, useCallback } from 'react';
+import GoalIcon from '../../components/common/GoalIcon';
 
 function formatINR(num) {
   if (num === null || num === undefined) return '—';
@@ -103,9 +104,9 @@ export default function DashboardHome() {
 
   // Fallback goals for display when no real data
   const displayGoals = activeGoalList.length > 0 ? activeGoalList : [
-    { name: 'Dream Home', emoji: '🏠', current: 4870000, target: 7500000, goalId: 'fallback-1' },
-    { name: 'New Car', emoji: '🚗', current: 320000, target: 1200000, goalId: 'fallback-2' },
-    { name: 'Emergency Fund', emoji: '🛡️', current: 300000, target: 300000, goalId: 'fallback-3' },
+    { name: 'Dream Home', emoji: 'home', current: 4870000, target: 7500000, goalId: 'fallback-1' },
+    { name: 'New Car', emoji: 'directions_car', current: 320000, target: 1200000, goalId: 'fallback-2' },
+    { name: 'Emergency Fund', emoji: 'shield', current: 300000, target: 300000, goalId: 'fallback-3' },
   ];
 
   const marketItems = [
@@ -118,15 +119,15 @@ export default function DashboardHome() {
     <div className="page-container" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
 
       {/* ═══ 1. WELCOME BANNER (Stitch exact: text left, CTA far right) ═══ */}
-      <div className="card" style={{ padding: 24, display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
+      <div className="card dash-welcome" style={{ padding: 24, display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           <span className="text-label-sm" style={{ color: 'var(--tertiary)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
             {getGreeting()}
           </span>
-          <h1 className="text-headline-lg" style={{ color: 'var(--text-primary)', letterSpacing: '-0.01em' }}>
+          <h1 className="text-headline-lg dash-welcome-title" style={{ color: 'var(--text-primary)', letterSpacing: '-0.01em' }}>
             Welcome back, {userName.split(' ')[0]} 👋
           </h1>
-          <p className="text-body-md" style={{ color: 'var(--text-secondary)' }}>
+          <p className="text-body-md dash-welcome-desc" style={{ color: 'var(--text-secondary)' }}>
             {loading
               ? 'Loading your financial dashboard...'
               : `Your portfolio is worth ${formatINR(totalCurrent || 580000)}. You have ${activeGoals || 3} active goals in progress.`
@@ -141,42 +142,46 @@ export default function DashboardHome() {
         </div>
       </div>
 
-      {/* ═══ 2. STAT CARDS (Stitch exact: 4 columns, icon top-right, badge bottom-right) ═══ */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
+      {/* ═══ 2. STAT CARDS (Stitch FinPilot Design System: Icon+Badge top, Value+Label bottom) ═══ */}
+      <div className="dash-stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
         {statCards.map((stat) => (
-          <div key={stat.label} className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 16 }}>
+          <div key={stat.label} className="card dash-stat-card" style={{ padding: 18, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 14 }}>
+            {/* Top row: Icon on left, Badge on right */}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span className="text-label-md" style={{ color: 'var(--text-secondary)', fontWeight: 500 }}>{stat.label}</span>
-              <div style={{ width: 28, height: 28, borderRadius: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', background: stat.iconBg, color: stat.iconColor }}>
+              <div style={{ width: 32, height: 32, borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', background: stat.iconBg, color: stat.iconColor, flexShrink: 0 }}>
                 <span className="material-symbols-outlined" style={{ fontSize: 18 }}>{stat.icon}</span>
               </div>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 4 }}>
-              <span className="text-headline-lg" style={{ fontWeight: 700, letterSpacing: '-0.01em' }}>{stat.value}</span>
-              <span style={{
+              <span className="dash-stat-badge" style={{
                 display: 'inline-flex', alignItems: 'center', gap: 2,
-                padding: '2px 6px', borderRadius: 4, fontSize: 11, fontWeight: 500,
+                padding: '2px 7px', borderRadius: 4, fontSize: 11, fontWeight: 500,
                 fontFamily: 'var(--font-heading)',
                 background: stat.positive ? 'rgba(62, 222, 178, 0.1)' : 'rgba(239, 68, 68, 0.1)',
                 color: stat.positive ? 'var(--secondary)' : 'var(--danger)',
                 border: `1px solid ${stat.positive ? 'rgba(62, 222, 178, 0.2)' : 'rgba(239, 68, 68, 0.2)'}`,
+                whiteSpace: 'nowrap',
               }}>
                 {stat.positive && <span className="material-symbols-outlined" style={{ fontSize: 12 }}>trending_up</span>}
                 {stat.badge}
               </span>
+            </div>
+
+            {/* Bottom block: Big Value + Label underneath */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+              <span className="dash-stat-value text-headline-lg" style={{ fontWeight: 700, letterSpacing: '-0.01em', lineHeight: 1.2 }}>{stat.value}</span>
+              <span className="dash-stat-label text-label-sm" style={{ color: 'var(--text-secondary)', fontWeight: 500 }}>{stat.label}</span>
             </div>
           </div>
         ))}
       </div>
 
       {/* ═══ 3. TWO-COLUMN ROW (Stitch exact: 5:7 grid) ═══ */}
-      <div style={{ display: 'grid', gridTemplateColumns: '5fr 7fr', gap: 24, alignItems: 'start' }}>
+      <div className="dash-two-col" style={{ display: 'grid', gridTemplateColumns: '5fr 7fr', gap: 24, alignItems: 'start' }}>
         {/* Left Column: Quick Actions (5 cols) */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <h2 className="text-label-lg" style={{ fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em', padding: '0 2px' }}>Quick Actions</h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {quickActions.map((action) => (
-              <Link key={action.title} href={action.href} className="card" style={{
+              <Link key={action.title} href={action.href} className="card dash-quick-action" style={{
                 padding: 16, display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                 textDecoration: 'none', transition: 'all var(--transition-fast)',
               }}>
@@ -201,7 +206,7 @@ export default function DashboardHome() {
             <h2 className="text-label-lg" style={{ fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Goal Progress</h2>
             <Link href="/dashboard/goals" className="text-label-sm" style={{ color: 'var(--primary)', transition: 'color var(--transition-fast)' }}>View All</Link>
           </div>
-          <div className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 20 }}>
+          <div className="card dash-goals-card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 20 }}>
             {displayGoals.map((goal, i) => {
               const progress = goal.target > 0 ? Math.min(100, Math.round((goal.current / goal.target) * 100)) : 0;
               const isComplete = progress >= 100;
@@ -209,8 +214,8 @@ export default function DashboardHome() {
                 <div key={goal.goalId || i}>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <span style={{ fontSize: 16 }}>{goal.emoji || '🎯'}</span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        <GoalIcon icon={goal.emoji} size="sm" />
                         <span className="text-label-lg" style={{ fontWeight: 500 }}>{goal.name}</span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -251,7 +256,7 @@ export default function DashboardHome() {
       </div>
 
       {/* ═══ 4. MARKET SNAPSHOT (Stitch exact: monitoring icon, refresh button, 3 cols) ═══ */}
-      <div className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div className="card dash-market-card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 16 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
             <span className="material-symbols-outlined" style={{ fontSize: 18, color: 'var(--text-secondary)' }}>monitoring</span>
@@ -266,7 +271,7 @@ export default function DashboardHome() {
             <span className={`material-symbols-outlined${marketRefreshing ? ' animate-spin' : ''}`} style={{ fontSize: 18 }}>refresh</span>
           </button>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16, paddingTop: 4 }}>
+        <div className="dash-market-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16, paddingTop: 4 }}>
           {marketItems.map((m, i) => (
             <div key={m.label} style={{
               display: 'flex', alignItems: 'center', justifyContent: 'space-between',

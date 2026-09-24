@@ -17,3 +17,8 @@ This file documents persistent environment bugs, local setup issues, and workaro
 **Rule:** NEVER use the Browser Subagent for visual QA or UI testing. It burns too many tokens.
 **Instead:** When UI verification is needed, tell the user exactly what to check (page URL, expected elements, interactions to test) and ask them to report back. The agent should focus on code changes, builds, and non-visual verification only.
 
+## 4. Global Layout Footers & Viewport Leaks on App-Style Views
+**Symptom:** AI chat input bar floats 50-70px above the bottom of the screen, or the entire page scrolls vertically when typing/scrolling messages.
+**Cause:** Shared layouts in Next.js App Router (e.g., `app/dashboard/layout.jsx`) render global elements like `<Footer />` across all nested routes. On conversational views that require a `100vh` lock, the footer pushes total page height past `100vh`, enabling browser window scroll and displacing sticky/fixed elements.
+**Workaround:** Always implement client-side route checking in `layout.jsx` to conditionally suppress footers (`isWorkspace = pathname === '/dashboard/workspace'`), and enforce a CSS guard: `body:has(.ws-container) .dashboard-footer { display: none !important; }` and `body:has(.ws-container) { overflow: hidden !important; }`.
+

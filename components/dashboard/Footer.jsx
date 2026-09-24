@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 export default function Footer() {
   return (
-    <footer style={{
+    <footer className="dashboard-footer" style={{
       width: '100%', background: 'var(--bg-base)',
       borderTop: '1px solid var(--border-subtle)', padding: 'var(--space-lg) 0',
     }}>

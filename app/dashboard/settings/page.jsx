@@ -86,7 +86,7 @@ export default function SettingsPage() {
     <div className="page-container-narrow" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-lg)' }}>
 
       {/* ─── Header ─── */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-md)' }}>
+      <div className="settings-header" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-md)' }}>
         <div style={{ width: 36, height: 36, borderRadius: 'var(--radius-sm)', background: 'var(--bg-elevated)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-secondary)' }}>
           <span className="material-symbols-outlined" style={{ fontSize: 18 }}>settings</span>
         </div>
@@ -97,12 +97,12 @@ export default function SettingsPage() {
       </div>
 
       {/* ─── Personal Info ─── */}
-      <div className="card" style={{ padding: 'var(--space-lg)' }}>
+      <div className="card settings-card" style={{ padding: 'var(--space-lg)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)', marginBottom: 'var(--space-lg)' }}>
           <span className="material-symbols-outlined" style={{ fontSize: 16, color: 'var(--text-secondary)' }}>person</span>
           <h3 className="text-headline-sm" style={{ fontWeight: 600 }}>Personal Information</h3>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-md)' }}>
+        <div className="resp-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-md)' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
             <label className="label">Full Name</label>
             <input className="input" type="text" value={profile.name} onChange={e => setProfile({ ...profile, name: e.target.value })} placeholder="Your full name" />
@@ -115,12 +115,12 @@ export default function SettingsPage() {
       </div>
 
       {/* ─── Financial Preferences ─── */}
-      <div className="card" style={{ padding: 'var(--space-lg)' }}>
+      <div className="card settings-card" style={{ padding: 'var(--space-lg)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)', marginBottom: 'var(--space-lg)' }}>
           <span className="material-symbols-outlined" style={{ fontSize: 16, color: 'var(--text-secondary)' }}>shield</span>
           <h3 className="text-headline-sm" style={{ fontWeight: 600 }}>Financial Preferences</h3>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-md)' }}>
+        <div className="resp-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-md)' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
             <label className="label">Currency</label>
             <select className="input" value={profile.currency} onChange={e => setProfile({ ...profile, currency: e.target.value })} style={{ appearance: 'none', paddingRight: 32, position: 'relative' }}>
@@ -155,12 +155,12 @@ export default function SettingsPage() {
       </div>
 
       {/* ─── Income & Expenses ─── */}
-      <div className="card" style={{ padding: 'var(--space-lg)' }}>
+      <div className="card settings-card" style={{ padding: 'var(--space-lg)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)', marginBottom: 'var(--space-lg)' }}>
           <span className="material-symbols-outlined" style={{ fontSize: 16, color: 'var(--text-secondary)' }}>currency_rupee</span>
           <h3 className="text-headline-sm" style={{ fontWeight: 600 }}>Income &amp; Expenses</h3>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-md)' }}>
+        <div className="settings-income-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-md)' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
             <label className="label">Monthly Income (₹)</label>
             <input className="input" type="number" value={profile.income} onChange={e => setProfile({ ...profile, income: e.target.value })} placeholder="e.g. 75000" />
@@ -190,7 +190,7 @@ export default function SettingsPage() {
       </div>
 
       {/* ─── AI Memory ─── */}
-      <div className="card" style={{ padding: 'var(--space-lg)' }}>
+      <div className="card settings-card" style={{ padding: 'var(--space-lg)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)', marginBottom: 'var(--space-sm)' }}>
           <span className="material-symbols-outlined" style={{ fontSize: 16, color: 'var(--text-secondary)' }}>psychology</span>
           <h3 className="text-headline-sm" style={{ fontWeight: 600 }}>AI Long-Term Memory</h3>
@@ -226,15 +226,15 @@ export default function SettingsPage() {
       </div>
 
       {/* ─── Save Button ─── */}
-      <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-        <button onClick={handleSave} disabled={saving} className="btn-primary" style={{ padding: '10px 28px', opacity: saving ? 0.6 : 1, cursor: saving ? 'not-allowed' : 'pointer' }}>
+      <div className="settings-save-bar" style={{ display: 'flex', justifyContent: 'flex-end' }}>
+        <button onClick={handleSave} disabled={saving} className="btn-primary" style={{ padding: '10px 28px', opacity: saving ? 0.6 : 1, cursor: saving ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: 8 }}>
           {saving ? <><span className="material-symbols-outlined animate-spin" style={{ fontSize: 16 }}>progress_activity</span> Saving...</> : <><span className="material-symbols-outlined" style={{ fontSize: 16 }}>save</span> Save Changes</>}
         </button>
       </div>
 
       {/* ─── Toast ─── */}
       {toast && (
-        <div style={{
+        <div className="settings-toast" style={{
           position: 'fixed', bottom: 32, left: '50%', transform: 'translateX(-50%)',
           padding: '10px 20px', borderRadius: 'var(--radius-sm)',
           background: toast.type === 'success' ? 'var(--secondary-container)' : 'var(--danger)',

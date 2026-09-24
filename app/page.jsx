@@ -8,7 +8,7 @@ export default function LandingPage() {
     <div style={{ display: 'flex', flexDirection: 'column', width: '100%', background: 'var(--bg-base)', color: 'var(--text-primary)', minHeight: '100vh' }}>
       {/* ─── Sub-Nav (Stitch exact) ─── */}
       <div style={{ width: '100%', borderBottom: '1px solid var(--border-subtle)', background: 'var(--bg-base)' }}>
-        <div style={{ maxWidth: 1152, margin: '0 auto', padding: '0 24px', height: 56, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div className="landing-nav" style={{ maxWidth: 1152, margin: '0 auto', padding: '0 24px', height: 56, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <FinPilotLogo size={32} />
             <span className="text-headline-sm" style={{ fontWeight: 600, letterSpacing: '-0.01em' }}>FinPilot</span>
@@ -26,7 +26,7 @@ export default function LandingPage() {
       </div>
 
       {/* ─── Hero Section (Stitch exact) ─── */}
-      <section style={{ width: '100%', paddingTop: 112, paddingBottom: 80, paddingLeft: 24, paddingRight: 24, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
+      <section className="landing-hero" style={{ width: '100%', paddingTop: 112, paddingBottom: 80, paddingLeft: 24, paddingRight: 24, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
         <div style={{ maxWidth: 720, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
           {/* Status Badge */}
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '4px 12px', borderRadius: 9999, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', marginBottom: 24 }}>
@@ -35,7 +35,7 @@ export default function LandingPage() {
           </div>
 
           {/* Headline */}
-          <h1 style={{
+          <h1 className="landing-hero-title" style={{
             fontFamily: 'var(--font-heading)', fontSize: 52, lineHeight: 1.1,
             color: '#ffffff', fontWeight: 700, letterSpacing: '-0.03em',
             marginBottom: 16, maxWidth: 600,
@@ -49,7 +49,7 @@ export default function LandingPage() {
           </p>
 
           {/* CTAs */}
-          <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', justifyContent: 'center' }}>
+          <div className="landing-ctas" style={{ display: 'flex', gap: 16, flexWrap: 'wrap', justifyContent: 'center' }}>
             <Link href="/dashboard/workspace" className="btn-brand" style={{ padding: '10px 24px' }}>
               Launch AI Workspace
             </Link>
@@ -85,7 +85,7 @@ export default function LandingPage() {
                 <span className="material-symbols-outlined" style={{ fontSize: 16, color: 'var(--secondary)' }}>memory</span>
                 <span style={{ fontWeight: 500, color: '#ffffff' }}>Sub-agent orchestrator: TaxLawReasoner + QuantEngine</span>
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+              <div className="landing-terminal-stats" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
                 <div style={{ background: 'var(--bg-elevated)', padding: '6px 8px', borderRadius: 4, border: '1px solid var(--border-subtle)', fontSize: 11, color: 'var(--text-tertiary)' }}>LTCG Harvestable: ₹1,14,200</div>
                 <div style={{ background: 'var(--bg-elevated)', padding: '6px 8px', borderRadius: 4, border: '1px solid var(--border-subtle)', fontSize: 11, color: 'var(--text-tertiary)' }}>Exemption Utilization: 88.4%</div>
                 <div style={{ background: 'var(--bg-elevated)', padding: '6px 8px', borderRadius: 4, border: '1px solid var(--border-subtle)', fontSize: 11, color: 'var(--text-tertiary)' }}>Tax Saved: ₹14,850</div>
@@ -96,8 +96,8 @@ export default function LandingPage() {
       </section>
 
       {/* ─── Feature Cards Grid (Stitch exact: 4 columns, Material Symbols) ─── */}
-      <section style={{ width: '100%', maxWidth: 1152, margin: '0 auto', padding: '16px 24px 96px' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
+      <section className="landing-features-section" style={{ width: '100%', maxWidth: 1152, margin: '0 auto', padding: '16px 24px 96px' }}>
+        <div className="landing-features-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
           {[
             { icon: 'psychology', title: 'Agentic Reasoning', desc: 'AI sub-agents collaborate to solve complex financial queries.' },
             { icon: 'bolt', title: '20 Financial Tools', desc: 'EMI, SIP, Tax, Portfolio, Insurance — all automated.' },
@@ -126,7 +126,7 @@ export default function LandingPage() {
 
       {/* ─── Metric Bar (Stitch exact) ─── */}
       <section style={{ width: '100%', borderTop: '1px solid var(--border-subtle)', borderBottom: '1px solid var(--border-subtle)', background: 'var(--bg-card)', padding: '24px 0' }}>
-        <div style={{ maxWidth: 1152, margin: '0 auto', padding: '0 24px', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 24, textAlign: 'left' }}>
+        <div className="landing-metrics-grid" style={{ maxWidth: 1152, margin: '0 auto', padding: '0 24px', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 24, textAlign: 'left' }}>
           {[
             { value: '< 320ms', label: 'Execution Latency', color: '#ffffff' },
             { value: '100% Deterministic', label: 'Tax Form Calculation', color: 'var(--secondary)' },

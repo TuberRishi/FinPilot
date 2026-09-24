@@ -84,7 +84,7 @@ export async function createGoal(goalData) {
     goalId: 'goal_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
     userId: MASTER_USER_ID,
     name: goalData.name,
-    emoji: goalData.emoji || '🎯',
+    emoji: goalData.emoji || 'track_changes',
     target: Number(goalData.target),
     current: Number(goalData.current || 0),
     monthlyReq: Number(goalData.monthlyReq || 0),
