@@ -1,0 +1,4 @@
+Your entire financial life, fitted to the palm of your hand. 📱 FinPilot AI is now fully optimized for mobile web with zero lag, 360px-safe layouts, and thumb-friendly AI decision intelligence.
+
+Try the mobile experience: https://finpilot.ai
+Install directly as a PWA • Open source on GitHub

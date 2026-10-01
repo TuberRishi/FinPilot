@@ -13,7 +13,7 @@ function formatINR(num) {
 
 export default function SettingsPage() {
   const [profile, setProfile] = useState({
-    name: '', email: '', currency: 'INR', riskTolerance: 'Moderate', income: '', expenses: '',
+    name: '', email: '', currency: 'INR', riskTolerance: 'Moderate', income: '', expenses: '', cashBalance: '',
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -33,6 +33,7 @@ export default function SettingsPage() {
           riskTolerance: profileData.profile.riskTolerance || 'Moderate',
           income: profileData.profile.monthlyIncome || '',
           expenses: profileData.profile.monthlyExpenses || '',
+          cashBalance: profileData.profile.cashBalance ?? 150000,
         });
       }
       if (memoryData?.sections) setMemory(memoryData);
@@ -57,6 +58,7 @@ export default function SettingsPage() {
             name: profile.name, email: profile.email, currency: profile.currency,
             riskTolerance: profile.riskTolerance.toLowerCase(),
             monthlyIncome: Number(profile.income), monthlyExpenses: Number(profile.expenses),
+            cashBalance: Number(profile.cashBalance),
           },
         }),
       });
@@ -168,6 +170,11 @@ export default function SettingsPage() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
             <label className="label">Monthly Expenses (₹)</label>
             <input className="input" type="number" value={profile.expenses} onChange={e => setProfile({ ...profile, expenses: e.target.value })} placeholder="e.g. 35000" />
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)', gridColumn: 'span 2' }}>
+            <label className="label">Bank / Cash Balance (₹)</label>
+            <input className="input" type="number" value={profile.cashBalance} onChange={e => setProfile({ ...profile, cashBalance: e.target.value })} placeholder="e.g. 150000" />
+            <span className="text-body-sm" style={{ color: 'var(--text-tertiary)', fontSize: 11 }}>Your liquid cash. Automatically adjusts when you buy/sell investments or contribute to goals.</span>
           </div>
         </div>
         {savingsAmount > 0 && (

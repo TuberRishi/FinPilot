@@ -20,7 +20,7 @@
  *   riskTolerance: 'conservative' | 'moderate' | 'aggressive',
  *   taxRegime: 'old' | 'new',
  *   currency: 'INR',
- *   hasCompletedOnboarding: boolean,
+ *   cashBalance: number,
  *   createdAt: Date,
  *   updatedAt: Date,
  * }
@@ -44,6 +44,7 @@ const DEFAULT_PROFILE = {
   riskTolerance: 'moderate',
   taxRegime: 'new',
   currency: 'INR',
+  cashBalance: 150000, // Starting liquid bank balance
   hasCompletedOnboarding: true,
   createdAt: new Date(),
   updatedAt: new Date(),
@@ -129,7 +130,30 @@ export async function getProfileSummary() {
     riskTolerance: profile.riskTolerance,
     taxRegime: profile.taxRegime,
     currency: profile.currency,
+    cashBalance: profile.cashBalance ?? 150000,
   };
+}
+
+/**
+ * Atomically adjust the master user's cash balance.
+ * @param {number} amount - Positive number
+ * @param {'CREDIT'|'DEBIT'} action - Direction of adjustment
+ * @returns {Promise<number>} Updated cash balance
+ */
+export async function adjustCashBalance(amount, action) {
+  const db = await getDb();
+  const delta = action === 'CREDIT' ? Math.abs(amount) : -Math.abs(amount);
+
+  const result = await db.collection(COLLECTION).findOneAndUpdate(
+    { userId: MASTER_USER_ID },
+    {
+      $inc: { cashBalance: delta },
+      $set: { updatedAt: new Date() },
+    },
+    { returnDocument: 'after', projection: { _id: 0 } }
+  );
+
+  return result?.cashBalance ?? 0;
 }
 
 // ─── Default Export (backward compat for Phase 6 auth routes) ───

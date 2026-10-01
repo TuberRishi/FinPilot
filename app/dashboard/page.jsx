@@ -60,6 +60,8 @@ export default function DashboardHome() {
 
   const totalInvested = (portfolio || []).reduce((sum, h) => sum + (h.invested || 0), 0);
   const totalCurrent = (portfolio || []).reduce((sum, h) => sum + (h.current || 0), 0);
+  const cashBalance = profile?.cashBalance ?? 0;
+  const netWorth = totalCurrent + cashBalance;
   const portfolioReturn = totalInvested > 0 ? Math.round(((totalCurrent - totalInvested) / totalInvested) * 1000) / 10 : 0;
   const activeGoals = (goals || []).filter(g => g.status === 'ACTIVE' || !g.status).length;
   const allGoals = (goals || []).length;
@@ -68,25 +70,25 @@ export default function DashboardHome() {
 
   const statCards = [
     {
-      label: 'Net Worth', value: formatINR(totalCurrent || 580000),
-      badge: `${portfolioReturn >= 0 ? '+' : ''}${portfolioReturn || 12.3}%`,
+      label: 'Net Worth', value: formatINR(netWorth ?? 0),
+      badge: `${portfolioReturn >= 0 ? '+' : ''}${portfolioReturn}%`,
       icon: 'account_balance_wallet', iconBg: 'rgba(135, 129, 255, 0.15)', iconColor: 'var(--primary)',
       positive: portfolioReturn >= 0,
     },
     {
-      label: 'Monthly Savings', value: formatINR(monthlySavings || 40000),
-      badge: `${savingsRate || 32}% rate`,
+      label: 'Monthly Savings', value: formatINR(monthlySavings ?? 0),
+      badge: `${savingsRate}% rate`,
       icon: 'trending_up', iconBg: 'rgba(62, 222, 178, 0.15)', iconColor: 'var(--secondary)',
       positive: true,
     },
     {
-      label: 'Active Goals', value: `${activeGoals || 3}`,
-      badge: `${allGoals || 5} total`,
+      label: 'Active Goals', value: `${activeGoals}`,
+      badge: `${allGoals} total`,
       icon: 'track_changes', iconBg: 'rgba(255, 183, 133, 0.15)', iconColor: 'var(--tertiary)',
       positive: true,
     },
     {
-      label: 'Debt-to-Income', value: `${dtiRatio || 22}%`,
+      label: 'Expense Ratio', value: `${dtiRatio}%`,
       badge: dtiRatio <= 50 ? 'Healthy' : 'High',
       icon: 'bar_chart', iconBg: 'rgba(135, 129, 255, 0.15)', iconColor: 'var(--primary)',
       positive: dtiRatio <= 50,
@@ -102,12 +104,7 @@ export default function DashboardHome() {
 
   const activeGoalList = (goals || []).filter(g => g.status === 'ACTIVE' || !g.status).slice(0, 3);
 
-  // Fallback goals for display when no real data
-  const displayGoals = activeGoalList.length > 0 ? activeGoalList : [
-    { name: 'Dream Home', emoji: 'home', current: 4870000, target: 7500000, goalId: 'fallback-1' },
-    { name: 'New Car', emoji: 'directions_car', current: 320000, target: 1200000, goalId: 'fallback-2' },
-    { name: 'Emergency Fund', emoji: 'shield', current: 300000, target: 300000, goalId: 'fallback-3' },
-  ];
+  const displayGoals = activeGoalList;
 
   const marketItems = [
     { label: market?.nifty?.label || 'NIFTY 50', value: market?.nifty?.value || '—', change: market?.nifty?.change || '', up: market?.nifty?.up !== false },
@@ -130,7 +127,7 @@ export default function DashboardHome() {
           <p className="text-body-md dash-welcome-desc" style={{ color: 'var(--text-secondary)' }}>
             {loading
               ? 'Loading your financial dashboard...'
-              : `Your portfolio is worth ${formatINR(totalCurrent || 580000)}. You have ${activeGoals || 3} active goals in progress.`
+              : `Your portfolio is worth ${formatINR(totalCurrent ?? 0)}. You have ${activeGoals} active goal${activeGoals !== 1 ? 's' : ''} in progress.`
             }
           </p>
         </div>
@@ -207,7 +204,7 @@ export default function DashboardHome() {
             <Link href="/dashboard/goals" className="text-label-sm" style={{ color: 'var(--primary)', transition: 'color var(--transition-fast)' }}>View All</Link>
           </div>
           <div className="card dash-goals-card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 20 }}>
-            {displayGoals.map((goal, i) => {
+            {displayGoals.length > 0 ? displayGoals.map((goal, i) => {
               const progress = goal.target > 0 ? Math.min(100, Math.round((goal.current / goal.target) * 100)) : 0;
               const isComplete = progress >= 100;
               return (
@@ -250,7 +247,16 @@ export default function DashboardHome() {
                   )}
                 </div>
               );
-            })}
+            }) : (
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: '24px 0' }}>
+                <span className="material-symbols-outlined" style={{ fontSize: 36, color: 'var(--text-tertiary)' }}>flag</span>
+                <span className="text-body-md" style={{ color: 'var(--text-secondary)', textAlign: 'center' }}>No active goals yet</span>
+                <Link href="/dashboard/goals" className="btn-primary" style={{ padding: '8px 16px', fontSize: 13 }}>
+                  <span className="material-symbols-outlined" style={{ fontSize: 16 }}>add</span>
+                  Create Your First Goal
+                </Link>
+              </div>
+            )}
           </div>
         </div>
       </div>

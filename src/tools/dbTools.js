@@ -19,8 +19,9 @@
 
 import { createTool } from '../engine/baseTool.js';
 import { getProfileSummary } from '../db/userRepository.js';
-import { getGoals, getGoalsSummary } from '../db/goalRepository.js';
-import { getHoldings, getPortfolioSummary } from '../db/portfolioRepository.js';
+import { getGoals, getGoalsSummary, getGoalById, recordGoalContribution } from '../db/goalRepository.js';
+import { getHoldings, getPortfolioSummary, getHoldingById, recordTrade } from '../db/portfolioRepository.js';
+import { calculateHealthScore } from '../lib/finance/healthScore.js';
 
 // ─── Tool 1: Get User Profile ───
 export const getUserProfileTool = createTool({
@@ -152,80 +153,249 @@ export const getUserPortfolioTool = createTool({
 export const getFinancialHealthTool = createTool({
   id: 'get-financial-health',
   name: 'Get Financial Health',
-  description: 'Calculates and returns the user\'s current financial health metrics by combining their profile and portfolio data. Returns: savings rate, debt-to-income ratio, estimated emergency fund coverage, net worth, and an overall health score (0-100). Use when the user asks about their financial health, wellness, or overall financial standing.',
+  description: 'Calculates and returns the user\'s current financial health metrics using the unified 4-pillar health engine (Emergency Fund, Expense Ratio, Savings Rate, Diversification). Returns a 0-100 score with detailed breakdown. Use when the user asks about their financial health, wellness, or overall financial standing.',
   category: 'database',
 
   inputSchema: {},
 
   execute: async (_input, log) => {
-    log.info('Calculating financial health from live data...');
+    log.info('Calculating financial health from shared SSOT engine...');
 
-    const [profile, portfolio, goalsSummary] = await Promise.all([
-      getProfileSummary(),
-      getPortfolioSummary(),
-      getGoalsSummary(),
-    ]);
+    const result = await calculateHealthScore();
 
-    const { monthlyIncome, monthlyExpenses, monthlySavings, savingsRate } = profile;
-    const { totalCurrentValue, holdingCount } = portfolio;
-
-    // Emergency fund coverage (months)
-    const emergencyFundMonths = monthlyExpenses > 0
-      ? Math.round((totalCurrentValue * 0.1) / monthlyExpenses * 10) / 10  // Assume 10% of portfolio is liquid
-      : 0;
-
-    // Debt-to-income (simplified — based on expense ratio as proxy)
-    const debtToIncomeRatio = monthlyIncome > 0
-      ? Math.round((monthlyExpenses / monthlyIncome) * 100)
-      : 100;
-
-    // Health score calculation (0-100)
-    let healthScore = 0;
-
-    // Savings rate component (0-30 points)
-    if (savingsRate >= 30) healthScore += 30;
-    else if (savingsRate >= 20) healthScore += 22;
-    else if (savingsRate >= 10) healthScore += 15;
-    else healthScore += Math.max(0, savingsRate);
-
-    // DTI component (0-25 points): lower DTI is better
-    if (debtToIncomeRatio <= 30) healthScore += 25;
-    else if (debtToIncomeRatio <= 50) healthScore += 18;
-    else if (debtToIncomeRatio <= 70) healthScore += 10;
-    else healthScore += 5;
-
-    // Portfolio diversification (0-20 points)
-    const assetTypes = Object.keys(portfolio.allocationByType || {}).length;
-    healthScore += Math.min(20, assetTypes * 5);
-
-    // Goal progress (0-15 points)
-    if (goalsSummary.progressPercent >= 50) healthScore += 15;
-    else if (goalsSummary.progressPercent >= 25) healthScore += 10;
-    else if (goalsSummary.activeCount > 0) healthScore += 5;
-
-    // Emergency fund (0-10 points)
-    if (emergencyFundMonths >= 6) healthScore += 10;
-    else if (emergencyFundMonths >= 3) healthScore += 7;
-    else if (emergencyFundMonths >= 1) healthScore += 3;
-
-    healthScore = Math.min(100, healthScore);
-
-    const result = {
-      healthScore,
-      healthGrade: healthScore >= 80 ? 'Excellent' : healthScore >= 60 ? 'Good' : healthScore >= 40 ? 'Needs Work' : 'Critical',
-      savingsRate: `${savingsRate}%`,
-      monthlySavings,
-      debtToIncomeRatio: `${debtToIncomeRatio}%`,
-      netWorth: totalCurrentValue,
-      emergencyFundMonths,
-      portfolioHoldings: holdingCount,
-      activeGoals: goalsSummary.activeCount,
-      completedGoals: goalsSummary.completedCount,
-      goalProgress: `${goalsSummary.progressPercent}%`,
+    log.info(`Health Score: ${result.healthScore}/100 (${result.label})`);
+    return {
+      healthScore: result.healthScore,
+      healthGrade: result.label,
+      status: result.status,
+      pillars: result.metrics.map(m => ({
+        label: m.label,
+        current: m.current,
+        recommended: m.recommended,
+        score: m.score,
+        status: m.status,
+        detail: m.detail,
+      })),
+      scoreHistory: result.scoreHistory,
     };
+  },
+});
 
-    log.info(`Health Score: ${healthScore}/100 (${result.healthGrade})`);
-    return result;
+// ─── Tool 5: Contribute to Goal ───
+export const contributeToGoalTool = createTool({
+  id: 'contribute-to-goal',
+  name: 'Contribute to Goal',
+  description: 'Records a financial contribution (deposit) to a specific goal. The goal can be identified by name or goalId. This tool WRITES to the database — it increments the goal\'s saved amount and logs the transaction. Use when the user says things like "add ₹10,000 to my Emergency Fund", "put ₹25,000 toward my home goal", or "allocate my bonus across goals". Returns the updated goal and whether the milestone was reached.',
+  category: 'database',
+
+  inputSchema: {
+    goalNameOrId: {
+      type: 'string',
+      required: true,
+      description: 'The goal name (e.g., "Emergency Fund", "Dream Home") or goalId. Matched case-insensitively against existing goal names.',
+    },
+    amount: {
+      type: 'number',
+      required: true,
+      min: 1,
+      description: 'Amount in ₹ to contribute to the goal. Must be a positive number.',
+    },
+    note: {
+      type: 'string',
+      required: false,
+      default: '',
+      description: 'Optional note describing the source of the contribution (e.g., "Performance Bonus", "March Salary").',
+    },
+  },
+
+  execute: async (input, log) => {
+    const { goalNameOrId, amount, note } = input;
+
+    log.info(`Attempting to contribute ₹${amount} to goal: "${goalNameOrId}"`);
+
+    // First, try to find the goal by exact goalId
+    let goal = await getGoalById(goalNameOrId);
+
+    // If not found by ID, search by name (case-insensitive)
+    if (!goal) {
+      const allGoals = await getGoals();
+      const searchLower = goalNameOrId.toLowerCase().trim();
+      goal = allGoals.find(g => g.name.toLowerCase().trim() === searchLower);
+
+      // Fuzzy fallback: partial match
+      if (!goal) {
+        goal = allGoals.find(g => g.name.toLowerCase().includes(searchLower) || searchLower.includes(g.name.toLowerCase()));
+      }
+    }
+
+    if (!goal) {
+      log.warn(`Goal "${goalNameOrId}" not found.`);
+      const allGoals = await getGoals();
+      return {
+        success: false,
+        error: `Goal "${goalNameOrId}" not found. Available goals: ${allGoals.map(g => g.name).join(', ')}`,
+      };
+    }
+
+    if (goal.status === 'COMPLETED') {
+      log.info(`Goal "${goal.name}" is already completed.`);
+      return {
+        success: false,
+        error: `Goal "${goal.name}" is already completed. No further contributions needed.`,
+        goal: { name: goal.name, current: goal.current, target: goal.target },
+      };
+    }
+
+    // Record the contribution
+    const result = await recordGoalContribution(goal.goalId, {
+      amount: Number(amount),
+      note: note || 'AI Copilot allocation',
+      source: 'ai_copilot',
+    });
+
+    if (!result) {
+      return { success: false, error: 'Failed to record contribution. Database error.' };
+    }
+
+    const updatedGoal = result.goal;
+    const progressPercent = updatedGoal.target > 0 ? Math.round((updatedGoal.current / updatedGoal.target) * 100) : 0;
+
+    log.info(`✓ Contributed ₹${amount} to "${goal.name}". Progress: ${progressPercent}%. Milestone: ${result.milestoneReached}`);
+
+    return {
+      success: true,
+      milestoneReached: result.milestoneReached,
+      goal: {
+        name: updatedGoal.name,
+        goalId: updatedGoal.goalId,
+        current: updatedGoal.current,
+        target: updatedGoal.target,
+        progressPercent,
+        status: updatedGoal.status,
+        remaining: Math.max(0, updatedGoal.target - updatedGoal.current),
+      },
+      transaction: {
+        amount: Number(amount),
+        note: note || 'AI Copilot allocation',
+        source: 'ai_copilot',
+      },
+      message: result.milestoneReached
+        ? `🎉 Milestone reached! "${goal.name}" is now COMPLETED at ${progressPercent}%.`
+        : `Successfully contributed ₹${Number(amount).toLocaleString('en-IN')} to "${goal.name}". Progress: ${progressPercent}% (₹${Math.max(0, updatedGoal.target - updatedGoal.current).toLocaleString('en-IN')} remaining).`,
+    };
+  },
+});
+
+// ─── Tool 6: Trade Portfolio Holding ───
+export const tradePortfolioHoldingTool = createTool({
+  id: 'trade-portfolio-holding',
+  name: 'Trade Portfolio Holding',
+  description: 'Executes a BUY (invest more) or SELL (redeem/book profit) trade on a specific portfolio holding. The holding can be identified by name or holdingId. This tool WRITES to the database — it updates the holding\'s invested/current amounts and logs the transaction. Use when the user says things like "invest ₹15,000 into Nifty 50", "buy ₹10,000 of gold", "sell half of my debt fund", or "redeem ₹5,000 from PPF". Returns the updated holding and profit booked (for sells).',
+  category: 'database',
+
+  inputSchema: {
+    holdingNameOrId: {
+      type: 'string',
+      required: true,
+      description: 'The holding name (e.g., "Nifty 50 Index Fund", "Sovereign Gold Bond") or holdingId. Matched case-insensitively against existing holding names.',
+    },
+    type: {
+      type: 'string',
+      required: true,
+      enum: ['BUY', 'SELL'],
+      description: 'Trade type: "BUY" to invest more, "SELL" to redeem/book profit.',
+    },
+    amount: {
+      type: 'number',
+      required: true,
+      min: 1,
+      description: 'Amount in ₹ to buy or sell. Must be a positive number.',
+    },
+    note: {
+      type: 'string',
+      required: false,
+      default: '',
+      description: 'Optional note describing the trade (e.g., "Bonus allocation", "Partial profit booking").',
+    },
+  },
+
+  execute: async (input, log) => {
+    const { holdingNameOrId, type, amount, note } = input;
+
+    log.info(`Attempting to ${type} ₹${amount} on holding: "${holdingNameOrId}"`);
+
+    // First, try to find by exact holdingId
+    let holding = await getHoldingById(holdingNameOrId);
+
+    // If not found by ID, search by name (case-insensitive)
+    if (!holding) {
+      const allHoldings = await getHoldings();
+      const searchLower = holdingNameOrId.toLowerCase().trim();
+      holding = allHoldings.find(h => h.name.toLowerCase().trim() === searchLower);
+
+      // Fuzzy fallback: partial match
+      if (!holding) {
+        holding = allHoldings.find(h =>
+          h.name.toLowerCase().includes(searchLower) || searchLower.includes(h.name.toLowerCase())
+        );
+      }
+    }
+
+    if (!holding) {
+      log.warn(`Holding "${holdingNameOrId}" not found.`);
+      const allHoldings = await getHoldings();
+      return {
+        success: false,
+        error: `Holding "${holdingNameOrId}" not found. Available holdings: ${allHoldings.map(h => h.name).join(', ')}`,
+      };
+    }
+
+    // For SELL, check sufficient balance
+    if (type.toUpperCase() === 'SELL' && Number(amount) > (holding.current || 0)) {
+      return {
+        success: false,
+        error: `Insufficient balance for "${holding.name}". Current value: ₹${(holding.current || 0).toLocaleString('en-IN')}. Requested sell: ₹${Number(amount).toLocaleString('en-IN')}.`,
+      };
+    }
+
+    // Execute the trade
+    const result = await recordTrade(holding.holdingId, {
+      type: type.toUpperCase(),
+      amount: Number(amount),
+      note: note || 'AI Copilot trade',
+      source: 'ai_copilot',
+    });
+
+    if (!result) {
+      return { success: false, error: 'Failed to execute trade. Database error.' };
+    }
+
+    const updatedHolding = result.holding;
+    const returnPct = updatedHolding.returnPct || 0;
+
+    log.info(`✓ ${type} ₹${amount} on "${holding.name}". New invested: ₹${updatedHolding.invested}, current: ₹${updatedHolding.current}`);
+
+    return {
+      success: true,
+      holding: {
+        name: updatedHolding.name,
+        holdingId: updatedHolding.holdingId,
+        type: updatedHolding.type,
+        invested: updatedHolding.invested,
+        current: updatedHolding.current,
+        returnPct,
+      },
+      trade: {
+        type: type.toUpperCase(),
+        amount: Number(amount),
+        note: note || 'AI Copilot trade',
+        source: 'ai_copilot',
+      },
+      profitBooked: result.profitBooked || 0,
+      message: type.toUpperCase() === 'BUY'
+        ? `Successfully invested ₹${Number(amount).toLocaleString('en-IN')} into "${holding.name}". New total: ₹${updatedHolding.current.toLocaleString('en-IN')} (${returnPct >= 0 ? '+' : ''}${returnPct}%).`
+        : `Successfully sold ₹${Number(amount).toLocaleString('en-IN')} from "${holding.name}".${result.profitBooked ? ` Profit booked: ₹${result.profitBooked.toLocaleString('en-IN')}.` : ''} Remaining: ₹${updatedHolding.current.toLocaleString('en-IN')}.`,
+    };
   },
 });
 
@@ -235,6 +405,8 @@ export const dbTools = [
   getUserGoalsTool,
   getUserPortfolioTool,
   getFinancialHealthTool,
+  contributeToGoalTool,
+  tradePortfolioHoldingTool,
 ];
 
 export default dbTools;

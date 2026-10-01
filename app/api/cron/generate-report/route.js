@@ -41,8 +41,8 @@ export async function POST(request) {
 
     const goalsContext = goals.length > 0
       ? goals.map(g => {
-          const progress = g.targetAmount > 0 ? Math.round((g.currentAmount / g.targetAmount) * 100) : 0;
-          return `- ${g.icon || '🎯'} ${g.name}: ₹${(g.currentAmount / 100000).toFixed(1)}L / ₹${(g.targetAmount / 100000).toFixed(1)}L (${progress}%) — Deadline: ${g.deadline || 'Not set'}`;
+          const progress = (g.target || 0) > 0 ? Math.round(((g.current || 0) / g.target) * 100) : 0;
+          return `- ${g.emoji || '🎯'} ${g.name}: ₹${((g.current || 0) / 100000).toFixed(1)}L / ₹${((g.target || 0) / 100000).toFixed(1)}L (${progress}%) — Deadline: ${g.deadline || 'Not set'}`;
         }).join('\n')
       : 'No active goals.';
 
@@ -117,7 +117,7 @@ Generate the full report now.`;
       },
       goalsSnapshot: goals.map(g => ({
         name: g.name,
-        progress: g.targetAmount > 0 ? Math.round((g.currentAmount / g.targetAmount) * 100) : 0,
+        progress: (g.target || 0) > 0 ? Math.round(((g.current || 0) / g.target) * 100) : 0,
       })),
     });
 

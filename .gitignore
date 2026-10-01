@@ -1,9 +1,17 @@
-# ─── Dependencies ───
-/node_modules
+# ─────────────────────────────────────────────────────────────────────────────
+# FinPilot AI — Git Ignore Specifications
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ─── 1. Dependencies ───
+/node_modules/
 /.pnp
 .pnp.js
+.yarn/cache/
+.yarn/unplugged/
+.yarn/build-state.yml
+.yarn/install-state.gz
 
-# ─── Next.js & Build Outputs ───
+# ─── 2. Next.js & Build Outputs ───
 /.next/
 /out/
 /build/
@@ -12,33 +20,82 @@
 .turbo/
 *.tsbuildinfo
 
-# ─── Environment Variables & Secrets ───
-.env
-.env*.local
-.env.development
-.env.test
-.env.production
+# ─── 3. Environment Variables & Secrets (CRITICAL: DO NOT COMMIT) ───
+# Block all .env files and variants
+.env*
+# Explicitly whitelist example configuration templates
+!.env.example
+!.env.local.example
+# Security keys & certs
 *.pem
 *.key
 *.cert
+*.p12
+*.pfx
 
-# ─── Temporary & Scratch Files ───
+# ─── 4. Video Rendering Temp Frames & Intermediate Outputs ───
+# Intermediate frames and legacy scratch outputs from video rendering
+frames/
+temp_frames/
+brag-output/
+brag-output-v1/
+public/brag/
+public/brag.mp4
+*.frame.png
+*.raw
+
+# ─── 5. Heavy Media Skills & Lockfiles ───
+# brag skill contains ~16MB of bundled MP3 music tracks and SFX
+.agents/skills/brag/
+skills-lock.json
+
+# ─── 6. Prototypes & Scratch Folders ───
+# Raw Stitch HTML exports and mockup prototypes
+prototype/
 temp_extracted/
 temp_extracted*
 scratch/
 *.tmp
 *.temp
 
-# ─── Prototypes & Reference Assets ───
-# Raw Stitch HTML exports and mockup screenshots (already implemented in code)
-prototype/
+# ─── 7. Python Artifacts & Virtual Environments ───
+# Generated when running benchmark or video rendering python scripts
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+venv/
+.venv/
+env/
+ENV/
 
-# ─── Heavy Non-Project Skills & Video Assets ───
-# brag skill contains ~16MB of MP3 music tracks and SFX for launch videos
-.agents/skills/brag/
-skills-lock.json
+# ─── 8. Database Dumps & Lockfiles ───
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+mongod.lock
 
-# ─── Operating System Files ───
+# ─── 9. Logs & Runtime Debugging ───
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# ─── 10. Testing & Coverage ───
+coverage/
+.nyc_output/
+
+# ─── 11. AI IDE & Agent Tool Caches ───
+.gemini/
+.claude/
+.cursor/
+
+# ─── 12. Operating System Files ───
 .DS_Store
 .DS_Store?
 ._*
@@ -49,7 +106,7 @@ Thumbs.db
 Thumbs.db:encryptable
 desktop.ini
 
-# ─── Editor & IDE Files ───
+# ─── 13. IDE & Editor Workspaces ───
 .idea/
 .vscode/*
 !.vscode/extensions.json
@@ -61,16 +118,3 @@ desktop.ini
 *.sw?
 *.sublime-project
 *.sublime-workspace
-
-# ─── Logs & Debugging ───
-logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
-
-# ─── Testing & Coverage ───
-coverage/
-.nyc_output/

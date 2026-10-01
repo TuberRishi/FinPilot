@@ -18,13 +18,14 @@
  *   color: string,
  *   status: 'ACTIVE' | 'COMPLETED' | 'PAUSED',
  *   completedAt: Date | null,
+ *   contributions: Array<{ id, amount, note, source, date }>,
  *   createdAt: Date,
  *   updatedAt: Date,
  * }
  */
 
 import { getDb } from '../lib/mongodb.js';
-import { MASTER_USER_ID } from './userRepository.js';
+import { MASTER_USER_ID, adjustCashBalance } from './userRepository.js';
 
 const COLLECTION = 'goals';
 
@@ -92,6 +93,7 @@ export async function createGoal(goalData) {
     color: goalData.color || 'var(--primary)',
     status: goalData.status || 'ACTIVE',
     completedAt: null,
+    contributions: [],
     createdAt: new Date(),
     updatedAt: new Date(),
   };
@@ -140,6 +142,143 @@ export async function deleteGoal(goalId) {
     userId: MASTER_USER_ID,
   });
   return result.deletedCount > 0;
+}
+
+/**
+ * Record a contribution to a goal.
+ * Atomically increments `current` and pushes to the `contributions` ledger.
+ * Automatically marks the goal as COMPLETED when current >= target.
+ * 
+ * @param {string} goalId
+ * @param {object} contribution
+ * @param {number} contribution.amount - Positive number to add
+ * @param {string} [contribution.note] - User-facing note (e.g. "March Salary")
+ * @param {string} [contribution.source] - 'manual' | 'auto_sip' | 'ai_copilot'
+ * @returns {Promise<{ goal: object, milestoneReached: boolean }>}
+ */
+export async function recordGoalContribution(goalId, { amount, note = '', source = 'manual' }) {
+  const db = await getDb();
+  const collection = db.collection(COLLECTION);
+
+  // Fetch goal first to check target threshold
+  const goal = await collection.findOne(
+    { goalId, userId: MASTER_USER_ID },
+    { projection: { _id: 0 } }
+  );
+  if (!goal) return null;
+
+  const contributionEntry = {
+    id: 'contrib_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    amount: Number(amount),
+    note,
+    source,
+    date: new Date(),
+  };
+
+  const newCurrent = (goal.current || 0) + Number(amount);
+  const milestoneReached = goal.target > 0 && newCurrent >= goal.target;
+
+  // Build the update operation
+  const updateOps = {
+    $inc: { current: Number(amount) },
+    $set: { updatedAt: new Date() },
+    $push: {
+      contributions: {
+        $each: [contributionEntry],
+        $slice: -50, // Keep only the last 50 contributions
+      },
+    },
+  };
+
+  // Auto-complete if target reached
+  if (milestoneReached && goal.status !== 'COMPLETED') {
+    updateOps.$set.status = 'COMPLETED';
+    updateOps.$set.completedAt = new Date();
+  }
+
+  const result = await collection.findOneAndUpdate(
+    { goalId, userId: MASTER_USER_ID },
+    updateOps,
+    { returnDocument: 'after', projection: { _id: 0 } }
+  );
+
+  // Debit cash balance for goal contribution
+  await adjustCashBalance(Number(amount), 'DEBIT');
+
+  return { goal: result, milestoneReached };
+}
+
+/**
+ * Get contribution history for a specific goal.
+ * @param {string} goalId
+ * @param {number} [limit=20] - Max contributions to return
+ * @returns {Promise<Array>} Array of contribution entries (newest first)
+ */
+export async function getGoalContributions(goalId, limit = 20) {
+  const goal = await getGoalById(goalId);
+  if (!goal) return [];
+
+  const contributions = goal.contributions || [];
+  // Return newest first, limited
+  return contributions.slice(-limit).reverse();
+}
+
+/**
+ * Execute a monthly SIP run across all active goals.
+ * Distributes each goal's monthlyReq as an auto_sip contribution.
+ * 
+ * @returns {Promise<object>} Run summary with breakdown
+ */
+export async function executeMonthlySIPRun() {
+  const db = await getDb();
+  const collection = db.collection(COLLECTION);
+
+  // Fetch all active goals with a monthly SIP requirement
+  const activeGoals = await collection.find({
+    userId: MASTER_USER_ID,
+    status: 'ACTIVE',
+    monthlyReq: { $gt: 0 },
+  }, { projection: { _id: 0 } }).toArray();
+
+  if (activeGoals.length === 0) {
+    return { processedCount: 0, totalAllocated: 0, goalsUpdated: [], completedGoals: [] };
+  }
+
+  const goalsUpdated = [];
+  const completedGoals = [];
+  let totalAllocated = 0;
+
+  for (const goal of activeGoals) {
+    const amount = goal.monthlyReq;
+    const result = await recordGoalContribution(goal.goalId, {
+      amount,
+      note: 'Monthly SIP — Auto',
+      source: 'auto_sip',
+    });
+
+    if (result) {
+      totalAllocated += amount;
+      goalsUpdated.push({
+        goalId: goal.goalId,
+        name: goal.name,
+        allocated: amount,
+        newCurrent: result.goal.current,
+        progressPercent: goal.target > 0 ? Math.round((result.goal.current / goal.target) * 100) : 0,
+      });
+
+      if (result.milestoneReached) {
+        completedGoals.push({ goalId: goal.goalId, name: goal.name });
+      }
+    }
+  }
+
+  return {
+    processedCount: goalsUpdated.length,
+    totalAllocated,
+    goalsUpdated,
+    completedGoals,
+    runDate: new Date(),
+  };
 }
 
 /**

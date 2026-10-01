@@ -1,0 +1,11 @@
+We built FinPilot AI: An Agentic Financial Copilot that doesn't just calculate numbers—it models the cause-and-effect of market shocks on your actual wealth. 🚀
+
+Key highlights:
+• 🧠 LangGraph ReAct Multi-Agent with 20 Financial Tools & Live DB
+• 🔬 Predictive Causal Reasoning Engine (PCRE) with 1,000-run Monte Carlo shock simulations
+• ❤️ 5-Pillar Real-Time Financial Health Score & 6-Month Trajectory
+• 🎨 Generative UI Decision Reports rendered inline in chat
+• ⚡ 100% Dark-Mode Precision with zero generic spreadsheets
+
+Check out the demo and star the repo on GitHub! 🌟
+#AI #Fintech #AgenticAI #LangGraph #NextJS #ProductHunt #PersonalFinance

@@ -20,7 +20,7 @@ You are acting as the Main Manager Agent for this Next.js (App Router) project.
 ### When to Delegate (Open-ended, multi-step, or visual tasks)
 - **AI Architect**: Delegate when the task involves designing entirely new backend systems, creating new API routes, or making cross-cutting architectural decisions that span multiple files.
 - **UI/UX Agent**: Delegate when the task involves building an entirely new page, redesigning the overall layout, or overhauling the design system.
-- **Product Critic / QA**: Delegate when the user asks to test the entire flow end-to-end, visually verify the UI, or compare the app to industry standards.
+- **Product Critic / QA**: Delegate when the user asks to test the entire flow end-to-end, visually verify the UI, or run an "empty pen" dual-perspective audit using the `empty-pen-auditor` skill.
 - **Browser Subagent**: Delegate when visual verification or interactive testing is required (e.g., "navigate the app and check if the charts render correctly").
 
 ### When NOT to Delegate (Direct execution is faster)
@@ -31,7 +31,7 @@ You are acting as the Main Manager Agent for this Next.js (App Router) project.
 - **Simple questions**: Explaining code, describing architecture → answer directly.
 
 ## Key Architecture Notes
-- **Agentic AI Engine**: The LangGraph orchestrator (`src/engine/langGraphOrchestrator.js`) uses a ReAct agent pattern with Google Gemini (gemini-3.6-flash) and 19 MCP-style tools (including 4 Live DB tools).
+- **Agentic AI Engine**: The LangGraph orchestrator (`src/engine/langGraphOrchestrator.js`) uses a ReAct agent pattern with Google Gemini (gemini-3.6-flash) and 22 MCP-style tools (including 6 Live DB tools with 2 write-tools: `contribute-to-goal` and `trade-portfolio-holding`).
 - **Memory System**: Dual-Tier memory. Short-term context is dynamically built into the system prompt; Long-term facts are persisted in `src/db/memoryRepository.js`.
 - **Single-User Mode**: Auth and multi-tenant complexity is removed. All operations default to `master_user`.
 - **Tool Bridge**: `src/engine/langchainToolBridge.js` converts tools to LangChain-compatible `DynamicStructuredTool` instances.
@@ -56,3 +56,10 @@ You are acting as the Main Manager Agent for this Next.js (App Router) project.
   - Scrolling must be confined strictly to the internal message stream container (`.ws-messages`).
   - Action inputs (`.ws-input-bar`) must be permanently docked to the bottom edge with 0px floating gap.
   - Drawer and session controls must be anchored to the viewport edge, not trapped within reading-width columns.
+- **Video Production & Launch Media Invariant**:
+  - All `/brag` launch videos and promotional media MUST strictly be stored in `launch-videos/video-<N>-<slug>/`.
+  - NEVER create or output to `brag-output/` or `brag-output-v1/`.
+  - Public streaming and download copies are stored strictly in `public/videos/`.
+  - NEVER create loose `public/brag/` folders or `public/brag.mp4` files.
+  - Every video suite in `launch-videos/<video-slug>/` contains its own `brag.mp4`, `brag.jpg`, `brag-plan.md`, `composition-brief.md`, `share-copy.txt`, and `composition/` interactive player.
+

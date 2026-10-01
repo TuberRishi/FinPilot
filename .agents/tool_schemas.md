@@ -1,6 +1,6 @@
 # FinPilot Tool Schemas
 
-Quick reference guide for the 20 tools (+ 1 Virtual Tool) available to the LangGraph AI Agent. Tools are registered in [src/tools/index.js](file:///c:/Users/Tuber/OneDrive/Documents/College%20Project/src/tools/index.js) and bridged to LangChain via [src/engine/langchainToolBridge.js](file:///c:/Users/Tuber/OneDrive/Documents/College%20Project/src/engine/langchainToolBridge.js).
+Quick reference guide for the 22 tools (+ 1 Virtual Tool) available to the LangGraph AI Agent. Tools are registered in [src/tools/index.js](file:///c:/Users/Tuber/OneDrive/Documents/College%20Project/src/tools/index.js) and bridged to LangChain via [src/engine/langchainToolBridge.js](file:///c:/Users/Tuber/OneDrive/Documents/College%20Project/src/engine/langchainToolBridge.js).
 
 ---
 
@@ -17,7 +17,7 @@ Quick reference guide for the 20 tools (+ 1 Virtual Tool) available to the LangG
 ---
 
 ## 📊 Analysis & Health
-5. `health-engine`: Computes the composite 0–100 financial health score across 5 core pillars.
+5. `health-engine`: Computes the composite 0–100 financial health score across 4 SSOT pillars (Emergency Fund, Expense Ratio, Savings Rate, Diversification). Delegates to `src/lib/finance/healthScore.js`.
    - *Inputs*: `monthlyIncome`, `monthlyExpenses`, `totalDebt`, `liquidSavings`, `investments`
 6. `portfolio-analyzer`: Analyzes asset allocation (Equity/Debt/Gold) and risk metrics.
    - *Inputs*: `holdings` (array of assets with type and values)
@@ -58,14 +58,20 @@ Quick reference guide for the 20 tools (+ 1 Virtual Tool) available to the LangG
 ---
 
 ## 🗄️ Live Database Tools (dbTools.js)
-17. `get-user-profile`: Fetches the user's master profile, income, and expenses from MongoDB.
+17. `get-user-profile`: Fetches the user's master profile, income, expenses, and **cashBalance** from MongoDB.
     - *Inputs*: None (uses `master_user` context)
 18. `get-user-goals`: Fetches the user's active financial goals and progress from MongoDB.
     - *Inputs*: None
 19. `get-user-portfolio`: Fetches the user's investment holdings and net worth from MongoDB.
     - *Inputs*: None
-20. `get-financial-health`: Computes and fetches real-time health score from MongoDB data.
+20. `get-financial-health`: Computes real-time health score using the shared 4-pillar SSOT engine (`src/lib/finance/healthScore.js`). Returns identical scores to `/api/health`.
     - *Inputs*: None
+21. `contribute-to-goal`: **WRITE tool** — Records a financial contribution (deposit) to a specific goal. Resolves by name or goalId. Auto-completes goal on milestone. **Debits cashBalance.**
+    - *Inputs*: `goalNameOrId` (string), `amount` (number, ₹), `note` (optional string)
+    - *Source tag*: `ai_copilot`
+22. `trade-portfolio-holding`: **WRITE tool** — Executes a BUY or SELL trade on a portfolio holding. Resolves by name or holdingId. Updates invested/current amounts and logs the transaction. **BUY debits cashBalance, SELL credits cashBalance.**
+    - *Inputs*: `holdingNameOrId` (string), `type` (`BUY` | `SELL`), `amount` (number, ₹), `note` (optional string)
+    - *Source tag*: `ai_copilot`
 
 ---
 

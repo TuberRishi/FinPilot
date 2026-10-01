@@ -42,14 +42,14 @@ export async function POST(req) {
     await ensureIndexes();
 
     const body = await req.json();
-    const { name, type, invested, current, returnPct } = body;
+    const { name, type, invested, current, returnPct, monthlySIP, targetPct } = body;
 
     if (!name || !invested) {
       return NextResponse.json({ error: 'Name and invested amount are required' }, { status: 400 });
     }
 
     const holding = await createHolding({
-      name, type, invested, current, returnPct,
+      name, type, invested, current, returnPct, monthlySIP, targetPct,
     });
 
     return NextResponse.json({ holding }, { status: 201 });

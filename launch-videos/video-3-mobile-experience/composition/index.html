@@ -1,0 +1,1814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FinPilot AI Mobile — The Pocket Financial Brain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800;900&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-base: #06070B;
+      --bg-card: rgba(18, 22, 34, 0.85);
+      --bg-elevated: #151928;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-glow: rgba(139, 92, 246, 0.4);
+      --primary: #A78BFA;
+      --primary-brand: #8B5CF6;
+      --secondary: #10B981;
+      --cyan: #06B6D4;
+      --tertiary: #F59E0B;
+      --danger: #EF4444;
+      --text-primary: #F3F4F6;
+      --text-secondary: #9CA3AF;
+      --text-tertiary: #6B7280;
+      --font-display: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background-color: #030407;
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      padding: 20px;
+    }
+
+    /* 9:16 Vertical 1080x1920 Export Mode */
+    body.export-mode {
+      background: var(--bg-base) !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 1080px !important;
+      height: 1920px !important;
+      overflow: hidden !important;
+    }
+
+    body.export-mode .controls-bar,
+    body.export-mode .header-info {
+      display: none !important;
+    }
+
+    body.export-mode .video-viewport {
+      width: 1080px !important;
+      height: 1920px !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      margin: 0 !important;
+    }
+
+    body.export-mode .stage {
+      transform: none !important;
+      width: 1080px !important;
+      height: 1920px !important;
+      position: absolute !important;
+      top: 0 !important;
+      left: 0 !important;
+    }
+
+    .header-info {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .header-info h1 {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #FFF 0%, #A78BFA 50%, #10B981 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 4px;
+    }
+
+    .header-info p {
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+
+    /* Video Player Viewport (9:16 scaled preview) */
+    .video-viewport {
+      position: relative;
+      width: 486px;  /* 1080 * 0.45 */
+      height: 864px; /* 1920 * 0.45 */
+      background: var(--bg-base);
+      border-radius: 36px;
+      overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 1080x1920 Internal Stage */
+    .stage {
+      position: absolute;
+      width: 1080px;
+      height: 1920px;
+      transform: scale(0.45);
+      transform-origin: center center;
+      background: var(--bg-base);
+      overflow: hidden;
+      contain: strict;
+    }
+
+    /* Ambient Glows */
+    .ambient-glow {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(140px);
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.4;
+    }
+
+    .glow-1 {
+      width: 700px;
+      height: 700px;
+      top: -100px;
+      left: -150px;
+      background: radial-gradient(circle, rgba(139, 92, 246, 0.35) 0%, transparent 70%);
+    }
+
+    .glow-2 {
+      width: 700px;
+      height: 700px;
+      bottom: 100px;
+      right: -150px;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.3) 0%, transparent 70%);
+    }
+
+    /* Cyber Grid */
+    .cyber-grid {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(circle at 50% 50%, black 40%, transparent 85%);
+      -webkit-mask-image: radial-gradient(circle at 50% 50%, black 40%, transparent 85%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Floating Phone Device Frame */
+    .phone-frame {
+      position: absolute;
+      width: 880px;
+      height: 1740px;
+      top: 90px;
+      left: 100px;
+      background: #090B12;
+      border-radius: 64px;
+      border: 8px solid #232838;
+      box-shadow: 0 40px 100px rgba(0, 0, 0, 0.8), 0 0 0 2px rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    /* Mobile Status Bar */
+    .mobile-status-bar {
+      height: 54px;
+      padding: 0 36px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 19px;
+      font-weight: 600;
+      color: #FFFFFF;
+      z-index: 20;
+    }
+
+    .dynamic-island {
+      width: 170px;
+      height: 34px;
+      background: #000000;
+      border-radius: 20px;
+    }
+
+    /* Mobile Screen Content */
+    .mobile-content {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Universal Scene Container inside mobile screen */
+    .scene {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 36px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      transform: scale(0.96);
+      pointer-events: none;
+    }
+
+    .scene.active {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1);
+      pointer-events: auto;
+    }
+
+    /* Mobile Bottom Navigation Bar (Persistent) */
+    .mobile-bottom-nav {
+      position: absolute;
+      bottom: 24px;
+      left: 20px;
+      right: 20px;
+      height: 84px;
+      background: rgba(15, 18, 28, 0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 10px;
+      z-index: 30;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+    }
+
+    .nav-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      color: var(--text-tertiary);
+      transition: all 0.25s ease;
+      cursor: pointer;
+    }
+
+    .nav-tab.active {
+      color: #34D399;
+    }
+
+    .nav-tab .material-symbols-outlined {
+      font-size: 28px;
+    }
+
+    .nav-tab span.tab-label {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* SCENE 1: Mobile Hook */
+    .s1-wrap {
+      text-align: center;
+    }
+
+    .s1-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 24px;
+      border-radius: 100px;
+      background: rgba(6, 182, 212, 0.12);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      color: #67E8F9;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 36px;
+    }
+
+    .s1-title-1 {
+      font-family: var(--font-display);
+      font-size: 64px;
+      font-weight: 800;
+      line-height: 1.1;
+      color: #FFFFFF;
+      margin-bottom: 14px;
+    }
+
+    .s1-title-2 {
+      font-family: var(--font-display);
+      font-size: 64px;
+      font-weight: 800;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #10B981 0%, #06B6D4 50%, #8B5CF6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 30px;
+    }
+
+    .s1-subhead {
+      font-size: 24px;
+      color: var(--text-secondary);
+      font-weight: 500;
+      line-height: 1.4;
+      max-width: 650px;
+      margin: 0 auto;
+    }
+
+    /* SCENE 2: 5-Tab Architecture */
+    .s2-grid-preview {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .s2-stat-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .s2-stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .s2-stat-label {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .s2-stat-val {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    .s2-pill-feature {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: rgba(139, 92, 246, 0.15);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      border-radius: 16px;
+      color: #DDD6FE;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    /* SCENE 3: Mobile AI Workspace - Viewport-Locked Precision Layout */
+    #scene3 {
+      justify-content: flex-start;
+      align-items: stretch;
+      padding: 20px 24px 0 24px;
+    }
+
+    .s3-workspace-container {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .s3-mobile-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 18px;
+      width: 100%;
+      will-change: transform, opacity;
+    }
+
+    .s3-agent-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .s3-status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--secondary);
+      box-shadow: 0 0 12px var(--secondary);
+    }
+
+    .s3-agent-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #FFFFFF;
+      letter-spacing: 0.3px;
+    }
+
+    .s3-tool-pill {
+      font-size: 12px;
+      font-weight: 600;
+      font-family: monospace;
+      padding: 5px 12px;
+      border-radius: 8px;
+      background: rgba(139, 92, 246, 0.15);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      color: #C4B5FD;
+    }
+
+    .s3-messages-stream {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: 100%;
+      padding-bottom: 270px; /* Ensures messages never overlap suggested chips or docked bar */
+    }
+
+    .s3-msg-user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #4338CA 0%, #6366F1 100%);
+      color: #FFFFFF;
+      padding: 16px 22px 14px 22px;
+      border-radius: 24px 24px 6px 24px;
+      font-size: 19px;
+      max-width: 84%;
+      font-weight: 500;
+      line-height: 1.35;
+      box-shadow: 0 10px 30px rgba(99, 102, 241, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      will-change: transform, opacity;
+    }
+
+    .s3-msg-user-content {
+      font-size: 19px;
+      font-weight: 500;
+      line-height: 1.35;
+      color: #FFFFFF;
+    }
+
+    .s3-msg-time {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.6);
+      margin-top: 5px;
+      text-align: right;
+      font-weight: 500;
+    }
+
+    .s3-typing-indicator {
+      align-self: flex-start;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: rgba(18, 22, 34, 0.95);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 12px 18px;
+      border-radius: 20px 20px 20px 6px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      will-change: transform, opacity;
+    }
+
+    .s3-typing-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34D399;
+      animation: s3-dot-pulse 1.2s infinite ease-in-out;
+    }
+    .s3-typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .s3-typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    .s3-typing-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: #34D399;
+      margin-left: 4px;
+    }
+
+    @keyframes s3-dot-pulse {
+      0%, 100% { transform: scale(0.8); opacity: 0.4; }
+      50% { transform: scale(1.2); opacity: 1; }
+    }
+
+    .s3-msg-ai {
+      align-self: flex-start;
+      background: rgba(17, 22, 34, 0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 20px 22px;
+      border-radius: 24px 24px 24px 6px;
+      width: 100%;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 30px rgba(16, 185, 129, 0.08);
+      will-change: transform, opacity;
+    }
+
+    .s3-ai-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .s3-ai-author {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .s3-ai-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #34D399;
+    }
+
+    .s3-ai-body-text {
+      font-size: 18px;
+      color: #F3F4F6;
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+
+    /* Generative UI Decision Card */
+    .s3-gen-card {
+      background: rgba(10, 13, 24, 0.9);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 18px;
+      padding: 16px 18px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+      will-change: transform, opacity;
+    }
+
+    .s3-gen-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .s3-verdict-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 100px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #34D399;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .s3-gen-badge-roi {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 100px;
+      background: rgba(6, 182, 212, 0.12);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      color: #67E8F9;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Interactive Slider with Track & Thumb */
+    .s3-slider-wrap {
+      margin-bottom: 14px;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 14px;
+      padding: 12px 16px;
+    }
+
+    .s3-slider-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    .s3-slider-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 5px;
+      position: relative;
+    }
+
+    .s3-slider-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #06B6D4, #10B981);
+      border-radius: 5px;
+    }
+
+    .s3-slider-thumb {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      transform: translate(-50%, -50%);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 3px solid #10B981;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.8);
+    }
+
+    .s3-gen-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .s3-metric-box {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .s3-metric-tag {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .s3-metric-num {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .s3-metric-sub {
+      font-size: 11px;
+      color: var(--text-tertiary);
+    }
+
+    /* Strategy Comparison Bars */
+    .s3-compare-box {
+      margin-top: 12px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .s3-compare-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .s3-compare-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .s3-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .s3-bar-label {
+      width: 140px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .s3-bar-track {
+      flex: 1;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .s3-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      width: 0%;
+      transition: width 0.6s ease;
+    }
+
+    .s3-bar-val {
+      font-size: 12px;
+      font-weight: 700;
+      font-family: var(--font-display);
+      width: 95px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .s3-compare-note {
+      margin-top: 9px;
+      padding-top: 7px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 11px;
+      color: #DDD6FE;
+      line-height: 1.35;
+    }
+
+    .s3-action-btn {
+      margin-top: 12px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.18) 0%, rgba(6, 182, 212, 0.18) 100%);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      border-radius: 12px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #34D399;
+      font-weight: 700;
+      font-size: 14px;
+      box-shadow: 0 4px 15px rgba(16, 185, 129, 0.15);
+      will-change: transform, opacity;
+    }
+
+    /* Contextual Follow-up Chips (Sits 12px above docked input bar) */
+    .s3-suggested-prompts {
+      position: absolute;
+      bottom: 204px;
+      left: 0;
+      right: 0;
+      display: flex;
+      gap: 8px;
+      overflow-x: hidden;
+      z-index: 24;
+      will-change: transform, opacity;
+    }
+
+    .s3-prompt-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 100px;
+      background: rgba(18, 22, 36, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Docked Input Action Bar (Flush 14px above bottom nav) */
+    .s3-docked-input {
+      position: absolute;
+      bottom: 122px; /* Sits 14px above bottom nav (top: 108px) */
+      left: 0;
+      right: 0;
+      height: 72px;
+      background: rgba(22, 27, 42, 0.96);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 22px;
+      padding: 0 16px 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6), 0 0 25px rgba(139, 92, 246, 0.15);
+      z-index: 25;
+      will-change: transform, opacity;
+    }
+
+    .s3-docked-placeholder {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text-secondary);
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    .s3-docked-send {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #8B5CF6, #6366F1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      box-shadow: 0 4px 15px rgba(139, 92, 246, 0.45);
+    }
+
+    /* SCENE 4: Mobile Portfolio & Alert */
+    .s4-alert-toast {
+      width: 100%;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.25) 0%, rgba(20, 24, 38, 0.95) 100%);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 20px;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      box-shadow: 0 15px 35px rgba(245, 158, 11, 0.2);
+    }
+
+    .s4-alert-text {
+      font-size: 17px;
+      font-weight: 600;
+      color: #FCD34D;
+      line-height: 1.3;
+    }
+
+    .s4-holding-card {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 18px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .s4-holding-title {
+      font-size: 19px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .s4-holding-val {
+      font-size: 19px;
+      font-weight: 700;
+      font-family: var(--font-display);
+    }
+
+    /* SCENE 5: Mobile Financial Health */
+    .s5-health-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .s5-score-circle {
+      position: relative;
+      width: 260px;
+      height: 260px;
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .s5-svg {
+      width: 260px;
+      height: 260px;
+      transform: rotate(-90deg);
+    }
+
+    .s5-circle-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.08);
+      stroke-width: 18;
+    }
+
+    .s5-circle-bar {
+      fill: none;
+      stroke: url(#scoreGradMob);
+      stroke-width: 18;
+      stroke-linecap: round;
+      stroke-dasharray: 691; /* 2 * PI * 110 */
+      stroke-dashoffset: 691;
+    }
+
+    .s5-score-center {
+      position: absolute;
+      text-align: center;
+    }
+
+    .s5-score-number {
+      font-family: var(--font-display);
+      font-size: 72px;
+      font-weight: 900;
+      color: #FFFFFF;
+      line-height: 1;
+    }
+
+    .s5-score-tag {
+      font-size: 14px;
+      font-weight: 700;
+      color: #34D399;
+      letter-spacing: 1px;
+    }
+
+    /* SCENE 6: Outro & PWA */
+    .s6-outro-wrap {
+      text-align: center;
+    }
+
+    .s6-emblem-box {
+      width: 110px;
+      height: 110px;
+      border-radius: 32px;
+      background: linear-gradient(135deg, #1E1B4B 0%, #0F172A 100%);
+      border: 1px solid rgba(167, 139, 250, 0.5);
+      margin: 0 auto 30px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 20px 50px rgba(139, 92, 246, 0.4);
+    }
+
+    .s6-emblem-box .material-symbols-outlined {
+      font-size: 58px;
+      background: linear-gradient(135deg, #A78BFA 0%, #10B981 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .s6-title {
+      font-family: var(--font-display);
+      font-size: 58px;
+      font-weight: 900;
+      color: #FFFFFF;
+      margin-bottom: 12px;
+    }
+
+    .s6-sub {
+      font-size: 22px;
+      color: var(--text-secondary);
+      margin-bottom: 36px;
+    }
+
+    .s6-badges-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: 100%;
+    }
+
+    .s6-badge-item {
+      padding: 16px 24px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 19px;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+
+    /* Controls Bar */
+    .controls-bar {
+      margin-top: 16px;
+      width: 486px;
+      background: rgba(15, 18, 28, 0.9);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .ctrl-btn {
+      background: none;
+      border: none;
+      color: #FFFFFF;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .time-display {
+      font-family: monospace;
+      font-size: 13px;
+      color: var(--text-secondary);
+      min-width: 90px;
+    }
+
+    .scrubber-track {
+      flex: 1;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 3px;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .scrubber-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(to right, #8B5CF6, #10B981);
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header-info">
+    <h1>FinPilot AI Mobile — The Pocket Financial Brain</h1>
+    <p>9:16 Vertical Showcase (1080×1920) • 20.0s Mobile Web & App Tour</p>
+  </div>
+
+  <div class="video-viewport">
+    <div class="stage" id="stage">
+      <div class="cyber-grid"></div>
+      <div class="ambient-glow glow-1"></div>
+      <div class="ambient-glow glow-2"></div>
+
+      <!-- SVG Gradient -->
+      <svg style="position: absolute; width: 0; height: 0;">
+        <defs>
+          <linearGradient id="scoreGradMob" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#06B6D4" />
+            <stop offset="50%" stop-color="#10B981" />
+            <stop offset="100%" stop-color="#8B5CF6" />
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <!-- Floating Smartphone Frame -->
+      <div class="phone-frame">
+        <div class="mobile-status-bar">
+          <span>9:41</span>
+          <div class="dynamic-island"></div>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <span class="material-symbols-outlined" style="font-size: 18px;">signal_cellular_alt</span>
+            <span class="material-symbols-outlined" style="font-size: 18px;">wifi</span>
+            <span class="material-symbols-outlined" style="font-size: 18px;">battery_full</span>
+          </div>
+        </div>
+
+        <div class="mobile-content">
+
+          <!-- SCENE 1: Mobile Hook (0.0s - 3.2s) -->
+          <div class="scene" id="scene1">
+            <div class="s1-wrap">
+              <div class="s1-badge">⚡ 360px Optimized • Stitch System</div>
+              <div class="s1-title-1" id="s1Title1">Your entire financial life.</div>
+              <div class="s1-title-2" id="s1Title2">In the palm of your hand.</div>
+              <p class="s1-subhead" id="s1Subhead">Zero horizontal scroll. 100% thumb-driven decision intelligence.</p>
+            </div>
+          </div>
+
+          <!-- SCENE 2: 5-Tab Architecture (3.2s - 6.2s) -->
+          <div class="scene" id="scene2">
+            <div style="text-align: center; margin-bottom: 24px;">
+              <h2 style="font-family: var(--font-display); font-size: 38px; font-weight: 800; color: #FFF; margin-bottom: 8px;">Zero Lag Touch Core</h2>
+              <p style="font-size: 18px; color: var(--text-secondary);">5-Tab Thumb Navigation with Safe Insets</p>
+            </div>
+
+            <div class="s2-grid-preview">
+              <div class="s2-stat-row">
+                <div class="s2-stat-card">
+                  <span class="s2-stat-label">Net Worth</span>
+                  <span class="s2-stat-val">₹48.2L</span>
+                </div>
+                <div class="s2-stat-card">
+                  <span class="s2-stat-label">Savings Rate</span>
+                  <span class="s2-stat-val" style="color: #34D399;">44.2%</span>
+                </div>
+              </div>
+              <div class="s2-pill-feature">
+                <span class="material-symbols-outlined" style="color: #A78BFA;">check_circle</span>
+                <span>Optimized for Samsung & iPhone 360px Viewports</span>
+              </div>
+              <div class="s2-pill-feature">
+                <span class="material-symbols-outlined" style="color: #10B981;">check_circle</span>
+                <span>Zero Horizontal Overflow & Text Collisions</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- SCENE 3: Mobile AI Workspace (6.2s - 10.2s) -->
+          <div class="scene" id="scene3">
+            <div class="s3-workspace-container">
+              <!-- Top bar -->
+              <div class="s3-mobile-topbar" id="s3TopBar">
+                <div class="s3-agent-badge">
+                  <span class="s3-status-dot"></span>
+                  <span class="s3-agent-title">FinPilot Copilot</span>
+                </div>
+                <span class="s3-tool-pill">LangGraph ReAct</span>
+              </div>
+
+              <!-- Message Stream -->
+              <div class="s3-messages-stream">
+                <div class="s3-msg-user" id="s3MsgUser">
+                  <div class="s3-msg-user-content">
+                    Prepay ₹10k extra on home loan or start midcap SIP?
+                  </div>
+                  <div class="s3-msg-time">9:41 AM • Sent</div>
+                </div>
+
+                <div class="s3-typing-indicator" id="s3Typing">
+                  <span class="s3-typing-dot"></span>
+                  <span class="s3-typing-dot"></span>
+                  <span class="s3-typing-dot"></span>
+                  <span class="s3-typing-text">Causal Engine calculating EMI shock...</span>
+                </div>
+
+                <div class="s3-msg-ai" id="s3MsgAi">
+                  <div class="s3-ai-header">
+                    <div class="s3-ai-author">
+                      <div class="s3-ai-avatar">
+                        <span class="material-symbols-outlined" style="font-size: 20px;">smart_toy</span>
+                      </div>
+                      <div>
+                        <div style="font-size: 15px; font-weight: 700; color: #FFFFFF; line-height: 1.2;">FinPilot Copilot</div>
+                        <div style="font-size: 12px; color: #34D399; font-weight: 600;">Autonomous ReAct Agent</div>
+                      </div>
+                    </div>
+                    <span class="s3-tool-pill">tool: emi-accelerator</span>
+                  </div>
+
+                  <div class="s3-ai-body-text">
+                    Prepaying saves <strong style="color: #34D399;">₹12.4L</strong> in interest and slashes <strong style="color: #67E8F9;">38 months</strong> off your loan tenure with zero negative impact on retirement.
+                  </div>
+
+                  <div class="s3-gen-card" id="s3GenCard">
+                    <div class="s3-gen-header">
+                      <div class="s3-verdict-badge">
+                        <span class="material-symbols-outlined" style="font-size: 15px;">verified</span>
+                        SAFE TO ACCELERATE
+                      </div>
+                      <div class="s3-gen-badge-roi">
+                        <span class="material-symbols-outlined" style="font-size: 15px;">trending_up</span>
+                        ₹12.4L Interest Cut
+                      </div>
+                    </div>
+
+                    <div class="s3-slider-wrap">
+                      <div class="s3-slider-labels">
+                        <span style="color: var(--text-secondary); font-size: 14px; font-weight: 500;">Prepayment Acceleration</span>
+                        <span style="font-weight: 800; color: #34D399; font-size: 16px;" id="s3SliderVal">₹0 / mo</span>
+                      </div>
+                      <div class="s3-slider-track">
+                        <div class="s3-slider-fill" id="s3SliderFill"></div>
+                        <div class="s3-slider-thumb" id="s3SliderThumb"></div>
+                      </div>
+                    </div>
+
+                    <div class="s3-gen-metrics">
+                      <div class="s3-metric-box">
+                        <div class="s3-metric-tag">Tenure Cut</div>
+                        <div class="s3-metric-num" style="color: #34D399;">-3.2 Yrs</div>
+                        <div class="s3-metric-sub">Saves 38 EMIs</div>
+                      </div>
+                      <div class="s3-metric-box">
+                        <div class="s3-metric-tag">Interest Saved</div>
+                        <div class="s3-metric-num" style="color: #67E8F9;">₹12.42L</div>
+                        <div class="s3-metric-sub">Compound ROI</div>
+                      </div>
+                      <div class="s3-metric-box">
+                        <div class="s3-metric-tag">FIRE Impact</div>
+                        <div class="s3-metric-num" style="color: #FCD34D;">+4 Mos</div>
+                        <div class="s3-metric-sub">Ahead of Plan</div>
+                      </div>
+                    </div>
+
+                    <!-- Strategy Comparison Bars -->
+                    <div class="s3-compare-box" id="s3CompareBox">
+                      <div class="s3-compare-title">
+                        <span>Strategy Comparison: Prepayment vs. Midcap SIP</span>
+                        <span style="color: #34D399; font-weight: 700;">8.4% Guaranteed vs 13.2% Volatile</span>
+                      </div>
+                      <div class="s3-compare-bars">
+                        <div class="s3-bar-row">
+                          <div class="s3-bar-label">
+                            <span class="material-symbols-outlined" style="font-size: 15px; color: #10B981;">home</span>
+                            Loan Prepayment
+                          </div>
+                          <div class="s3-bar-track">
+                            <div class="s3-bar-fill" id="s3BarFill1" style="background: linear-gradient(90deg, #06B6D4, #10B981);"></div>
+                          </div>
+                          <div class="s3-bar-val" style="color: #10B981;">₹12.4L Saved</div>
+                        </div>
+                        <div class="s3-bar-row">
+                          <div class="s3-bar-label">
+                            <span class="material-symbols-outlined" style="font-size: 15px; color: #8B5CF6;">trending_up</span>
+                            Midcap SIP (13%)
+                          </div>
+                          <div class="s3-bar-track">
+                            <div class="s3-bar-fill" id="s3BarFill2" style="background: linear-gradient(90deg, #8B5CF6, #A78BFA);"></div>
+                          </div>
+                          <div class="s3-bar-val" style="color: #C4B5FD;">₹14.8L Pre-Tax</div>
+                        </div>
+                      </div>
+                      <div class="s3-compare-note">
+                        ⚡ <strong>Causal Recommendation:</strong> Prepay first to lock 8.4% risk-free return; divert compound savings to SIP from Month 39.
+                      </div>
+                    </div>
+
+                    <div class="s3-action-btn" id="s3ActionBtn">
+                      <span class="material-symbols-outlined" style="font-size: 18px;">task_alt</span>
+                      Apply Prepayment to Loan Schedule
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Contextual Follow-up Chips (Sits 12px above docked input bar) -->
+              <div class="s3-suggested-prompts" id="s3Suggestions">
+                <div class="s3-prompt-chip">
+                  <span class="material-symbols-outlined" style="font-size: 14px; color: #06B6D4;">query_stats</span>
+                  <span>Simulate 12% Market Dip</span>
+                </div>
+                <div class="s3-prompt-chip">
+                  <span class="material-symbols-outlined" style="font-size: 14px; color: #10B981;">calendar_month</span>
+                  <span>View Amortization Timeline</span>
+                </div>
+                <div class="s3-prompt-chip">
+                  <span class="material-symbols-outlined" style="font-size: 14px; color: #F59E0B;">shield</span>
+                  <span>Stress Test +50bps Repo Rate</span>
+                </div>
+              </div>
+
+              <!-- Docked Input Bar (Flush 14px above bottom nav) -->
+              <div class="s3-docked-input" id="s3DockedInput">
+                <div class="s3-docked-placeholder">
+                  <span class="material-symbols-outlined" style="font-size: 22px; color: #A78BFA;">auto_awesome</span>
+                  <span>Ask FinPilot anything about your finances...</span>
+                </div>
+                <div class="s3-docked-send">
+                  <span class="material-symbols-outlined" style="font-size: 22px;">arrow_upward</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SCENE 4: Mobile Portfolio & Alert (10.2s - 14.5s) -->
+          <div class="scene" id="scene4">
+            <div style="width: 100%;">
+              <div class="s4-alert-toast" id="s4Toast">
+                <span class="material-symbols-outlined" style="font-size: 32px; color: #F59E0B;">warning</span>
+                <div class="s4-alert-text">
+                  Crude Oil Spike +12% • PCRE Shock: Auto Holdings Impact -2.8%
+                </div>
+              </div>
+
+              <div class="s4-holding-card">
+                <div>
+                  <div class="s4-holding-title">HDFC Bank Ltd</div>
+                  <div style="font-size: 14px; color: var(--text-secondary);">Banking • Largecap</div>
+                </div>
+                <div style="text-align: right;">
+                  <div class="s4-holding-val">₹6.20L</div>
+                  <div style="color: #34D399; font-size: 14px; font-weight: 600;">+1.4% ▲</div>
+                </div>
+              </div>
+
+              <div class="s4-holding-card">
+                <div>
+                  <div class="s4-holding-title">Tata Motors Ltd</div>
+                  <div style="font-size: 14px; color: var(--text-secondary);">Automotive • High Beta</div>
+                </div>
+                <div style="text-align: right;">
+                  <div class="s4-holding-val">₹3.85L</div>
+                  <div style="color: #F87171; font-size: 14px; font-weight: 600;">-2.8% ▼</div>
+                </div>
+              </div>
+
+              <div class="s4-holding-card">
+                <div>
+                  <div class="s4-holding-title">Reliance Industries</div>
+                  <div style="font-size: 14px; color: var(--text-secondary);">Energy • Diversified</div>
+                </div>
+                <div style="text-align: right;">
+                  <div class="s4-holding-val">₹8.40L</div>
+                  <div style="color: #34D399; font-size: 14px; font-weight: 600;">+0.9% ▲</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SCENE 5: Mobile Financial Health (14.5s - 17.5s) -->
+          <div class="scene" id="scene5">
+            <div class="s5-health-wrap">
+              <div class="s5-score-circle">
+                <svg class="s5-svg">
+                  <circle class="s5-circle-bg" cx="130" cy="130" r="110" />
+                  <circle class="s5-circle-bar" id="scoreBarMob" cx="130" cy="130" r="110" />
+                </svg>
+                <div class="s5-score-center">
+                  <div class="s5-score-number" id="scoreNumMob">0</div>
+                  <div class="s5-score-tag">EXCELLENT 🛡️</div>
+                </div>
+              </div>
+
+              <div class="s2-stat-row" style="width: 100%;">
+                <div class="s2-stat-card">
+                  <span class="s2-stat-label">Savings Rate</span>
+                  <span class="s2-stat-val">44.2%</span>
+                </div>
+                <div class="s2-stat-card">
+                  <span class="s2-stat-label">Emergency Runway</span>
+                  <span class="s2-stat-val">12.0 Mos</span>
+                </div>
+                <div class="s2-stat-card">
+                  <span class="s2-stat-label">Debt-to-Income</span>
+                  <span class="s2-stat-val">21.0%</span>
+                </div>
+                <div class="s2-stat-card">
+                  <span class="s2-stat-label">Goal Momentum</span>
+                  <span class="s2-stat-val">92.0%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SCENE 6: Outro & PWA (17.5s - 20.0s) -->
+          <div class="scene" id="scene6">
+            <div class="s6-outro-wrap">
+              <div class="s6-emblem-box">
+                <span class="material-symbols-outlined">trending_up</span>
+              </div>
+              <div class="s6-title">FINPILOT MOBILE</div>
+              <div class="s6-sub">Pocket-sized financial intelligence.</div>
+              <div class="s6-badges-col">
+                <div class="s6-badge-item">📱 Install as Instant PWA</div>
+                <div class="s6-badge-item">⚡ 100% Offline Cache Ready</div>
+                <div class="s6-badge-item" style="background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.4); color: #34D399;">🚀 Live at finpilot.ai</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Persistent Bottom Navigation Bar -->
+        <div class="mobile-bottom-nav" id="bottomNav">
+          <div class="nav-tab active" id="tab0">
+            <span class="material-symbols-outlined">dashboard</span>
+            <span class="tab-label">Dashboard</span>
+          </div>
+          <div class="nav-tab" id="tab1">
+            <span class="material-symbols-outlined">forum</span>
+            <span class="tab-label">AI Chat</span>
+          </div>
+          <div class="nav-tab" id="tab2">
+            <span class="material-symbols-outlined">track_changes</span>
+            <span class="tab-label">Goals</span>
+          </div>
+          <div class="nav-tab" id="tab3">
+            <span class="material-symbols-outlined">pie_chart</span>
+            <span class="tab-label">Portfolio</span>
+          </div>
+          <div class="nav-tab" id="tab4">
+            <span class="material-symbols-outlined">favorite</span>
+            <span class="tab-label">Health</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Player Controls Bar -->
+  <div class="controls-bar">
+    <button class="ctrl-btn" id="playBtn">
+      <span class="material-symbols-outlined" id="playIcon">play_arrow</span>
+    </button>
+    <div class="time-display" id="timeDisplay">00:00.00 / 00:20.00</div>
+    <div class="scrubber-track" id="scrubberTrack">
+      <div class="scrubber-fill" id="scrubberFill"></div>
+    </div>
+    <button class="ctrl-btn" id="muteBtn">
+      <span class="material-symbols-outlined" id="volumeIcon">volume_up</span>
+    </button>
+  </div>
+
+  <script>
+    let audioCtx = null;
+    let musicBuffer = null;
+    let musicSource = null;
+    let sfxBuffers = {};
+    let isMuted = false;
+    let isPlaying = false;
+    let currentTime = 0;
+    const TOTAL_DURATION = 20.0;
+    let lastAudioStartTime = 0;
+    let animationFrameId = null;
+
+    // Check export mode
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('export') === 'true') {
+      document.body.classList.add('export-mode');
+    }
+
+    const audioFiles = {
+      music: 'assets/music/happy-beats-business-moves-vol-12-by-ende-dot-app.mp3',
+      switch1: 'assets/sfx/switch1.ogg',
+      rollover: 'assets/sfx/rollover1.ogg',
+      drop: 'assets/sfx/drop_001.ogg',
+      bong: 'assets/sfx/bong_001.ogg',
+      bell: 'assets/sfx/impactBell_heavy_000.ogg',
+      key: 'assets/sfx/keypress-001.wav'
+    };
+
+    async function initAudio() {
+      if (audioCtx) return;
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+
+        fetch(audioFiles.music)
+          .then(res => res.arrayBuffer())
+          .then(buf => audioCtx.decodeAudioData(buf))
+          .then(decoded => { musicBuffer = decoded; })
+          .catch(e => console.warn("Music load failed:", e));
+
+        for (const [key, path] of Object.entries(audioFiles)) {
+          if (key === 'music') continue;
+          fetch(path)
+            .then(res => res.arrayBuffer())
+            .then(buf => audioCtx.decodeAudioData(buf))
+            .then(decoded => { sfxBuffers[key] = decoded; })
+            .catch(e => console.warn(`SFX ${key} load failed:`, e));
+        }
+      } catch (e) {}
+    }
+
+    function playSound(key, volume = 0.5) {
+      if (isMuted || !audioCtx || !sfxBuffers[key]) return;
+      try {
+        const source = audioCtx.createBufferSource();
+        source.buffer = sfxBuffers[key];
+        const gain = audioCtx.createGain();
+        gain.gain.value = volume;
+        source.connect(gain);
+        gain.connect(audioCtx.destination);
+        source.start(0);
+      } catch (e) {}
+    }
+
+    let playedCues = new Set();
+    function triggerAudioCues(t) {
+      if (!isPlaying || isMuted) return;
+
+      const cues = [
+        { id: 'tab_tap1', t: 3.5, fn: () => playSound('switch1', 0.4) },
+        { id: 'tab_tap2', t: 4.2, fn: () => playSound('switch1', 0.4) },
+        { id: 'tab_tap3', t: 4.9, fn: () => playSound('switch1', 0.4) },
+        { id: 'msg_user', t: 6.4, fn: () => playSound('rollover', 0.4) },
+        { id: 'card_drop', t: 8.5, fn: () => playSound('drop', 0.55) },
+        { id: 'macro_toast', t: 10.4, fn: () => playSound('bong', 0.5) },
+        { id: 'score_bell', t: 15.2, fn: () => playSound('bell', 0.65) }
+      ];
+
+      for (const cue of cues) {
+        if (t >= cue.t && t < cue.t + 0.15 && !playedCues.has(cue.id)) {
+          cue.fn();
+          playedCues.add(cue.id);
+        }
+      }
+    }
+
+    function startMusic(fromTime) {
+      if (isMuted || !audioCtx || !musicBuffer) return;
+      stopMusic();
+      try {
+        musicSource = audioCtx.createBufferSource();
+        musicSource.buffer = musicBuffer;
+        const gain = audioCtx.createGain();
+        const now = audioCtx.currentTime;
+        const remaining = TOTAL_DURATION - fromTime;
+        gain.gain.setValueAtTime(0.7, now);
+        if (remaining > 0.8) {
+          gain.gain.setValueAtTime(0.7, now + remaining - 0.8);
+          gain.gain.linearRampToValueAtTime(0.01, now + remaining);
+        }
+        musicSource.connect(gain);
+        gain.connect(audioCtx.destination);
+        musicSource.start(0, fromTime);
+      } catch (e) {}
+    }
+
+    function stopMusic() {
+      if (musicSource) {
+        try { musicSource.stop(); } catch (e) {}
+        musicSource = null;
+      }
+    }
+
+    function clamp(val, min, max) {
+      return Math.min(Math.max(val, min), max);
+    }
+    function easeOutCubic(x) { return 1 - Math.pow(1 - x, 3); }
+    function easeOutQuad(x) { return 1 - (1 - x) * (1 - x); }
+
+    const scenes = [
+      document.getElementById('scene1'),
+      document.getElementById('scene2'),
+      document.getElementById('scene3'),
+      document.getElementById('scene4'),
+      document.getElementById('scene5'),
+      document.getElementById('scene6')
+    ];
+
+    const tabs = [
+      document.getElementById('tab0'),
+      document.getElementById('tab1'),
+      document.getElementById('tab2'),
+      document.getElementById('tab3'),
+      document.getElementById('tab4')
+    ];
+
+    const scoreBarMob = document.getElementById('scoreBarMob');
+    const scoreNumMob = document.getElementById('scoreNumMob');
+
+    // Scene 3 Element References
+    const s3TopBar = document.getElementById('s3TopBar');
+    const s3MsgUser = document.getElementById('s3MsgUser');
+    const s3Typing = document.getElementById('s3Typing');
+    const s3MsgAi = document.getElementById('s3MsgAi');
+    const s3GenCard = document.getElementById('s3GenCard');
+    const s3SliderFill = document.getElementById('s3SliderFill');
+    const s3SliderThumb = document.getElementById('s3SliderThumb');
+    const s3SliderVal = document.getElementById('s3SliderVal');
+    const s3BarFill1 = document.getElementById('s3BarFill1');
+    const s3BarFill2 = document.getElementById('s3BarFill2');
+    const s3Suggestions = document.getElementById('s3Suggestions');
+    const s3DockedInput = document.getElementById('s3DockedInput');
+    const s3ActionBtn = document.getElementById('s3ActionBtn');
+
+    // Deterministic Render Function
+    window.__renderFrame = function(t) {
+      t = clamp(t, 0, TOTAL_DURATION);
+
+      let activeIndex = 0;
+      if (t < 3.2) activeIndex = 0;
+      else if (t < 6.2) activeIndex = 1;
+      else if (t < 10.2) activeIndex = 2;
+      else if (t < 14.5) activeIndex = 3;
+      else if (t < 17.5) activeIndex = 4;
+      else activeIndex = 5;
+
+      scenes.forEach((sc, i) => {
+        if (i === activeIndex) sc.classList.add('active');
+        else sc.classList.remove('active');
+      });
+
+      // Bottom Nav active tab simulation
+      let activeTabIdx = 0;
+      if (t < 3.2) activeTabIdx = 0;
+      else if (t < 6.2) {
+        // cycle tabs on beat
+        if (t < 4.2) activeTabIdx = 1;
+        else if (t < 5.2) activeTabIdx = 2;
+        else activeTabIdx = 0;
+      }
+      else if (t < 10.2) activeTabIdx = 1; // AI Chat
+      else if (t < 14.5) activeTabIdx = 3; // Portfolio
+      else if (t < 17.5) activeTabIdx = 4; // Health
+      else activeTabIdx = 0;
+
+      tabs.forEach((tab, idx) => {
+        if (idx === activeTabIdx) tab.classList.add('active');
+        else tab.classList.remove('active');
+      });
+
+      // SCENE 3 ANIMATIONS (6.2s - 10.2s: Mobile AI Workspace)
+      if (t < 6.0) {
+        if (s3TopBar) { s3TopBar.style.opacity = 0; s3TopBar.style.transform = 'translateY(-15px)'; }
+        if (s3DockedInput) { s3DockedInput.style.opacity = 0; s3DockedInput.style.transform = 'translateY(20px)'; }
+        if (s3MsgUser) { s3MsgUser.style.opacity = 0; s3MsgUser.style.transform = 'translateY(25px)'; }
+        if (s3Typing) { s3Typing.style.opacity = 0; s3Typing.style.display = 'none'; }
+        if (s3MsgAi) { s3MsgAi.style.opacity = 0; s3MsgAi.style.transform = 'translateY(25px)'; }
+        if (s3GenCard) { s3GenCard.style.opacity = 0; s3GenCard.style.transform = 'translateY(25px)'; }
+        if (s3SliderFill) s3SliderFill.style.width = '0%';
+        if (s3SliderThumb) s3SliderThumb.style.left = '0%';
+        if (s3SliderVal) s3SliderVal.textContent = '₹0 / mo';
+        if (s3BarFill1) s3BarFill1.style.width = '0%';
+        if (s3BarFill2) s3BarFill2.style.width = '0%';
+        if (s3Suggestions) { s3Suggestions.style.opacity = 0; s3Suggestions.style.transform = 'translateY(15px)'; }
+        if (s3ActionBtn) { s3ActionBtn.style.opacity = 0.5; s3ActionBtn.style.transform = 'none'; }
+      } else if (t >= 6.0 && t < 10.4) {
+        // 1. Top bar & Docked Input slide into position (6.0s - 6.35s)
+        const topP = easeOutQuad(clamp((t - 6.0) / 0.35, 0, 1));
+        if (s3TopBar) {
+          s3TopBar.style.opacity = topP;
+          s3TopBar.style.transform = `translateY(${(1 - topP) * -15}px)`;
+        }
+
+        const dockP = easeOutQuad(clamp((t - 6.0) / 0.35, 0, 1));
+        if (s3DockedInput) {
+          s3DockedInput.style.opacity = dockP;
+          s3DockedInput.style.transform = `translateY(${(1 - dockP) * 20}px)`;
+        }
+
+        // 2. User prompt bubble slams in on beat (6.35s - 6.75s) - aligned with msg_user audio cue at 6.4s
+        const userP = easeOutCubic(clamp((t - 6.35) / 0.35, 0, 1));
+        if (s3MsgUser) {
+          s3MsgUser.style.opacity = userP;
+          s3MsgUser.style.transform = `translateY(${(1 - userP) * 25}px)`;
+        }
+
+        // 3. Typing indicator (6.75s - 7.45s) while AI causal engine reasons
+        if (s3Typing) {
+          if (t >= 6.75 && t < 7.45) {
+            s3Typing.style.display = 'flex';
+            const typeP = easeOutQuad(clamp((t - 6.75) / 0.2, 0, 1));
+            s3Typing.style.opacity = typeP;
+          } else if (t >= 7.45) {
+            const fadeType = clamp(1 - (t - 7.45) / 0.15, 0, 1);
+            s3Typing.style.opacity = fadeType;
+            if (fadeType === 0) s3Typing.style.display = 'none';
+          } else {
+            s3Typing.style.opacity = 0;
+            s3Typing.style.display = 'none';
+          }
+        }
+
+        // 4. AI Copilot response expands (7.45s - 7.95s)
+        const aiP = easeOutCubic(clamp((t - 7.45) / 0.45, 0, 1));
+        if (s3MsgAi) {
+          s3MsgAi.style.opacity = aiP;
+          s3MsgAi.style.transform = `translateY(${(1 - aiP) * 25}px)`;
+        }
+
+        // 5. Generative UI Decision Card drops with snap (8.35s - 8.75s) - aligned with card_drop SFX at 8.5s
+        const genP = easeOutCubic(clamp((t - 8.35) / 0.4, 0, 1));
+        if (s3GenCard) {
+          s3GenCard.style.opacity = genP;
+          s3GenCard.style.transform = `translateY(${(1 - genP) * 25}px) scale(${0.96 + 0.04 * genP})`;
+        }
+
+        // 6. Interactive Prepayment Slider sweeps from 0% to 65% (8.65s - 9.35s)
+        const sliderP = easeOutCubic(clamp((t - 8.65) / 0.7, 0, 1));
+        const sliderPct = sliderP * 65;
+        if (s3SliderFill) s3SliderFill.style.width = `${sliderPct}%`;
+        if (s3SliderThumb) s3SliderThumb.style.left = `${sliderPct}%`;
+        const sliderAmount = Math.round(sliderP * 10000);
+        if (s3SliderVal) s3SliderVal.textContent = `₹${sliderAmount.toLocaleString('en-IN')} / mo`;
+
+        // 6b. Strategy Comparison bars fill in sync (8.75s - 9.4s)
+        const barP = easeOutCubic(clamp((t - 8.75) / 0.65, 0, 1));
+        if (s3BarFill1) s3BarFill1.style.width = `${barP * 82}%`;
+        if (s3BarFill2) s3BarFill2.style.width = `${barP * 65}%`;
+
+        // 7. Contextual follow-up chips slide in (9.15s - 9.55s)
+        const sugP = easeOutQuad(clamp((t - 9.15) / 0.4, 0, 1));
+        if (s3Suggestions) {
+          s3Suggestions.style.opacity = sugP;
+          s3Suggestions.style.transform = `translateY(${(1 - sugP) * 12}px)`;
+        }
+
+        // 8. Action Button micro-glow pulse (9.35s - 10.2s)
+        if (s3ActionBtn) {
+          if (t >= 9.35) {
+            const btnP = easeOutQuad(clamp((t - 9.35) / 0.35, 0, 1));
+            s3ActionBtn.style.opacity = btnP;
+            s3ActionBtn.style.transform = `translateY(${(1 - btnP) * 10}px)`;
+          } else {
+            s3ActionBtn.style.opacity = 0.5;
+            s3ActionBtn.style.transform = 'none';
+          }
+        }
+      } else {
+        // t >= 10.4: Settled in place
+        if (s3TopBar) { s3TopBar.style.opacity = 1; s3TopBar.style.transform = 'none'; }
+        if (s3DockedInput) { s3DockedInput.style.opacity = 1; s3DockedInput.style.transform = 'none'; }
+        if (s3MsgUser) { s3MsgUser.style.opacity = 1; s3MsgUser.style.transform = 'none'; }
+        if (s3Typing) { s3Typing.style.display = 'none'; }
+        if (s3MsgAi) { s3MsgAi.style.opacity = 1; s3MsgAi.style.transform = 'none'; }
+        if (s3GenCard) { s3GenCard.style.opacity = 1; s3GenCard.style.transform = 'none'; }
+        if (s3SliderFill) s3SliderFill.style.width = '65%';
+        if (s3SliderThumb) s3SliderThumb.style.left = '65%';
+        if (s3SliderVal) s3SliderVal.textContent = '₹10,000 / mo';
+        if (s3BarFill1) s3BarFill1.style.width = '82%';
+        if (s3BarFill2) s3BarFill2.style.width = '65%';
+        if (s3Suggestions) { s3Suggestions.style.opacity = 1; s3Suggestions.style.transform = 'none'; }
+        if (s3ActionBtn) { s3ActionBtn.style.opacity = 1; s3ActionBtn.style.transform = 'none'; }
+      }
+
+      // Scene 5 score gauge sweep
+      if (t >= 14.3 && t < 17.6) {
+        const p = easeOutCubic(clamp((t - 14.5) / 0.9, 0, 1));
+        const score = Math.floor(p * 86);
+        scoreNumMob.textContent = score;
+        const maxOffset = 691.15;
+        scoreBarMob.style.strokeDashoffset = maxOffset * (1 - (0.86 * p));
+      }
+
+      // Update Controls
+      const secs = (t % 60).toFixed(2).padStart(5, '0');
+      document.getElementById('timeDisplay').textContent = `00:${secs} / 00:20.00`;
+      const pct = (t / TOTAL_DURATION) * 100;
+      document.getElementById('scrubberFill').style.width = `${pct}%`;
+
+      triggerAudioCues(t);
+    };
+
+    function updatePlayback(timestamp) {
+      if (!isPlaying) return;
+      if (!lastAudioStartTime) lastAudioStartTime = timestamp;
+      const elapsed = (timestamp - lastAudioStartTime) / 1000.0;
+      currentTime += elapsed;
+      lastAudioStartTime = timestamp;
+
+      if (currentTime >= TOTAL_DURATION) {
+        currentTime = TOTAL_DURATION;
+        pauseVideo();
+      }
+
+      window.__renderFrame(currentTime);
+      if (isPlaying) requestAnimationFrame(updatePlayback);
+    }
+
+    function playVideo() {
+      initAudio();
+      if (currentTime >= TOTAL_DURATION) {
+        currentTime = 0;
+        playedCues.clear();
+      }
+      isPlaying = true;
+      lastAudioStartTime = performance.now();
+      document.getElementById('playIcon').textContent = 'pause';
+      startMusic(currentTime);
+      requestAnimationFrame(updatePlayback);
+    }
+
+    function pauseVideo() {
+      isPlaying = false;
+      document.getElementById('playIcon').textContent = 'play_arrow';
+      stopMusic();
+    }
+
+    document.getElementById('playBtn').addEventListener('click', () => {
+      if (isPlaying) pauseVideo();
+      else playVideo();
+    });
+
+    document.getElementById('muteBtn').addEventListener('click', () => {
+      isMuted = !isMuted;
+      document.getElementById('volumeIcon').textContent = isMuted ? 'volume_off' : 'volume_up';
+      if (isMuted) stopMusic();
+      else if (isPlaying) startMusic(currentTime);
+    });
+
+    const scrubberTrack = document.getElementById('scrubberTrack');
+    scrubberTrack.addEventListener('click', (e) => {
+      const rect = scrubberTrack.getBoundingClientRect();
+      const pos = clamp((e.clientX - rect.left) / rect.width, 0, 1);
+      currentTime = pos * TOTAL_DURATION;
+      playedCues.clear();
+      window.__renderFrame(currentTime);
+      if (isPlaying) {
+        startMusic(currentTime);
+        lastAudioStartTime = performance.now();
+      }
+    });
+
+    window.__renderFrame(0);
+  </script>
+</body>
+</html>

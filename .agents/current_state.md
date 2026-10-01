@@ -105,14 +105,121 @@
 - **Design Invariants in `.agents/AGENTS.md`**: Anti-"AI Slop" vector iconography invariant and strict viewport-locked conversational UI rules.
 - **Quirk #4 in `.agents/environmental_quirks.md`**: Global layout footer collision and window scroll leak workarounds.
 
+### Launch Teaser Video & Product Hunt Showcase (/brag) — Version 2: "The Financial War Room" 🎬
+- **Fresh Concept Built From Scratch (User Freehand)**:
+  - Concept: *"The Financial War Room: Intelligence Over Spreadsheets"*.
+  - Tone & Style: `cinematic` high-tech FinTech intelligence command center.
+  - Duration: Exactly 20.0 seconds (600 frames @ 30 FPS).
+  - Music: Upbeat driving electronic groove (`happy-beats-business-moves-vol-11-by-ende-dot-app.mp3`, 114.84 BPM).
+  - Sound FX: Interface switches (`switch1.ogg`, `switch7.ogg`), mechanical typewriter chatter (`keypress-001.wav`), card snap (`drop_001.ogg`), causal network ripple (`bong_001.ogg`), and heavy bell chime (`impactBell_heavy_000.ogg`).
+  - Narrative Arc:
+    1. **Scene 1 (0.0s–3.2s) - The Savage Hook**: Amber HUD scanner (`[SYS: SPREADSHEET BLIND SPOT DETECTED]`) + kinetic typography confrontation: *"Your money isn't static. Why is your financial plan? Excel doesn't know inflation just ate your 2030 retirement."*
+    2. **Scene 2 (3.2s–6.2s) - Brand Awakening**: Radiant FinPilot AI emblem + 3 beat-locked architecture chips (`⚡ LangGraph Multi-Agent`, `🧠 Dual-Tier Neural Memory`, `🌐 12-Node Causal DAG`).
+    3. **Scene 3 (6.2s–10.2s) - Autonomous Copilot & Generative UI**: High-stakes query (*"Can I buy a ₹1.4 Cr home in Pune without wrecking my FIRE target?"*), live tool badges (`emi-accelerator` + `fire-retirement-engine`), and interactive loan prepayment decision card.
+    4. **Scene 4 (10.2s–14.5s) - PCRE Causal Shockwave**: 12-node causal network propagating a crude oil shock wave (+15%) across inflation, RBI repo rate, auto sector, and personal portfolio holdings with 1,000 Monte Carlo iterations and empirical confidence intervals.
+    5. **Scene 5 (14.5s–17.5s) - Financial Fortress Score**: Glowing cyan-emerald SVG dial surging to `88/100` ("FORTRESS TIER"), flanked by 4 live telemetry diagnostics (Savings 46%, Runway 14.2 mo, DTI 18%, Goal Momentum 94%).
+    6. **Scene 6 (17.5s–20.0s) - Outro & Launch Punchline**: *"Don't just watch your wealth. Master the cause and effect."*
+- **Dedicated Video Vault Created (`launch-videos/`)**:
+  - `launch-videos/video-1-product-teaser/`: Complete suite for Video 1 (20s Apple-style desktop teaser, `brag.mp4` 2.25 MB, poster, storyboard, interactive player).
+  - `launch-videos/video-2-financial-war-room/`: Complete suite for Video 2 (20s Cinematic War Room desktop teaser, `brag.mp4` 3.24 MB, poster, storyboard, interactive player).
+  - `launch-videos/video-3-mobile-experience/`: Complete suite for Video 3 (20s 9:16 Vertical Mobile Web & App Tour, 1080×1920 interactive composition, storyboard, share copy).
+  - `launch-videos/README.md`: Master catalog with full narrative comparisons, specs, and links for all 3 videos.
+  - `public/videos/`: Public streaming and download copies:
+    - `video-1-product-teaser.mp4` (2.25 MB) & `video-1-poster.jpg`
+    - `video-2-financial-war-room.mp4` (3.24 MB) & `video-2-poster.jpg`
+- **Execution Complete ✅**:
+  - Video 1 and Video 2 fully rendered and published.
+  - Video 3 interactive 9:16 vertical composition live in `launch-videos/video-3-mobile-experience/composition/index.html`.
+  - **Scene 3 AI Workspace Polish Fix**:
+    - Fixed initial CSS opacity bug causing elements to remain pitch black during Scene 3 (6.2s–10.2s).
+    - Fixed double-padding bug that pushed docked input bar 330px high with a 222px gap and 56px horizontal indent.
+    - Symmetrically docked action bar 14px directly above the bottom nav bar with matching corner curvature and margin.
+    - Added Strategy Comparison Matrix (Loan Prepayment 8.4% guaranteed vs. Midcap SIP 13.2% volatile) with causal recommendation to completely answer the user prompt.
+    - Added contextual follow-up prompt chips above the docked bar, eliminating vertical voids and restoring harmonious visual rhythm.
+    - Added frame-by-frame deterministic interpolation in `window.__renderFrame(t)`.
+
 ## Architecture
 - **Stack:** Next.js 15 App Router, React, JavaScript, Vanilla CSS, Recharts, Framer Motion
-- **AI Engine:** LangGraph orchestrator with Google Gemini (gemini-3.6-flash) + 20 MCP tools
-- **Database:** MongoDB (localhost:27017/finpilot) — sessions collection now stores full message history
+- **AI Engine:** LangGraph orchestrator with Google Gemini (gemini-3.6-flash) + 22 MCP tools (including `contribute-to-goal` and `trade-portfolio-holding` write-tools)
+- **Database:** MongoDB (localhost:27017/finpilot) — sessions collection now stores full message history; goals collection now includes `contributions` ledger array
 - **Auth:** Single-user mode (master_user)
 
 ## Immediate Next Steps
-- Verify visual rendering on device / browser emulator at 360x800 resolution.
-- Proceed to PCRE Causal Reasoning visualizer or next project milestones per master plan.
-- All 12 Mobile Responsiveness Overhaul Phases COMPLETE!
-- End-to-end testing & user review on mobile viewports.
+- ✅ All 3 Launch Videos (Product Teaser 16:9, War Room 16:9, Mobile Experience 9:16) fully rendered and published.
+- ✅ All 12 Mobile Responsiveness Overhaul Phases COMPLETE!
+- ✅ Dynamic Goal Tracking Engine COMPLETE!
+- ✅ Dynamic Portfolio Engine COMPLETE!
+- ✅ Full Dual-Perspective System Review (Software Engineer + User/Customer) COMPLETE!
+- ✅ **Phase 1 (Tier 1 Urgent Bug Fixes) COMPLETE** — Portfolio param dropping fixed, Monthly report NaN fixed, Dashboard fallback masks replaced with `??`, DTI→Expense Ratio rename, authentic empty state for goals.
+- ✅ **Phase 2 (Tier 2 Architecture Consolidation & SSOT) COMPLETE** — Topbar syncs with MongoDB profile, Unified Health Score Engine (SSOT) in `src/lib/finance/healthScore.js`, both API and AI copilot rewired, deleted `src/data/` (3,500+ lines), `Sidebar.jsx`, `src/db/mongodb.js`, `api/user/profile/route.js`.
+- ✅ **Phase 3 (Tier 3 Financial Realism & Cash Ledger) COMPLETE** — Virtual Bank Balance (`cashBalance` in user profile, default ₹1,50,000), `adjustCashBalance()` atomic helper, BUY debits cash/SELL credits cash in `portfolioRepository`, goal contributions debit cash in `goalRepository`, Dashboard Net Worth = Portfolio + Cash, Budget Collision warning banners on Portfolio & Goals pages, Cash Balance field in Settings, tool schemas updated.
+- ✅ **Post-Remediation Dual-Perspective Re-Audit COMPLETE** — Overall readiness jumped from 6.8/6.5 to **8.1/7.9 (A- Grade)**. Documented remaining flaws (negative overdraft check, liquid cash omission in emergency score, residual legacy engine files, phantom currency/risk settings, AI memory black box).
+
+### Dynamic Goal Tracking Engine ✅ (Sep 27, 2026)
+- **Phase 1 — Database (`src/db/goalRepository.js`)**:
+  - Extended goals schema with `contributions: [{ id, amount, note, source, date }]` array.
+  - `recordGoalContribution()` — Atomic `$inc` + `$push` with capped ledger (last 50), auto-COMPLETED on milestone.
+  - `getGoalContributions()` — Retrieves a goal's contribution history (newest-first).
+  - `executeMonthlySIPRun()` — Batch processes all active goals with `monthlyReq > 0`.
+- **Phase 2 — API Endpoints**:
+  - `POST /api/goals/contribute` — Manual contribution endpoint (validates amount, returns updated goal + milestoneReached).
+  - `POST /api/goals/sip-run` — Batch monthly SIP execution with allocation breakdown summary.
+- **Phase 3 — Interactive UI (`app/dashboard/goals/page.jsx`)**:
+  - `+ Add Funds` button on every active goal card → opens Contribute modal.
+  - Quick amount chip presets: `+₹1K`, `+₹5K`, `+₹10K`, `+₹25K`, plus a "Complete (remaining)" chip.
+  - Custom amount input with live remaining-gap calculation.
+  - `⚡ Process Monthly SIP` header button with confirmation dialog showing per-goal allocation breakdown.
+  - Last Contribution badge on each card (source icon + amount + time ago).
+  - Contribution History drawer per goal (chronological ledger with source tags: Manual / SIP / AI).
+  - Toast notifications for contributions, SIP runs, and milestone celebrations.
+- **Phase 4 — LangGraph AI Tool (`src/tools/dbTools.js`)**:
+  - `contribute-to-goal` (Tool #21) — WRITE tool allowing conversational contributions.
+  - Resolves goals by name (case-insensitive fuzzy match) or goalId.
+  - Source tag: `ai_copilot`. Auto-registered in ToolRegistry (21 tools total).
+
+### Dynamic Portfolio Engine ✅ (Sep 27, 2026)
+- **Phase 1 — Database (`src/db/portfolioRepository.js`)**:
+  - Extended holdings schema with `transactions: [{ txId, type, amount, date, source, note }]`, `monthlySIP`, `targetPct`.
+  - `recordTrade()` — Atomic BUY/SELL with proportional invested/current updates and transaction logging.
+  - `getHoldingTransactions()` — Retrieves a holding's trade history (newest-first).
+  - `executePortfolioSIPRun()` — Batch BUY across all holdings with `monthlySIP > 0`.
+  - `calculateRebalancePlan()` — Computes buy/sell orders to match target allocation percentages.
+  - `executeRebalance()` — Applies rebalance orders as atomic trades.
+- **Phase 2 — API Endpoints**:
+  - `POST /api/portfolio/trade` — Manual BUY/SELL trade endpoint.
+  - `GET /api/portfolio/trade?holdingId=...` — Transaction history.
+  - `POST /api/portfolio/sip-run` — Batch monthly SIP execution.
+  - `POST /api/portfolio/rebalance` — Preview or execute rebalance plan.
+- **Phase 3 — Interactive UI (`app/dashboard/portfolio/page.jsx`)**:
+  - Click any holding → Trade modal with BUY/SELL toggle, quick chips (+₹5K/10K/25K/50K), note field.
+  - `⚡ Process SIP` header button with confirmation dialog showing per-holding breakdown.
+  - Rebalance modal with calculated buy/sell orders and `⚡ Execute 1-Click Rebalance` button.
+  - Transaction History drawer per holding (chronological ledger with source tags: Manual/SIP/AI/Rebalance).
+  - Add Holding modal now includes Monthly SIP (₹) and Target Allocation (%) fields.
+  - 4th stat card: Monthly SIP total.
+  - Celebration toast for profit booking, SIP runs, and rebalances.
+- **Phase 4 — LangGraph AI Tool (`src/tools/dbTools.js`)**:
+  - `trade-portfolio-holding` (Tool #22) — WRITE tool allowing conversational BUY/SELL trades.
+  - Resolves holdings by name (case-insensitive fuzzy match) or holdingId.
+  - Source tag: `ai_copilot`. Auto-registered in ToolRegistry (22 tools total).
+
+### Comprehensive Dual-Perspective System Review ✅ (Sep 27, 2026)
+- Full system audit conducted across both Software Engineering and User/Customer viewpoints.
+- Detailed report saved to `FINPILOT_DUAL_PERSPECTIVE_SYSTEM_REVIEW.md` and artifact storage.
+- Key findings:
+  1. API destructuring bug in `app/api/portfolio/route.js` dropping `monthlySIP` and `targetPct`.
+  2. Schema key mismatch in `app/api/cron/generate-report/route.js` causing `NaN` reports and `0%` progress.
+  3. Single-user vs. multi-user identity split between `/login`, Topbar `/api/auth/me`, and `master_user` repos.
+  4. Dual conflicting health scoring formulas in `/api/health` vs `dbTools.js`.
+  5. Financial realism gap: no cash ledger, money created from thin air, and false DTI definition.
+  6. Over 3,500 lines of dead code in `src/data/` and orphaned `Sidebar.jsx`.
+
+### empty-pen-auditor Skill Created ✅ (Sep 29, 2026)
+- Distilled the user's "Empty Pen" heuristic and dual-perspective auditing methodology into a reusable agent skill.
+- Located in `.agents/skills/empty-pen-auditor/`:
+  - `SKILL.md`: Core principles, 4-step workflow, and 5 diagnostic pillars.
+  - `resources/empty_pen_checklist.md`: Grep patterns for dropped parameters, phantom settings, identity split, thin-air balances, and SSOT violations.
+  - `resources/audit_report_template.md`: Full markdown report template with scorecards, Mermaid diagrams, code snippet blocks, and viva defense matrix.
+- Registered in `.agents/AGENTS.md` under Product Critic / QA delegation rules.
+
+
