@@ -214,8 +214,11 @@ Examples:
       { role: 'user', content: headline },
     ]);
 
-    const text = result.content;
-    const jsonMatch = text.match(/\{[\s\S]*?\}/);
+    let text = result.content;
+    if (Array.isArray(text)) {
+      text = text.map(b => b.text || '').join('\\n');
+    }
+    const jsonMatch = text.match(/\\{[\\s\\S]*?\\}/);
     if (!jsonMatch) return null;
 
     return JSON.parse(jsonMatch[0]);

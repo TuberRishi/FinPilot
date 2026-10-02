@@ -34,3 +34,26 @@ This file tracks major architectural pivots and the rationale behind them. Befor
 3. **Flush Input Docking**: The input dock (`.ws-input-bar`) is permanently pinned to `bottom: 0` on desktop and flush above the bottom navigation bar on mobile (`bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px))`).
 4. **Edge-Anchored Topbar Navigation**: Controls such as the session drawer toggle (`[☰]`) and new chat button (`[✎]`) are decoupled from the centered chat column and pinned to the far top-left (`left: 20px` desktop, `left: 12px` mobile), matching standard ChatGPT and Claude layouts.
 **Consequences:** Seamless, app-like chatting experience across desktop and mobile with zero page drift, sticky input bar, and clear independent message scrolling.
+
+## ADR 5: Single Source of Truth (SSOT) Domain Services
+**Date:** October 2026
+**Context:** The `/api/health` REST endpoint and the AI Copilot's `get-financial-health` tool were calculating financial wellness scores independently with divergent pillar counts and mathematical formulas. This resulted in contradictory outputs between the dashboard UI and conversational answers.
+**Decision:** Extracted the core business logic into a centralized, pure domain service: `src/lib/finance/healthScore.js`. Both the REST API route (`app/api/health/route.js`) and the LangGraph tool bridge (`src/tools/dbTools.js`) import and execute this canonical implementation.
+**Consequences:**
+- Guarantees 100% mathematical consistency across all client interfaces and AI outputs.
+- Clean separation of concerns between HTTP transport, agent tool contracts, and domain business calculations.
+
+## ADR 6: Virtual Cash Ledger & Balance Conservation Law
+**Date:** October 2026
+**Context:** Financial features operated as disconnected islands: users could buy stocks or make goal contributions without debiting an actual bank or cash balance, creating capital out of thin air. Furthermore, separate modules competed for the same user surplus without collision detection.
+**Decision:**
+1. **Virtual Bank Account**: Introduced a `cashBalance` field (default ₹1,50,000) on the user profile in `src/db/userRepository.js` and an atomic transaction helper `adjustCashBalance(amount, action)`.
+2. **Transaction Balance Conservation**:
+   - Portfolio BUY debits cash; SELL credits cash (with proportional profit booking).
+   - Goal deposits and monthly SIP runs debit cash.
+3. **Net Worth Realism**: Net Worth calculation is unified across the application as `totalCurrentPortfolioValue + cashBalance`.
+4. **Budget Collision Detection**: Added cross-module capacity validation (`totalGoalSIPs + totalPortfolioSIPs > monthlySavings`) with prominent warning banners on Goals and Portfolio pages.
+**Consequences:**
+- Eliminates the "thin air" dilemma, grounding the app in realistic financial accounting.
+- Sets the stage for real Open Banking / Account Aggregator integration.
+

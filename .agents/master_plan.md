@@ -98,18 +98,47 @@ FinPilot is an **Agentic AI Financial Decision Intelligence Platform** for India
 - **Cron API Routes**: `/api/cron/process-news` (news ingestion) and `/api/cron/generate-report` (monthly AI report).
 - **Build verified**: 31 pages, 20 tools.
 
+### ✅ Phase 12: Dynamic Goal Tracking Engine (COMPLETED)
+- **Database (`src/db/goalRepository.js`)**: Extended schema with `contributions` array; built `recordGoalContribution()` with atomic `$inc` + `$push` (capped 50), auto-COMPLETED milestones; built `executeMonthlySIPRun()` batch processing.
+- **REST APIs**: `POST /api/goals/contribute` (manual deposits) and `POST /api/goals/sip-run` (batch monthly allocation).
+- **Interactive UI (`app/dashboard/goals/page.jsx`)**: `+ Add Funds` modal with quick preset chips (+₹1K, +₹5K, +₹10K, Complete), `⚡ Process Monthly SIP` batch trigger, last contribution badges, and chronological transaction history drawer.
+- **LangGraph Write Tool**: Registered `contribute-to-goal` (Tool #21) in `src/tools/dbTools.js` enabling conversational goal deposits by name or ID.
+
+### ✅ Phase 13: Dynamic Portfolio & Rebalancing Engine (COMPLETED)
+- **Database (`src/db/portfolioRepository.js`)**: Extended schema with `transactions` array, `monthlySIP`, and `targetPct`; built `recordTrade()` (atomic BUY/SELL with profit booking); built `calculateRebalancePlan()` and `executeRebalance()`.
+- **REST APIs**: `POST /api/portfolio/trade`, `GET /api/portfolio/trade?holdingId=...`, `POST /api/portfolio/sip-run`, `POST /api/portfolio/rebalance`.
+- **Interactive UI (`app/dashboard/portfolio/page.jsx`)**: Click-to-trade modal (BUY/SELL toggles with quick chips), `⚡ Process SIP` batch trigger, 1-Click Rebalance execution modal with drift indicators, and holding transaction drawers.
+- **LangGraph Write Tool**: Registered `trade-portfolio-holding` (Tool #22) in `src/tools/dbTools.js` enabling conversational BUY/SELL trades.
+
+### ✅ Phase 14: Mobile Overhaul & Launch Media Suite (COMPLETED)
+- **Mobile Responsive Design**: 12 responsive phases covering all pages, 360px optimization, bottom tab navigation (`BottomNav.jsx`), fixed notification dropdown clipping, and mobile command palette centering.
+- **ChatGPT-Style 100vh Viewport Workspace**: Lock conversational views (`/dashboard/workspace`) to 100vh with route-based footer suppression, edge-docked input bar, and edge-anchored session controls.
+- **Anti-"AI Slop" Vector Iconography**: Created `components/common/GoalIcon.jsx` using themed Google Material Symbols Outlined in soft tinted containers, replacing raw Unicode emojis.
+- **Launch Video Vault (`launch-videos/`)**: 3 full video suites (Product Teaser 16:9, Financial War Room 16:9, Mobile Experience 9:16) with interactive players, music/SFX, and public copies in `public/videos/`.
+
+### ✅ Phase 15: Dual-Perspective System Remediation (COMPLETED)
+- **Tier 1 Bug Fixes**: Fixed portfolio parameter destructuring (`monthlySIP`, `targetPct`), fixed monthly report schema key mismatches (eliminated `NaN` outputs), replaced unsafe `||` fallback masks with nullish coalescing `??` on dashboard.
+- **Tier 2 SSOT Consolidation**: Built shared 4-pillar health engine in `src/lib/finance/healthScore.js` imported by both `/api/health` and `src/tools/dbTools.js`; synced Topbar with MongoDB `master_user` profile; purged ~3,500 lines of dead code in `src/data/`, unmounted `Sidebar.jsx`, and duplicate `src/db/mongodb.js`.
+- **Tier 3 Financial Realism**: Introduced virtual cash balance (`cashBalance`) in `userRepository.js`, atomic `adjustCashBalance()` on BUY/SELL and goal deposits; unified Net Worth to `Portfolio + Cash`; added budget collision warning banners to Goals and Portfolio pages.
+
+### ✅ Phase 16: Post-Remediation Re-Audit & Git Governance (COMPLETED)
+- **Empty Pen Re-Audit**: Re-ran `/empty-pen-auditor` yielding overall readiness jump from 6.8/6.5 to **8.1/7.9 (A- Grade)**; documented 5-question viva defense matrix and remaining backlog.
+- **Git Governance**: Comprehensive `.gitignore` overhaul blocking all `.env*` secrets, intermediate render frames, Python caches, and database lockfiles.
+
 ---
 
 ## 📁 Key File Locations
-- **Documentation**: `FINPILOT_PROJECT_STATUS_AND_ARCHITECTURE.md` (complete system architecture and Mermaid diagrams), `PCRE_Research_Spec.md` (academic research paper specification)
-- **Tools**: `src/tools/` (16 modules including `causalRippleSimulator.tool.js` + 4 live DB tools)
+- **Documentation**: `FINPILOT_PROJECT_STATUS_AND_ARCHITECTURE.md` (complete system architecture and Mermaid diagrams), `FINPILOT_DUAL_PERSPECTIVE_SYSTEM_REVIEW.md` (audit report), `PCRE_Research_Spec.md` (research spec)
+- **Tools**: `src/tools/` (16 calculation/analysis modules + 6 live DB tools = 22 tools total)
 - **Engine**: `src/engine/` (langGraphOrchestrator, langchainToolBridge, toolRegistry, baseTool, memoryEngine)
+- **Financial SSOT**: `src/lib/finance/healthScore.js` (canonical 4-pillar financial wellness engine)
 - **Causal Intelligence (PCRE)**: `src/lib/pcre/` (causalGraph.json, monteCarloSimulation.js, ripplePropagation.js, runExperiments.js)
-- **API Routes**: `app/api/` (chat, profile, goals, portfolio, notifications, reports/monthly, cron/process-news, cron/generate-report)
+- **API Routes**: `app/api/` (chat, profile, goals, goals/contribute, goals/sip-run, portfolio, portfolio/trade, portfolio/sip-run, portfolio/rebalance, health, notifications, reports/monthly, cron/process-news, cron/generate-report, auth/me)
 - **Pages**: `app/` (landing), `app/dashboard/` (home, workspace, goals, portfolio, health, reports, settings)
-- **Components**: `components/dashboard/` (Sidebar, Topbar, CommandPalette), `components/workspace/` (InteractiveUI, DecisionReport)
+- **Components**: `components/dashboard/` (Topbar, CommandPalette, BottomNav), `components/workspace/` (InteractiveUI, SessionDrawer), `components/common/` (GoalIcon, FinPilotLogo)
 - **DB Repositories**: `src/db/` (userRepository, goalRepository, portfolioRepository, memoryRepository, notificationRepository, monthlyReportRepository)
-- **Config**: `.env.local` (API keys), `next.config.mjs`, `package.json`
+- **Launch Videos**: `launch-videos/` (video suites 1, 2, 3) and `public/videos/` (streaming MP4s)
+- **Config**: `.env.local` (API keys), `.gitignore`, `next.config.mjs`, `package.json`
 
 ## 🔑 Environment Variables (in `.env.local`)
 - `MONGODB_URI` — MongoDB connection string

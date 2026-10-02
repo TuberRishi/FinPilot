@@ -118,3 +118,11 @@ desktop.ini
 *.sw?
 *.sublime-project
 *.sublime-workspace
+
+# ─── 14. Presentation Assets & Compiled Slides ───
+# Large binary diagram images and compiled PowerPoint files.
+# Distribute these separately (OneDrive, email, USB).
+/presentation_assets/
+*.pptx
+# Keep the original source PPTX if needed:
+# !ppppptttt.pptx

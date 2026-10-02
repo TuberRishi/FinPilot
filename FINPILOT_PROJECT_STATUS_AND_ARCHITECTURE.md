@@ -1,13 +1,13 @@
 # FinPilot AI — Project Status, System Architecture & Technical Roadmap
 
 > **Comprehensive Technical Architecture Report & System Specification**  
-> *Last Updated: September 2, 2026*
+> *Last Updated: October 1, 2026*
 
 ---
 
 ## 1. Executive Summary & Current Status
 
-**FinPilot AI** is an **Agentic AI Financial Decision Intelligence Platform** developed specifically for Indian retail investors. Unlike traditional rule-based calculators or black-box stock market predictors, FinPilot pairs **Google Gemini (gemini-2.5-flash)** with a **LangGraph ReAct orchestrator**, a **Dual-Tier Memory System**, and an explicit **Probabilistic Causal Reasoning Engine (PCRE)** to calculate, explain, and personalize financial strategies.
+**FinPilot AI** is an **Agentic AI Financial Decision Intelligence Platform** developed specifically for Indian retail investors. Unlike traditional rule-based calculators or black-box stock market predictors, FinPilot pairs **Google Gemini (gemini-3.6-flash)** with a **LangGraph ReAct orchestrator**, a **Dual-Tier Memory System**, and an explicit **Probabilistic Causal Reasoning Engine (PCRE)** to calculate, explain, and personalize financial strategies.
 
 ### 📌 Milestone & Phase Progress
 
@@ -24,6 +24,11 @@
 | **Phase 9** | Causal Intelligence (PCRE) | **Completed ✅** | Tool integrated, backtests & human eval verified, IEEE paper submitted (results in Nov '26) |
 | **Phase 10** | Dashboard Wiring & UI Polish | **Completed ✅** | Home stats, goals, and portfolio wired to live MongoDB data |
 | **Phase 11** | Notifications & Monthly Reports | **Completed ✅** | Reactive macro-shock pipeline, Topbar bell alerts, AI monthly reports |
+| **Phase 12** | Dynamic Goal Tracking Engine | **Completed ✅** | `contributions` ledger, deposit modal, SIP batch runs, `contribute-to-goal` write tool #21 |
+| **Phase 13** | Dynamic Portfolio & Rebalancing | **Completed ✅** | `transactions` ledger, BUY/SELL modal, 1-click rebalance, `trade-portfolio-holding` write tool #22 |
+| **Phase 14** | Mobile Responsiveness & Launch Media | **Completed ✅** | 12 responsive phases, 100vh chat viewport lock, anti-"AI slop" vector icons, 3 launch video suites |
+| **Phase 15** | System Remediation & SSOT Consolidation | **Completed ✅** | Portfolio/report param fixes, shared SSOT health engine (`healthScore.js`), cash balance ledger & budget collision banners, 3,500+ lines dead code purged |
+| **Phase 16** | Post-Remediation Re-Audit & Git Governance | **Completed ✅** | Re-ran `/empty-pen-auditor` (score: 8.1/7.9 A- rating), viva defense matrix, .gitignore security overhaul |
 
 ---
 
@@ -398,12 +403,14 @@ flowchart TD
             T16V["request_interactive_input — Generative UI Form Renderer"]
         end
         
-        subgraph CAT_DB["🗄️ Live Database Tools (4)"]
+        subgraph CAT_DB["🗄️ Live Database Tools (6)"]
             direction TB
-            T17["get-user-profile — Real-Time Salary & Expenses"]
+            T17["get-user-profile — Real-Time Salary, Expenses & Cash Balance"]
             T18["get-user-goals — Real-Time Active Target Tracking"]
             T19["get-user-portfolio — Real-Time Investment Holdings"]
-            T20["get-financial-health — Real-Time Wellness Score"]
+            T20["get-financial-health — Real-Time SSOT Wellness Score"]
+            T21["contribute-to-goal — WRITE Tool: Goal Deposits & Milestone Auto-Completion"]
+            T22["trade-portfolio-holding — WRITE Tool: BUY/SELL Trades & Cash Settlement"]
         end
     end
 ```
@@ -428,106 +435,54 @@ flowchart TD
 | **14** | `scenario-simulator` | Calculation | What-if simulation comparing competing financial decisions | [scenarioSimulator.tool.js](file:///c:/Users/Tuber/OneDrive/Documents/College%20Project/src/tools/scenarioSimulator.tool.js) |
 | **15** | `web-search` | Knowledge | Live DuckDuckGo search for current market rates, real-time news, and stock prices | [webSearch.tool.js](file:///c:/Users/Tuber/OneDrive/Documents/College%20Project/src/tools/webSearch.tool.js) |
 | **16** | `causal-ripple-simulator` | **Causal Analysis** | **PCRE Monte Carlo multi-hop shock propagation across 12 macro/sector nodes** | [causalRippleSimulator.tool.js](file:///c:/Users/Tuber/OneDrive/Documents/College%20Project/src/tools/causalRippleSimulator.tool.js) |
-| **17** | `get-user-profile` | Live Database | Reads real-time user salary, expenses, and risk profile from MongoDB | [dbTools.js](file:///c:/Users/Tuber/OneDrive/Documents/College%20Project/src/tools/dbTools.js) |
+| **17** | `get-user-profile` | Live Database | Reads real-time user salary, expenses, cash balance, and risk profile from MongoDB | [dbTools.js](file:///c:/Users/Tuber/OneDrive/Documents/College%20Project/src/tools/dbTools.js) |
 | **18** | `get-user-goals` | Live Database | Reads real-time active financial goals and progress from MongoDB | [dbTools.js](file:///c:/Users/Tuber/OneDrive/Documents/College%20Project/src/tools/dbTools.js) |
 | **19** | `get-user-portfolio` | Live Database | Reads real-time investment holdings and net worth from MongoDB | [dbTools.js](file:///c:/Users/Tuber/OneDrive/Documents/College%20Project/src/tools/dbTools.js) |
-| **20** | `get-financial-health` | Live Database | Reads real-time health score metrics from MongoDB | [dbTools.js](file:///c:/Users/Tuber/OneDrive/Documents/College%20Project/src/tools/dbTools.js) |
+| **20** | `get-financial-health` | Live Database | Computes real-time wellness score via shared SSOT engine (`healthScore.js`) | [dbTools.js](file:///c:/Users/Tuber/OneDrive/Documents/College%20Project/src/tools/dbTools.js) |
+| **21** | `contribute-to-goal` | **Live Database (Write)** | **Records a goal contribution; auto-completes on milestone; debits cashBalance** | [dbTools.js](file:///c:/Users/Tuber/OneDrive/Documents/College%20Project/src/tools/dbTools.js) |
+| **22** | `trade-portfolio-holding` | **Live Database (Write)** | **Executes BUY/SELL trades; updates holdings; BUY debits cash, SELL credits cash** | [dbTools.js](file:///c:/Users/Tuber/OneDrive/Documents/College%20Project/src/tools/dbTools.js) |
 
 ---
 
-## 5. What Is Currently In Progress
+## 5. Completed System Refinements & Research Milestones
 
-### 🔬 Phase 9: Causal Intelligence Research (PCRE)
+### 🔬 PCRE Causal Intelligence Research (Phase 9) — COMPLETED ✅
+- **Tool Integration**: `causalRippleSimulator.tool.js` is fully registered as Tool #16, bridged to Gemini ReAct agent, and wired into `/api/cron/process-news`.
+- **Experimental Validation**:
+  - **Study 1 (Empirical Backtesting)**: Tested against 3 historical Indian market shock events (May 2022 RBI Rate Hike, CY 2022 FII Outflow, April 2020 Oil Crash) achieving 62.5% directional accuracy.
+  - **Study 2 (Human Evaluation)**: $N=6$ active retail investors evaluated 5 market scenarios (30 paired judgments); Wilcoxon signed-rank test confirmed probabilistic explanations are statistically significantly more trustworthy (3.60 vs 3.07, $p < 0.05$), decision-useful (3.63 vs 3.03), and clear (3.90 vs 3.50).
+- **Academic Paper Submission**:
+  - Paper Title: *"PCRE: Probabilistic Causal Ripple Explainer for Financial Shocks"*
+  - Authors: Rushikesh Burankar, Prasad Ughade, Pranav Ashtankar, Ritanshu Singh, Prof. Ashish Talekar (G H Raisoni College of Engineering, Nagpur).
+  - **Venue**: Submitted to **IEEE Conference** (Notification & acceptance results expected in **November 2026**). Preserved in `PCRE_Research_Paper.tex` and `PCRE_Research_Paper.md`.
 
-```mermaid
-flowchart TD
-    subgraph PCRE_GRAPH["🔬 PCRE 12-Node Causal Graph & Ripple Mechanics"]
-        direction TB
-        
-        subgraph MACRO_FACTORS["Macro Shock Factors (4 Nodes)"]
-            direction TB
-            N_REPO["🏛️ repo_rate (RBI Repo Rate)"]
-            N_OIL["🛢️ crude_oil (Crude Oil Prices)"]
-            N_USD["💵 usd_inr (Exchange Rate)"]
-            N_FII["🌊 fii_flows (FII Equity Inflows)"]
-        end
-        
-        subgraph SECTORS["NSE/BSE Sector Nodes (8 Nodes)"]
-            direction TB
-            S_BANK["🏦 Banking Sector"]
-            S_NBFC["💳 NBFC Sector"]
-            S_AUTO["🚗 Auto Sector"]
-            S_REALTY["🏢 Realty Sector"]
-            S_IT["💻 IT Sector"]
-            S_FMCG["🛒 FMCG Sector"]
-            S_ENERGY["⚡ Energy Sector"]
-            S_METALS["🏗️ Metals Sector"]
-        end
-        
-        N_REPO -->|"weight: -0.6, prob: 0.9"| S_BANK
-        N_REPO -->|"weight: -0.7, prob: 0.85"| S_REALTY
-        N_REPO -->|"weight: -0.5, prob: 0.8"| S_AUTO
-        
-        N_OIL -->|"weight: -0.6, prob: 0.85"| S_AUTO
-        N_OIL -->|"weight: -0.5, prob: 0.8"| S_FMCG
-        N_OIL -->|"weight: +0.7, prob: 0.9"| S_ENERGY
-        
-        N_USD -->|"weight: +0.6, prob: 0.85"| S_IT
-        N_USD -->|"weight: -0.5, prob: 0.8"| S_OIL
-        
-        N_FII -->|"weight: +0.8, prob: 0.9"| S_BANK
-        N_FII -->|"weight: +0.6, prob: 0.85"| S_IT
-        
-        S_BANK -->|"weight: +0.5, prob: 0.75"| S_NBFC
-        S_BANK -->|"weight: +0.4, prob: 0.7"| S_REALTY
-    end
-```
-
-### Status of Phase 9: COMPLETED ✅
-1. **Tool Integration Complete**: `causalRippleSimulator.tool.js` is fully registered as Tool #16, bridged to Gemini ReAct agent, and wired into `/api/cron/process-news`.
-2. **Experimental Validation Complete**:
-   - **Study 1 (Empirical Backtesting)**: Tested against 3 historical Indian market shock events (May 2022 RBI Rate Hike, CY 2022 FII Outflow, April 2020 Oil Crash) achieving 62.5% directional accuracy.
-   - **Study 2 (Human Evaluation)**: $N=6$ active retail investors evaluated 5 market scenarios (30 paired judgments); Wilcoxon signed-rank test confirmed probabilistic explanations are statistically significantly more trustworthy (3.60 vs 3.07, $p < 0.05$), decision-useful (3.63 vs 3.03), and clear (3.90 vs 3.50).
-3. **Academic Paper Submission**:
-   - Paper Title: *"PCRE: Probabilistic Causal Ripple Explainer for Financial Shocks"*
-   - Authors: Rushikesh Burankar, Prasad Ughade, Pranav Ashtankar, Ritanshu Singh, Prof. Ashish Talekar (G H Raisoni College of Engineering, Nagpur).
-   - **Venue**: Submitted to **IEEE Conference** (Notification & acceptance results expected in **November 2026**).
-   - Saved in repository: `PCRE_Research_Paper.tex` (IEEEtran LaTeX source) and `PCRE_Research_Paper.md`.
+### ⚡ Transactional Engines, Mobile Overhaul & System Remediation (Phases 12–16) — COMPLETED ✅
+- **Dynamic Goals & Portfolio**: Full ledger arrays (`contributions` and `transactions`), manual + SIP batch endpoints, and autonomous write-tools (`contribute-to-goal`, `trade-portfolio-holding`).
+- **Mobile Responsiveness**: 12 responsive phases, 360px viewport optimization, bottom tab navigation (`BottomNav.jsx`), and ChatGPT-style 100vh locked workspace.
+- **SSOT Health Engine**: Unified 4-pillar financial wellness engine in `src/lib/finance/healthScore.js` serving both REST routes and AI tools.
+- **Virtual Cash Balance & Conservation**: `cashBalance` tracked in `userRepository.js`, debited on investments/contributions, credited on sales; cross-module budget collision warnings live.
+- **Dead Code Cleanup**: Deleted ~3,500 lines of dead code in `src/data/`, unmounted `Sidebar.jsx`, and duplicate `mongodb.js`.
+- **Audit & Governance**: Dual-perspective audit score upgraded to **8.1 / 7.9 (Grade A-)**; `.gitignore` overhauled to secure API keys and render assets.
 
 ---
 
-## 6. What We Are Going to Do Next (In Full Detail)
+## 6. Immediate Next Remediation Roadmap
 
 ```mermaid
 flowchart TD
-    subgraph NEXT_STEPS["🚀 FinPilot Execution Roadmap"]
+    subgraph NEXT_STEPS["🚀 Immediate Next Steps"]
         direction TB
         
-        STEP1["🎨 STEP 1: Interactive Causal Visualizer<br/>- Add interactive SVG/Canvas node graph in /dashboard<br/>- Visually animate ripple propagation waves across 12 nodes<br/>- Allow users to click any macro factor to see real-time impact"]
+        STEP1["🛡️ STEP 1: Cash Overdraft Protection<br/>- Add conditional $gte balance check in adjustCashBalance()<br/>- Reject trades/contributions exceeding available cash with 400 Insufficient Funds"]
         
-        STEP2["📊 STEP 2: College Project Seminar Deck<br/>- Update presentation slides with IEEE paper submission details<br/>- Embed PCRE causal DAG architecture and backtest results<br/>- Prepare live demonstration workflow"]
+        STEP2["💧 STEP 2: Emergency Fund Realism in healthScore.js<br/>- Include profile.cashBalance in liquid assets calculation<br/>- Exclude locked PPF from instant liquid emergency reserves"]
         
-        STEP3["📬 STEP 3: Track IEEE Conference Results<br/>- Monitor peer-review notifications in November 2026<br/>- Incorporate reviewer feedback into camera-ready manuscript"]
+        STEP3["🧠 STEP 3: AI Memory Controls in Settings UI<br/>- Add Delete and Clear All buttons in app/dashboard/settings/page.jsx<br/>- Connect to existing PUT /api/memory clear endpoints"]
         
-        STEP4["🧪 STEP 4: Comprehensive QA & End-to-End Verification<br/>- Verify live database CRUD for Goals, Portfolio, Memory, and Notifications<br/>- Ensure zero regression across all 31 Next.js routes"]
+        STEP4["🧹 STEP 4: Purge Residual Legacy Phase 2 Engine Files<br/>- Safely remove unused orchestrator.js, queryClassifier.js, executionPlanner.js, persistentOrchestrator.js, decisionComposer.js<br/>- Clean unreferenced report routes"]
         
         STEP1 --> STEP2
         STEP2 --> STEP3
         STEP3 --> STEP4
     end
 ```
-
-### Roadmap Action Items:
-
-1. **Step 1: Interactive Causal Visualizer**:
-   - Provide an intuitive graphical diagram in the UI where users can tap a macro shock node (e.g. "Crude Oil +15%") and watch the downstream ripple propagation light up affected sectors in real time.
-
-2. **Step 2: Seminar & Presentation Deck**:
-   - Update project presentation materials in `Presentations/` to highlight the completed PCRE system, the 20-tool agentic architecture, and the IEEE conference submission.
-
-3. **Step 3: Track IEEE Review Notification (November 2026)**:
-   - Monitor review feedback and prepare camera-ready updates for the conference proceedings.
-
-4. **Step 4: Continuous Build Audit**:
-   - Execute `npm run build` regularly to guarantee zero syntax or bundling errors.
-   - Maintain automated updates in `.agents/current_state.md` and `.agents/master_plan.md`.

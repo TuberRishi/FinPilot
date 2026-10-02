@@ -232,7 +232,12 @@ export async function processAgenticMessage(userMessage, conversationHistory = [
     // Extract the final AI message
     const aiMessages = result.messages.filter(m => m._getType() === 'ai');
     const finalMessage = aiMessages[aiMessages.length - 1];
-    const responseText = finalMessage?.content || 'I was unable to process your request.';
+    let responseText = finalMessage?.content || 'I was unable to process your request.';
+    
+    // Handle LangChain multimodal/block content which can be an array
+    if (Array.isArray(responseText)) {
+      responseText = responseText.map(block => block.text || '').join('\\n');
+    }
 
     // Extract tool calls that were made (for transparency/timeline)
     const toolCalls = result.messages

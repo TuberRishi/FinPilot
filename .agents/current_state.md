@@ -154,6 +154,8 @@
 - ✅ **Phase 2 (Tier 2 Architecture Consolidation & SSOT) COMPLETE** — Topbar syncs with MongoDB profile, Unified Health Score Engine (SSOT) in `src/lib/finance/healthScore.js`, both API and AI copilot rewired, deleted `src/data/` (3,500+ lines), `Sidebar.jsx`, `src/db/mongodb.js`, `api/user/profile/route.js`.
 - ✅ **Phase 3 (Tier 3 Financial Realism & Cash Ledger) COMPLETE** — Virtual Bank Balance (`cashBalance` in user profile, default ₹1,50,000), `adjustCashBalance()` atomic helper, BUY debits cash/SELL credits cash in `portfolioRepository`, goal contributions debit cash in `goalRepository`, Dashboard Net Worth = Portfolio + Cash, Budget Collision warning banners on Portfolio & Goals pages, Cash Balance field in Settings, tool schemas updated.
 - ✅ **Post-Remediation Dual-Perspective Re-Audit COMPLETE** — Overall readiness jumped from 6.8/6.5 to **8.1/7.9 (A- Grade)**. Documented remaining flaws (negative overdraft check, liquid cash omission in emergency score, residual legacy engine files, phantom currency/risk settings, AI memory black box).
+- ✅ **Capstone Defense Presentation COMPLETE (Oct 2, 2026)** — Generated 20-slide `FinPilot_Capstone_Defense.pptx` with 22-slide guide, speaker notes, and high-res architectural diagrams.
+- ✅ **Master Viva & Technical Defense Handbook COMPLETE (Oct 2, 2026)** — Authored `FINPILOT_MASTER_VIVA_HANDBOOK.md` containing end-to-end project specifications, 8-stage decision pipeline, ReAct loop mechanics, 22-tool inventory, PCRE mathematical equations & Monte Carlo backtesting results, database schemas, codebase tour, 40+ defense Q&As, and whiteboard cheat sheets.
 
 ### Dynamic Goal Tracking Engine ✅ (Sep 27, 2026)
 - **Phase 1 — Database (`src/db/goalRepository.js`)**:

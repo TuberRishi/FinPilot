@@ -22,3 +22,9 @@ This file documents persistent environment bugs, local setup issues, and workaro
 **Cause:** Shared layouts in Next.js App Router (e.g., `app/dashboard/layout.jsx`) render global elements like `<Footer />` across all nested routes. On conversational views that require a `100vh` lock, the footer pushes total page height past `100vh`, enabling browser window scroll and displacing sticky/fixed elements.
 **Workaround:** Always implement client-side route checking in `layout.jsx` to conditionally suppress footers (`isWorkspace = pathname === '/dashboard/workspace'`), and enforce a CSS guard: `body:has(.ws-container) .dashboard-footer { display: none !important; }` and `body:has(.ws-container) { overflow: hidden !important; }`.
 
+## 5. `npm` / `npx` Commands in Sandbox Require BypassSandbox
+**Symptom:** Running `npm run build` or `npx` commands inside the default sandbox environment may fail or hang due to network and filesystem ACL isolation in Windows.
+**Cause:** Next.js build trace collection and package execution require unisolated filesystem access and standard process pipes.
+**Workaround:** Always specify `BypassSandbox: true` when running `npm run build` or `npx` commands using the `run_command` tool.
+
+
