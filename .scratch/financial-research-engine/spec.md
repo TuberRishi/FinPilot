@@ -34,18 +34,28 @@ Build an **Interactive Financial Research Skills System** with dual activation m
 
 ## User Stories
 
-1. As a workspace user, when I type `/` in the input bar, I want a floating command menu to appear listing all available financial research skills, so that I can easily discover capabilities without guessing prompts.
-2. As a workspace user, when I hover over any skill in the slash menu, I want a detailed hover card to appear showing its description, category, and what decision it helps me make, just like in Antigravity.
-3. As a workspace user, when I select a skill (e.g. `/counterfactual`), I want it to pre-populate a guided prompt template in the input box, so that I can quickly customize the numbers.
-4. As a retail investor asking a natural query ("Should I prepay my home loan or invest in mutual funds?"), I want the AI to automatically detect the `counterfactual` strategy and execute it without forcing me to type a slash command.
-5. As an investor with multiple debts, I want to run `/debt-avalanche` to compare mathematical Avalanche against psychological Snowball and see the exact interest saved and debt-free date.
-6. As a salaried professional, I want to run `/tax-optimize` to see whether the new Finance Act 2024 slabs beat my Old Regime deductions factoring my 80C, NPS, and home loan.
-7. As an early retiree, I want to run `/fire-sim` to test my corpus survival across 1,000 stochastic market runs with Indian inflation assumptions.
+1. As a workspace user, I want typing `/` at the start of the input bar to open a floating command palette, so that I can see all available research skills without remembering their names.
+2. As a workspace user, I want typing letters after `/` (e.g. `/cou`) to filter the skill list in real time, so that I can quickly find the exact strategy I need.
+3. As a workspace user, I want hovering over or keyboard-navigating to any skill in the slash menu to reveal a rich floating preview card (title, category badge, and operational description), so that I understand what decision that skill models before selecting it.
+4. As a workspace user, I want to use `ArrowUp` and `ArrowDown` keys to navigate the slash menu and `Enter` or `Tab` to select, so that I can execute commands without taking my hands off the keyboard.
+5. As a workspace user, I want pressing `Escape` or clicking outside the slash palette to dismiss it immediately, so that it never obstructs regular conversation.
+6. As a workspace user, I want selecting a skill from the menu to populate a guided prompt template into the input box with placeholder parameters, so that I can easily customize the figures.
+7. As a retail investor asking a natural language question (e.g., *"Should I prepay my ₹45L home loan or invest in Nifty 50?"*), I want the system to autonomously identify that this matches the `/counterfactual` skill and run that research pipeline without requiring slash syntax.
+8. As a casual user asking a simple conceptual question (e.g., *"What is an emergency fund?"*), I want the system to respond directly without triggering heavy multi-hop research pipelines, so that simple answers return quickly.
+9. As a borrower comparing loan prepayment vs. equity investing, I want the `/counterfactual` engine to model Section 24(b) tax deduction loss against 12.5% LTCG tax drag and output the exact crossover inflection point $t^*$, so that I know when equity compounding overtakes guaranteed debt savings.
+10. As a multiple-loan borrower, I want the `/debt-avalanche` engine to compare mathematical Avalanche against psychological Snowball methods, displaying exact interest savings and accelerated debt-free dates.
+11. As an Indian taxpayer, I want the `/tax-optimize` skill to compute my tax liability under Finance Act 2024 Section 115BAC revised slabs (₹3L-7L @ 5%, ₹75,000 standard deduction, Section 87A rebate) vs. Old Regime deductions, so that I can legally minimize my direct tax.
+12. As an aspiring early retiree, I want the `/fire-sim` skill to run 1,000 Monte Carlo iterations factoring Indian inflation (6.5%) and safe withdrawal rates (2.5%-3.0%), so that I can avoid sequence-of-returns early ruin.
+13. As a portfolio investor, I want the `/stress-test` skill to simulate simultaneous RBI repo rate hikes and crude oil spikes on my live MongoDB holdings via the Causal Ripple DAG, so that I understand my sector vulnerability.
+14. As an emergency planner, I want the `/liquidity-runway` skill to calculate my cash runway across 3, 6, and 12-month zero-income horizons, so that I know how long my family is financially safe.
+15. As a user reviewing research outputs, I want every factual claim and calculation to include Glass-Box citation badges (`[1]`, `[2]`) with interactive source inspection, so that I can verify the mathematical provenance.
+16. As an engineer maintaining the codebase, I want existing tool IDs (`sip-planner`, `goal-planner`, `emi-calculator`, `budget-analyzer`, `cash-flow-analyzer`) to continue working through transparent facade wrappers, so that historical chat sessions and tests never break.
+17. As an engineer testing under network isolation, I want live market and mutual fund data adapters to fall back gracefully to cached benchmarks without throwing unhandled exceptions.
 
 ## Implementation Decisions
 
 ### Decision 1: Interactive Slash Command Component
-- Built into `app/dashboard/workspace/page.jsx` as an absolute floating palette docked above the input bar.
+- Built into the workspace chat interface as an absolute floating palette docked above the input bar.
 - Listens to input changes: triggers when `/` is typed at position 0 or after space.
 - Supports keyboard navigation: `ArrowUp`, `ArrowDown`, `Enter`, `Escape`.
 - Renders floating preview card on hover (`.ws-slash-card`).
@@ -55,7 +65,7 @@ Build an **Interactive Financial Research Skills System** with dual activation m
   - `id`: unique slug (e.g., `counterfactual`, `fire-sim`, `stress-test`)
   - `name`: human-readable label (e.g., `Counterfactual Arbitrage`)
   - `icon`: Material Symbols vector icon
-  - `category`: tag (e.g., `Decision Strategy`)
+  - `category`: tag (e.g., `Strategic Research Engine`)
   - `summary`: 1-line concise description
   - `description`: multi-line rich explanation
   - `promptTemplate`: guided template string
@@ -65,8 +75,37 @@ Build an **Interactive Financial Research Skills System** with dual activation m
 - Intercepts messages starting with `/` and binds the corresponding research skill context.
 - Falls back to query classifier semantic matching for plain English queries.
 
+### Decision 4: Consolidated Deep Modules
+- **Deep Liquidity Engine**: Combines 50/30/20 budget analysis and 12-month forward runway projections into one cohesive module with backward-compatible facades for `budget-analyzer` and `cash-flow-analyzer`.
+- **Deep TVM Compounding Engine**: Combines compounding, loan amortization, and step-up SIP arithmetic into a universal Time-Value-of-Money solver with backward-compatible facades for `sip-planner`, `goal-planner`, and `emi-calculator`.
+
+### Decision 5: Zero-Cost Live Data Providers
+- `yahoo-finance2` keyless public query client for Indian equities and market benchmarks (`^NSEI`, `^BSESN`, `GC=F`).
+- Open AMFI community API (`MFAPI.in`) for mutual fund scheme daily NAVs with zero credentials.
+- Finance Act 2024 statutory tax engine implementing Section 115BAC revised slabs.
+
 ## Testing Decisions
-- Test keyboard navigation (`ArrowDown`, `Enter`, `Escape`) and text filtering.
-- Test that selecting a skill populates the input correctly.
-- Test that autonomous query classification correctly maps natural questions to the corresponding research skill.
-- Test that each research skill executes cleanly with 0 crashes.
+
+### Proposed Testing Seams
+To keep the codebase reliable and maintainable, we declare **two high-level testing seams**:
+1. **The Orchestration Seam (`classifyQuery` & `langGraphOrchestrator`)**:
+   - Highest non-UI seam.
+   - Tests that slash commands (`/counterfactual`, `/fire-sim`) and natural language inputs correctly bind to the expected research strategy.
+   - Tests that tool calls, confidence scores, and citation source manifests are generated with valid type-safe schemas.
+2. **The Deep Module Calculation Seam (`toolRegistry.invoke(toolId, input)`)**:
+   - Mathematical invariance seam.
+   - Tests arithmetic correctness (e.g. TVM equations, Finance Act 2024 tax slabs, debt avalanche amortization, Monte Carlo failure boundaries) across edge cases, negative values, and network fallbacks.
+
+- **What Makes a Good Test**: Test external behavioral outputs, mathematical invariance, and error resilience under stress; never test private internal loop variables.
+- **Prior Art**: The existing automated test suite in `scripts/test-type-safety.js` (80 assertions passing).
+
+## Out of Scope
+
+- Real money trading execution or broker account order routing (FinPilot remains strictly read-only financial intelligence).
+- Paid institutional terminal feeds (Bloomberg, FactSet, Reuters).
+- High-frequency options Greeks or speculative derivatives analysis.
+- Multi-user authentication migration (remains single-user `master_user`).
+
+## Further Notes
+
+- Strict adherence to the 100vh viewport locking invariant (`overflow: hidden`), Glass-Box provenance citations `[1]`, `[2]`, and the Anti-AI-Slop vector iconography invariant.

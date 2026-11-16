@@ -9,6 +9,7 @@
  */
 
 import { createTool } from '../engine/baseTool.js';
+import { simulateCounterfactualArbitrage } from '../lib/finance/counterfactualEngine.js';
 
 export const scenarioSimulatorTool = createTool({
   id: 'scenario-simulator',
@@ -20,19 +21,21 @@ export const scenarioSimulatorTool = createTool({
     scenarioType: {
       type: 'string',
       required: true,
-      enum: ['compare-sip', 'delay-cost', 'stepup-vs-fixed', 'lumpsum-impact', 'rate-change', 'custom'],
+      enum: ['compare-sip', 'delay-cost', 'stepup-vs-fixed', 'lumpsum-impact', 'rate-change', 'custom', 'counterfactual', 'loan-vs-invest'],
       description: 'Type of scenario comparison',
     },
     // Baseline scenario
     baseSIP: {
       type: 'number',
-      required: true,
-      min: 100,
+      required: false,
+      default: 10000,
+      min: 0,
       description: 'Baseline monthly SIP amount in ₹',
     },
     baseYears: {
       type: 'number',
-      required: true,
+      required: false,
+      default: 10,
       min: 1,
       max: 50,
       description: 'Baseline investment duration in years',
@@ -44,6 +47,37 @@ export const scenarioSimulatorTool = createTool({
       min: 0,
       max: 50,
       description: 'Baseline annual return rate in %',
+    },
+    // Counterfactual parameters (loan vs invest)
+    loanPrincipal: {
+      type: 'number',
+      required: false,
+      default: 4500000,
+      min: 0,
+      description: 'Outstanding loan principal in ₹ for counterfactual analysis',
+    },
+    loanRate: {
+      type: 'number',
+      required: false,
+      default: 8.75,
+      min: 0,
+      max: 50,
+      description: 'Loan interest rate % for counterfactual analysis',
+    },
+    loanYears: {
+      type: 'number',
+      required: false,
+      default: 15,
+      min: 1,
+      max: 40,
+      description: 'Loan tenure in years for counterfactual analysis',
+    },
+    monthlySurplus: {
+      type: 'number',
+      required: false,
+      default: 15000,
+      min: 0,
+      description: 'Monthly extra cash flow in ₹ for prepayment vs SIP comparison',
     },
     // Alternative scenario parameters
     altSIP: {
@@ -106,6 +140,29 @@ export const scenarioSimulatorTool = createTool({
     const delayYears = Number(raw.delayYears) || 0;
     const lumpSum = Number(raw.lumpSum) || 0;
     const stepUpPercent = Number(raw.stepUpPercent) || 0;
+
+    // ─── Counterfactual Capital Allocation (Loan Prepayment vs Equity Compounding) ───
+    if (scenarioType === 'counterfactual' || scenarioType === 'loan-vs-invest') {
+      const loanPrincipal = Number(raw.loanPrincipal) || 4500000;
+      const loanRate = Number(raw.loanRate) || 8.75;
+      const loanYears = Number(raw.loanYears) || 15;
+      const investmentReturn = Number(raw.investmentReturn) || (raw.altReturn ? Number(raw.altReturn) : 12);
+      const monthlySurplus = Number(raw.monthlySurplus) || (raw.baseSIP ? Number(raw.baseSIP) : 15000);
+
+      const result = simulateCounterfactualArbitrage({
+        loanPrincipal,
+        loanRate,
+        loanYears,
+        investmentReturn,
+        monthlySurplus,
+      });
+
+      return {
+        scenarioType: 'counterfactual',
+        scenarioLabel: 'Counterfactual Arbitrage: Prepay Debt vs Invest in Equity',
+        ...result,
+      };
+    }
 
     // Helper: Calculate SIP future value
     function calcSIP(monthly, years, annualRate, lump = 0) {

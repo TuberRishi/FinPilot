@@ -7,6 +7,7 @@
  */
 
 import { createLogger } from './logger.js';
+import { matchQueryToSkill, getSkill } from './researchSkillsRegistry.js';
 
 const log = createLogger('QueryClassifier');
 
@@ -127,6 +128,32 @@ export function classifyQuery(query) {
 
   const ageMatch = safeQuery.match(PATTERNS.age);
   if (ageMatch) extractedParams.age = parseInt(ageMatch[1]);
+
+  // 1.5 Check for explicit Slash Command or Autonomous Research Skill Match
+  const slashMatch = safeQuery.match(/^\/([a-z0-9_-]+)/i);
+  const explicitSkill = slashMatch ? getSkill(slashMatch[1]) : null;
+  const isSimpleLookup = q.startsWith('what is') || q.startsWith('define ') || q.startsWith('meaning of');
+  const autoSkill = (!explicitSkill && !isSimpleLookup) ? matchQueryToSkill(safeQuery) : null;
+  const matchedSkill = explicitSkill || autoSkill;
+
+  if (matchedSkill) {
+    const result = {
+      originalQuery: query,
+      intent: `SKILL_${matchedSkill.id.toUpperCase().replace(/-/g, '_')}`,
+      type: 'COMPLEX',
+      isResearchSkill: true,
+      researchSkill: matchedSkill,
+      suggestedTool: matchedSkill.id === 'counterfactual' ? 'scenario-simulator' :
+                     matchedSkill.id === 'stress-test' ? 'causal-ripple-simulator' :
+                     matchedSkill.id === 'tax-optimize' ? 'tax-planner' :
+                     matchedSkill.id === 'debt-avalanche' ? 'emi-calculator' :
+                     matchedSkill.id === 'fire-sim' ? 'retirement-planner' : 'cash-flow-analyzer',
+      extractedParams,
+      confidence: 100,
+    };
+    log.info(`Query classified as RESEARCH SKILL: ${matchedSkill.id} (${explicitSkill ? 'explicit' : 'autonomous'})`);
+    return result;
+  }
 
   // 2. Identify Intent by scoring keywords
   let bestIntent = null;

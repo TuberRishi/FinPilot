@@ -13,19 +13,18 @@
 
 import { createTool } from '../engine/baseTool.js';
 
-// ─── Tax Slabs FY 2025-26 ───
+// ─── Tax Slabs FY 2024-25 & FY 2025-26 (Statutory Finance Act 2024) ───
 
-const NEW_REGIME_SLABS = [
-  { min: 0,        max: 400000,   rate: 0 },
-  { min: 400000,   max: 800000,   rate: 5 },
-  { min: 800000,   max: 1200000,  rate: 10 },
-  { min: 1200000,  max: 1600000,  rate: 15 },
-  { min: 1600000,  max: 2000000,  rate: 20 },
-  { min: 2000000,  max: 2400000,  rate: 25 },
-  { min: 2400000,  max: Infinity, rate: 30 },
+export const NEW_REGIME_SLABS = [
+  { min: 0,        max: 300000,   rate: 0 },
+  { min: 300000,   max: 700000,   rate: 5 },
+  { min: 700000,   max: 1000000,  rate: 10 },
+  { min: 1000000,  max: 1200000,  rate: 15 },
+  { min: 1200000,  max: 1500000,  rate: 20 },
+  { min: 1500000,  max: Infinity, rate: 30 },
 ];
 
-const OLD_REGIME_SLABS = [
+export const OLD_REGIME_SLABS = [
   { min: 0,        max: 250000,   rate: 0 },
   { min: 250000,   max: 500000,   rate: 5 },
   { min: 500000,   max: 1000000,  rate: 20 },
@@ -160,21 +159,53 @@ export const taxPlannerTool = createTool({
     const oldCess = (oldTaxAfterRebate + oldSurcharge) * 0.04;
     const oldTotalTax = Math.round(oldTaxAfterRebate + oldSurcharge + oldCess);
 
-    // ─── New Regime Calculation ───
+    // ─── New Regime Calculation (Statutory Finance Act 2024 Section 115BAC) ───
     const newStandardDeduction = 75000;
     const newTaxableIncome = Math.max(0, annualIncome - newStandardDeduction);
     const newTaxResult = calculateSlabTax(newTaxableIncome, NEW_REGIME_SLABS);
 
-    // Rebate u/s 87A for new regime (income ≤ 12L, max rebate ₹60,000)
+    // Rebate u/s 87A for New Regime under Finance Act 2024:
+    // Taxable income up to ₹7,00,000 gets 100% tax rebate (max ₹25,000, zero tax)
     let newRebate = 0;
-    if (newTaxableIncome <= 1200000) {
-      newRebate = Math.min(newTaxResult.tax, 60000);
+    if (newTaxableIncome <= 700000) {
+      newRebate = Math.min(newTaxResult.tax, 25000);
+    } else if (newTaxableIncome > 700000 && newTaxableIncome <= 727777) {
+      // Marginal relief u/s 87A: tax payable cannot exceed income above ₹7,00,000
+      const excessIncome = newTaxableIncome - 700000;
+      if (newTaxResult.tax > excessIncome) {
+        newRebate = newTaxResult.tax - excessIncome;
+      }
     }
 
-    const newTaxAfterRebate = newTaxResult.tax - newRebate;
+    const newTaxAfterRebate = Math.max(0, newTaxResult.tax - newRebate);
     const newSurcharge = calculateSurcharge(newTaxAfterRebate, newTaxableIncome);
     const newCess = (newTaxAfterRebate + newSurcharge) * 0.04;
     const newTotalTax = Math.round(newTaxAfterRebate + newSurcharge + newCess);
+
+    // ─── Break-Even Deductions Calculation ───
+    // Approximate Old Regime deductions needed to beat New Regime
+    let breakEvenDeductions = 0;
+    if (newTotalTax === 0) {
+      // Old regime needs taxable <= 5L
+      breakEvenDeductions = Math.max(0, annualIncome - 500000);
+    } else {
+      // Numerical approximation of break-even deductions
+      let low = 0;
+      let high = annualIncome;
+      for (let i = 0; i < 20; i++) {
+        const mid = (low + high) / 2;
+        const testTaxable = Math.max(0, annualIncome - mid);
+        const testTaxRes = calculateSlabTax(testTaxable, OLD_REGIME_SLABS);
+        const testRebate = testTaxable <= 500000 ? Math.min(testTaxRes.tax, 12500) : 0;
+        const testTotal = Math.round((testTaxRes.tax - testRebate) * 1.04);
+        if (testTotal <= newTotalTax) {
+          high = mid;
+        } else {
+          low = mid;
+        }
+      }
+      breakEvenDeductions = Math.round(high);
+    }
 
     // ─── Comparison ───
     const savings = oldTotalTax - newTotalTax;
@@ -249,6 +280,8 @@ export const taxPlannerTool = createTool({
         breakdown: newTaxResult.breakdown,
       },
 
+      breakEvenDeductions,
+      statutoryReference: 'Statutory Finance Act 2024 (Section 115BAC)',
       suggestions,
     };
   },

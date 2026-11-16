@@ -1,21 +1,36 @@
 # FinPilot AI — Current State
 
-## Status: ✅ Glass-Box Trust Layer & Hydration Fixed; Tool Optimization Roadmap Outlined (Nov 16, 2026)
+## Status: ✅ Autonomous Financial Research Engine & Interactive Slash Palette Completed (Nov 17, 2026)
 
-## Completed (Nov 16, 2026) — Hydration Fixes & Trust Chronology Refinement ✅
-- **React Hydration & Phrasing Compliance**:
-  - Eliminated `<pre>` and `<div>` inside `<p>` errors (`CitationPill.jsx` & `workspace/page.jsx`).
-  - Transformed `CitationPill` popover container and inspection view to 100% compliant phrasing `<span>` elements with `display: 'block' | 'flex'` and monospace `whiteSpace: 'pre-wrap'`.
-  - Replaced markdown `<p>` component with `<div className="paragraph-block">` in `ReactMarkdown`.
-- **Glass-Box Execution Chronology Noise Elimination**:
-  - Filtered conversation history leaks: isolated `newMsgs = allMsgs.slice(inputCount)` so prior greetings/turns do not leak into the current turn's trace.
-  - Eliminated framework serialization noise: suppressed raw JSON `{"type":"functionCall", ...}` and function IDs from appearing under "Agent Deliberation".
-  - Refined Trust Header to "Verified in X.Xs" and subtitle to "Glass-Box Audit Trail" for professional clarity.
-- **Tool Optimization & MCP Ecosystem Research**:
-  - Formulated deep-module consolidation roadmap for 22 tools (Cash Flow + Budget into Liquidity Engine; SIP + Goal + EMI into TVM Engine; Live NSE/Yahoo Finance & RBI macro indicators).
+## Completed (Nov 17, 2026) — Financial Research Skills Engine & Interactive Slash Palette ✅
+- **Interactive Slash Command Palette with Antigravity-Style Hover Cards (`app/dashboard/workspace/page.jsx`)**:
+  - Implemented floating palette docked above the input bar triggered when the user types `/`.
+  - Real-time search filtering matching commands, titles, summaries, and trigger keywords.
+  - Antigravity-style floating preview card (`.ws-slash-card`) displaying vector icon, category badge, multi-line mathematical description, and guided prompt template preview.
+  - Keyboard navigation (`ArrowUp`, `ArrowDown`, `Enter`, `Tab` to select template, `Escape` to dismiss) and outside-click dismissal.
+- **Zero-Cost Live Market & Mutual Fund Data Layer (`src/lib/finance/liveMarketClient.js`)**:
+  - Keyless public Yahoo Finance query adapter for `^NSEI`, `^BSESN`, `GC=F`, `CL=F`, and Indian equities with 3,000ms timeout guard.
+  - Open AMFI `MFAPI.in` REST adapter for mutual fund scheme daily NAVs and 1y/3y CAGR calculations.
+  - 100% resilient offline fallback cache (`OFFLINE_BENCHMARK_CACHE`, `OFFLINE_MF_CACHE`) ensuring zero crashes under network isolation.
+  - Integrated into `marketIntelligence.tool.js` preserving backward-compatible contracts.
+- **Statutory Finance Act 2024–25 Section 115BAC Direct Tax Engine (`src/tools/taxPlanner.tool.js`)**:
+  - Enacted revised Section 115BAC slabs: 0-3L 0%, 3-7L 5%, 7-10L 10%, 10-12L 15%, 12-15L 20%, >15L 30%.
+  - Salaried standard deduction upgraded to ₹75,000 (yielding ₹0 tax up to ₹7.75L gross salary under Section 87A rebate).
+  - Exact marginal relief calculations and numerical break-even deduction solver comparing Old vs New Regimes.
+- **Deep Liquidity Engine (`src/lib/finance/liquidityEngine.js`)**:
+  - Consolidated 50/30/20 budget scoring and multi-month cash flow runway projections.
+  - Converted `budgetAnalyzer.tool.js` and `cashFlowAnalyzer.tool.js` into backward-compatible thin facades.
+- **Deep Time-Value-of-Money (TVM) Compounding Engine (`src/lib/finance/tvmEngine.js`)**:
+  - Universal mathematical solver for SIP compounding with annual step-up, inflation-adjusted goal planning, and loan EMI amortization schedules.
+  - Converted `sipPlanner.tool.js`, `goalPlanner.tool.js`, and `emiCalculator.tool.js` into backward-compatible thin facades.
+- **Counterfactual Decision Pipeline & Dual-Mode Activation (`src/lib/finance/counterfactualEngine.js`)**:
+  - Dual-mode activation in `src/engine/queryClassifier.js`: routes explicit `/counterfactual` slash commands and autonomously detects natural language prepay-vs-invest queries while preserving lightweight classification for simple conceptual lookups.
+  - Simulates Path A (Prepayment) vs Path B (Equity Compounding) factoring 12.5% LTCG tax drag (Finance Act 2024) and calculates the exact crossover inflection point $t^*$.
+  - Simulates Debt Avalanche (highest APR first) vs Debt Snowball (smallest balance first) reporting exact rupee interest savings.
+  - Emits interactive split-panel visual artifacts (`CounterfactualArtifact.jsx` with Recharts trajectory curves and `DebtPayoffArtifact.jsx`).
 - **Verification**:
-  - 80/80 type-safety and resilience assertions passed with 0 failures (`scripts/test-type-safety.js`).
-  - Next.js production build compiled cleanly across all 37 routes (`npm run build`).
+  - **121/121 automated type safety & resilience assertions passed with 0 crashes** (`scripts/test-type-safety.js`).
+  - **37/37 Next.js production routes compiled cleanly** (`npm run build`).
 
 ## Completed (Nov 16, 2026) — Glass-Box Remediation & Deep Codebase Design ✅
 - **Tool Metadata Single Source of Truth (`src/engine/toolMetadata.js`)**:

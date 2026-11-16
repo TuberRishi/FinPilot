@@ -5,9 +5,9 @@ Upgrade the deterministic tax calculation tool (`tax-planner`) to implement the 
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** completed
 
-- [ ] Implement revised Finance Act 2024 Section 115BAC tax slab calculations.
-- [ ] Incorporate updated standard deduction of ₹75,000 for salaried employees under the New Regime.
-- [ ] Provide side-by-side Old vs New Regime delta analysis with optimal scheme recommendation and marginal tax bracket indicator.
-- [ ] Write unit assertions in `scripts/test-type-safety.js` testing ₹7L, ₹10L, ₹15L, and ₹25L income test fixtures against official CBDT tax tables.
+- [x] Implement revised Finance Act 2024 Section 115BAC tax slab calculations.
+- [x] Incorporate updated standard deduction of ₹75,000 for salaried employees under the New Regime.
+- [x] Provide side-by-side Old vs New Regime delta analysis with optimal scheme recommendation and marginal tax bracket indicator.
+- [x] Write unit assertions in `scripts/test-type-safety.js` testing ₹7L, ₹10L, ₹15L, and ₹25L income test fixtures against official CBDT tax tables.

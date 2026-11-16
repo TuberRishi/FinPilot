@@ -5,10 +5,10 @@ Build an interactive slash-command autocomplete menu (`/`) in the Conversational
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** completed
 
-- [ ] Create `src/engine/researchSkillsRegistry.js` defining the 6 high-value research skills with titles, descriptions, icons, categories, and guided prompt templates.
-- [ ] Implement floating slash menu popup in `app/dashboard/workspace/page.jsx` triggered when the user types `/`.
-- [ ] Implement real-time search filtering as the user types after `/`.
-- [ ] Implement Antigravity-style floating hover/focus preview card (`.ws-slash-card`) displaying full description and guidance.
-- [ ] Implement keyboard navigation (`ArrowUp`, `ArrowDown`, `Enter`, `Escape`) and click-to-select behavior.
+- [x] Create `src/engine/researchSkillsRegistry.js` defining the 6 high-value research skills with titles, descriptions, icons, categories, and guided prompt templates.
+- [x] Implement floating slash menu popup in `app/dashboard/workspace/page.jsx` triggered when the user types `/`.
+- [x] Implement real-time search filtering as the user types after `/`.
+- [x] Implement Antigravity-style floating hover/focus preview card (`.ws-slash-card`) displaying full description and guidance.
+- [x] Implement keyboard navigation (`ArrowUp`, `ArrowDown`, `Enter`, `Escape`) and click-to-select behavior.

@@ -2,6 +2,8 @@
 
 import { motion, AnimatePresence } from 'framer-motion';
 import CausalRippleMap from './CausalRippleMap';
+import CounterfactualArtifact from './CounterfactualArtifact';
+import DebtPayoffArtifact from './DebtPayoffArtifact';
 
 /**
  * ArtifactPanel — Hybrid Interactive Artifact Canvas (Claude / Canvas model).
@@ -89,13 +91,13 @@ export default function ArtifactPanel({ isOpen, onClose, artifact }) {
                 fontFamily: 'var(--font-mono)',
                 padding: '2px 8px',
                 borderRadius: 9999,
-                background: 'rgba(16, 185, 129, 0.15)',
-                border: '1px solid rgba(16, 185, 129, 0.3)',
-                color: '#34d399',
+                background: artifact.type === 'counterfactual_chart' ? 'rgba(99, 102, 241, 0.15)' : 'rgba(16, 185, 129, 0.15)',
+                border: artifact.type === 'counterfactual_chart' ? '1px solid rgba(99, 102, 241, 0.3)' : '1px solid rgba(16, 185, 129, 0.3)',
+                color: artifact.type === 'counterfactual_chart' ? '#818cf8' : '#34d399',
                 fontWeight: 600,
               }}
             >
-              LIVE DAG
+              {artifact.type === 'counterfactual_chart' ? 'ARBITRAGE' : artifact.type === 'debt_avalanche_table' ? 'AVALANCHE' : 'LIVE DAG'}
             </span>
             <button
               type="button"
@@ -123,6 +125,14 @@ export default function ArtifactPanel({ isOpen, onClose, artifact }) {
         <div style={{ flex: 1, overflowY: 'auto', padding: 20 }}>
           {artifact.type === 'causal_ripple_map' && (
             <CausalRippleMap artifact={artifact} />
+          )}
+
+          {artifact.type === 'counterfactual_chart' && (
+            <CounterfactualArtifact artifact={artifact} />
+          )}
+
+          {artifact.type === 'debt_avalanche_table' && (
+            <DebtPayoffArtifact artifact={artifact} />
           )}
 
           {/* Academic Context Footer */}

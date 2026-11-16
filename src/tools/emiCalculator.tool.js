@@ -1,38 +1,41 @@
 /**
- * FinPilot AI — EMI Calculator Tool
+ * FinPilot AI — EMI Calculator Tool (Facade)
  * 
- * Calculates Equated Monthly Installment for loans.
- * Formula: EMI = P × r × (1+r)^n / ((1+r)^n - 1)
- * 
- * Provides full amortization schedule with principal/interest breakdowns.
+ * Calculates loan EMI (Equated Monthly Installment), total interest, and full amortization schedule.
+ * Powered by the deep TVMEngine (`src/lib/finance/tvmEngine.js`).
  */
 
 import { createTool } from '../engine/baseTool.js';
+import { calculateLoanEMI } from '../lib/finance/tvmEngine.js';
+import { simulateDebtPayoff } from '../lib/finance/counterfactualEngine.js';
 
 export const emiCalculatorTool = createTool({
   id: 'emi-calculator',
   name: 'EMI Calculator',
-  description: 'Calculates loan EMI (Equated Monthly Installment), total interest, and full amortization schedule. Use for home loans, car loans, personal loans, or any EMI-based debt analysis.',
+  description: 'Calculates loan EMI (Equated Monthly Installment), total interest, and full amortization schedule. Also compares Debt Avalanche vs Snowball payoff strategies across multiple loans.',
   category: 'calculation',
 
   inputSchema: {
     principal: {
       type: 'number',
-      required: true,
+      required: false,
+      default: 1000000,
       min: 1000,
       max: 1000000000,
       description: 'Loan principal amount in ₹',
     },
     annualRate: {
       type: 'number',
-      required: true,
+      required: false,
+      default: 8.5,
       min: 0.1,
       max: 50,
       description: 'Annual interest rate in %',
     },
     years: {
       type: 'number',
-      required: true,
+      required: false,
+      default: 20,
       min: 1,
       max: 40,
       description: 'Loan tenure in years',
@@ -51,81 +54,37 @@ export const emiCalculatorTool = createTool({
       min: 0,
       description: 'Year in which prepayment is made',
     },
+    debts: {
+      type: 'array',
+      required: false,
+      default: [],
+      description: 'Optional array of multiple debts for Avalanche vs Snowball comparison: [{ name, principal, rate, minEMI }]',
+    },
+    monthlyBudget: {
+      type: 'number',
+      required: false,
+      default: 0,
+      min: 0,
+      description: 'Total monthly cash allocated for debt elimination',
+    },
   },
 
   execute(input) {
     const raw = input || {};
-    const principal = Number(raw.principal) || 0;
-    const annualRate = Number(raw.annualRate) || 0;
-    const years = Math.max(1, Number(raw.years) || 1);
-    const prepaymentAmount = Number(raw.prepaymentAmount) || 0;
-    const prepaymentYear = Number(raw.prepaymentYear) || 0;
-
-    const r = annualRate / 100 / 12;
-    const n = years * 12;
-
-    // Calculate EMI
-    let emi = 0;
-    if (r > 0) {
-      emi = principal * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1);
-    } else {
-      emi = principal / n;
-    }
-
-    const totalPayment = emi * n;
-    const totalInterest = totalPayment - principal;
-
-    // Full amortization schedule (yearly)
-    const yearlyData = [];
-    let balance = principal;
-    let totalInterestPaid = 0;
-    let totalPrincipalPaid = 0;
-    let actualTotalPayment = 0;
-
-    for (let y = 1; y <= years; y++) {
-      let yearPrincipal = 0;
-      let yearInterest = 0;
-
-      // Apply prepayment
-      if (prepaymentAmount > 0 && y === prepaymentYear) {
-        balance = Math.max(0, balance - prepaymentAmount);
-      }
-
-      for (let m = 0; m < 12; m++) {
-        if (balance <= 0) break;
-        const interestPart = balance * r;
-        const principalPart = Math.min(emi - interestPart, balance);
-        yearInterest += interestPart;
-        yearPrincipal += principalPart;
-        balance -= principalPart;
-        actualTotalPayment += interestPart + principalPart;
-      }
-
-      totalInterestPaid += yearInterest;
-      totalPrincipalPaid += yearPrincipal;
-
-      yearlyData.push({
-        year: y,
-        principal: Math.round(yearPrincipal),
-        interest: Math.round(yearInterest),
-        balance: Math.max(0, Math.round(balance)),
-        totalPaid: Math.round(totalInterestPaid + totalPrincipalPaid),
+    if (Array.isArray(raw.debts) && raw.debts.length > 0) {
+      return simulateDebtPayoff({
+        debts: raw.debts,
+        monthlyBudget: Number(raw.monthlyBudget) || 0,
       });
-
-      if (balance <= 0) break;
     }
 
-    return {
-      emi: Math.round(emi),
-      principalAmount: principal,
-      annualRate,
-      tenureYears: years,
-      tenureMonths: n,
-      totalPayment: Math.round(prepaymentAmount > 0 ? actualTotalPayment + prepaymentAmount : totalPayment),
-      totalInterest: Math.round(prepaymentAmount > 0 ? totalInterestPaid : totalInterest),
-      interestToLoanRatio: parseFloat((totalInterest / principal * 100).toFixed(1)),
-      yearlyData,
-    };
+    return calculateLoanEMI({
+      principal: Number(raw.principal) || 0,
+      annualRate: Number(raw.annualRate) || 0,
+      years: Math.max(1, Number(raw.years) || 1),
+      prepaymentAmount: Number(raw.prepaymentAmount) || 0,
+      prepaymentYear: Number(raw.prepaymentYear) || 0,
+    });
   },
 });
 

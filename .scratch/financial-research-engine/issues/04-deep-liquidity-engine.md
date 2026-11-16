@@ -5,9 +5,9 @@ Consolidate the overlapping `budget-analyzer` and `cash-flow-analyzer` tools int
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** completed
 
-- [ ] Create deep `LiquidityEngine` module encapsulating 50/30/20 categorization, cash-flow projections, and liquidity runway metrics.
-- [ ] Implement facade adapters for `budgetAnalyzer.tool.js` and `cashFlowAnalyzer.tool.js` preserving their existing schemas and response shapes.
-- [ ] Register the new consolidated engine in `src/engine/toolRegistry.js` and `src/engine/toolMetadata.js`.
-- [ ] Add stress tests asserting that zero income, missing expense categories, or extreme deficit values execute safely with meaningful error diagnostics.
+- [x] Create deep `LiquidityEngine` module encapsulating 50/30/20 categorization, cash-flow projections, and liquidity runway metrics.
+- [x] Implement facade adapters for `budgetAnalyzer.tool.js` and `cashFlowAnalyzer.tool.js` preserving their existing schemas and response shapes.
+- [x] Register the new consolidated engine in `src/engine/toolRegistry.js` and `src/engine/toolMetadata.js`.
+- [x] Add stress tests asserting that zero income, missing expense categories, or extreme deficit values execute safely with meaningful error diagnostics.

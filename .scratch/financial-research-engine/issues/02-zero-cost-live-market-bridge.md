@@ -5,9 +5,9 @@ Implement a 100% free, keyless primary financial data layer for Indian equities 
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** completed
 
-- [ ] Implement keyless live market quote adapter querying public endpoints (`^NSEI`, `^BSESN`, `GC=F`, Indian equities) with a graceful offline fallback to curated benchmark statistics.
-- [ ] Implement keyless open AMFI mutual fund adapter using `MFAPI.in` to look up scheme NAV, 1y/3y CAGR, and fund details.
-- [ ] Connect the live data adapter to `marketIntelligence.tool.js` (`market-intelligence`) without altering the external tool contract.
-- [ ] Add stress tests asserting that network timeouts or malformed symbols fall back gracefully without crashing the agent process.
+- [x] Implement keyless live market quote adapter querying public endpoints (`^NSEI`, `^BSESN`, `GC=F`, Indian equities) with a graceful offline fallback to curated benchmark statistics.
+- [x] Implement keyless open AMFI mutual fund adapter using `MFAPI.in` to look up scheme NAV, 1y/3y CAGR, and fund details.
+- [x] Connect the live data adapter to `marketIntelligence.tool.js` (`market-intelligence`) without altering the external tool contract.
+- [x] Add stress tests asserting that network timeouts or malformed symbols fall back gracefully without crashing the agent process.

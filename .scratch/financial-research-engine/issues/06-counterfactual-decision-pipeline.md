@@ -5,10 +5,10 @@ Implement the execution pipeline for the 6 financial research skills inside `lan
 
 **Blocked by:** Ticket 01 (Slash Command Skills Palette), Ticket 04 (Deep Liquidity Engine), Ticket 05 (Deep TVM Compounding Engine).
 
-**Status:** ready-for-agent
+**Status:** completed
 
-- [ ] Connect `researchSkillsRegistry.js` trigger keywords to `queryClassifier.js` for autonomous intent detection.
-- [ ] Implement slash command parser in `langGraphOrchestrator.js` extracting skill commands from incoming prompts.
-- [ ] Implement counterfactual trajectory modeling function calculating net-worth delta curves and crossover point $t^*$.
-- [ ] Implement debt avalanche vs snowball comparison solver calculating exact interest saved.
-- [ ] Connect the output to the workspace split-panel canvas for rich interactive comparison.
+- [x] Connect `researchSkillsRegistry.js` trigger keywords to `queryClassifier.js` for autonomous intent detection.
+- [x] Implement slash command parser in `langGraphOrchestrator.js` extracting skill commands from incoming prompts.
+- [x] Implement counterfactual trajectory modeling function calculating net-worth delta curves and crossover point $t^*$.
+- [x] Implement debt avalanche vs snowball comparison solver calculating exact interest saved.
+- [x] Connect the output to the workspace split-panel canvas for rich interactive comparison.

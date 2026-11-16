@@ -5,9 +5,9 @@ Unify the compounding arithmetic of `sip-planner`, `goal-planner`, and `emi-calc
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** completed
 
-- [ ] Implement universal TVM mathematical solver module handling regular and stepped compounding, loan amortization, and real vs nominal rate conversions.
-- [ ] Implement facade adapters for `sipPlanner.tool.js`, `goalPlanner.tool.js`, and `emiCalculator.tool.js`.
-- [ ] Connect the unified engine to `src/engine/toolRegistry.js` and `src/engine/toolMetadata.js`.
-- [ ] Add stress tests asserting numerical precision across boundary conditions ($r=0$, $n=1$, extreme tenors).
+- [x] Implement universal TVM mathematical solver module handling regular and stepped compounding, loan amortization, and real vs nominal rate conversions.
+- [x] Implement facade adapters for `sipPlanner.tool.js`, `goalPlanner.tool.js`, and `emiCalculator.tool.js`.
+- [x] Connect the unified engine to `src/engine/toolRegistry.js` and `src/engine/toolMetadata.js`.
+- [x] Add stress tests asserting numerical precision across boundary conditions ($r=0$, $n=1$, extreme tenors).

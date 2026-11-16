@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import InteractiveUI from '../../../components/workspace/InteractiveUI';
@@ -9,6 +9,7 @@ import CitationPill from '../../../components/workspace/CitationPill';
 import TrustTrace from '../../../components/workspace/TrustTrace';
 import LiveExecutionStepper from '../../../components/workspace/LiveExecutionStepper';
 import ArtifactPanel from '../../../components/workspace/ArtifactPanel';
+import { RESEARCH_SKILLS, searchSkills, getSkill } from '../../../src/engine/researchSkillsRegistry';
 
 const WELCOME_MESSAGE = {
   role: 'system',
@@ -72,6 +73,95 @@ export default function Workspace() {
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
 
+  // ── Slash Command Skills Palette State ──
+  const [isSlashOpen, setIsSlashOpen] = useState(false);
+  const [slashIndex, setSlashIndex] = useState(0);
+  const [hoveredSkillId, setHoveredSkillId] = useState(null);
+  const slashMenuRef = useRef(null);
+
+  // Compute filtered research skills based on input after '/'
+  const slashFilter = useMemo(() => {
+    if (!input.startsWith('/')) return '';
+    return input.slice(1).trim().toLowerCase();
+  }, [input]);
+
+  const filteredSkills = useMemo(() => {
+    if (!input.startsWith('/')) return [];
+    return searchSkills(slashFilter);
+  }, [input, slashFilter]);
+
+  // Keep slashIndex within bounds of filtered list
+  useEffect(() => {
+    if (slashIndex >= filteredSkills.length) {
+      setSlashIndex(0);
+    }
+  }, [filteredSkills.length, slashIndex]);
+
+  // Active skill for hover / preview card
+  const activeSkill = useMemo(() => {
+    if (hoveredSkillId) {
+      const found = filteredSkills.find(s => s.id === hoveredSkillId);
+      if (found) return found;
+    }
+    return filteredSkills[slashIndex] || filteredSkills[0] || null;
+  }, [filteredSkills, hoveredSkillId, slashIndex]);
+
+  // Dismiss slash palette when clicking outside
+  useEffect(() => {
+    function handleClickOutside(e) {
+      if (
+        slashMenuRef.current &&
+        !slashMenuRef.current.contains(e.target) &&
+        !inputRef.current?.contains(e.target)
+      ) {
+        setIsSlashOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const handleSelectSkill = (skill) => {
+    if (!skill) return;
+    setInput(skill.promptTemplate);
+    setIsSlashOpen(false);
+    setHoveredSkillId(null);
+    inputRef.current?.focus();
+  };
+
+  const handleInputChange = (e) => {
+    const val = e.target.value;
+    setInput(val);
+    if (val.startsWith('/')) {
+      setIsSlashOpen(true);
+    } else {
+      setIsSlashOpen(false);
+    }
+  };
+
+  const handleInputKeyDown = (e) => {
+    if (!isSlashOpen || filteredSkills.length === 0) return;
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setSlashIndex(prev => (prev + 1) % filteredSkills.length);
+      setHoveredSkillId(null);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setSlashIndex(prev => (prev - 1 + filteredSkills.length) % filteredSkills.length);
+      setHoveredSkillId(null);
+    } else if (e.key === 'Enter' || e.key === 'Tab') {
+      e.preventDefault();
+      const chosen = activeSkill || filteredSkills[0];
+      if (chosen) {
+        handleSelectSkill(chosen);
+      }
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      setIsSlashOpen(false);
+    }
+  };
+
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isProcessing]);
@@ -96,6 +186,7 @@ export default function Workspace() {
     const userMessage = { role: 'user', text: query };
     setMessages(prev => [...prev, userMessage]);
     setInput('');
+    setIsSlashOpen(false);
     setIsProcessing(true);
 
     try {
@@ -431,7 +522,216 @@ export default function Workspace() {
 
           {/* ─── Fixed Bottom Input Bar (Stitch exact: pill, chips, compliance) ─── */}
           <div className="ws-input-bar" style={{ borderTop: '1px solid var(--border-subtle)', background: 'var(--bg-card)', padding: '12px 24px', flexShrink: 0 }}>
-            <div style={{ maxWidth: 800, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div style={{ maxWidth: 800, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 10, position: 'relative' }}>
+              {/* Floating Slash Command Skills Palette with Antigravity-Style Hover Card */}
+              {isSlashOpen && filteredSkills.length > 0 && (
+                <div
+                  ref={slashMenuRef}
+                  className="ws-slash-palette"
+                  style={{
+                    position: 'absolute',
+                    bottom: 'calc(100% + 12px)',
+                    left: 0,
+                    right: 0,
+                    zIndex: 60,
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    gap: 12,
+                    background: 'rgba(19, 18, 27, 0.96)',
+                    backdropFilter: 'blur(24px)',
+                    WebkitBackdropFilter: 'blur(24px)',
+                    border: '1px solid rgba(255, 255, 255, 0.1)',
+                    borderRadius: 12,
+                    boxShadow: '0 16px 40px rgba(0, 0, 0, 0.8)',
+                    padding: 10,
+                    maxHeight: 340,
+                  }}
+                >
+                  {/* Left Column: Command List */}
+                  <div
+                    style={{
+                      flex: '1 1 320px',
+                      minWidth: 280,
+                      maxHeight: 310,
+                      overflowY: 'auto',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 2,
+                      paddingRight: 4,
+                    }}
+                  >
+                    <div style={{ padding: '4px 8px 6px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-tertiary)' }}>
+                        Research Skills ({filteredSkills.length})
+                      </span>
+                      <span style={{ fontSize: 10, fontFamily: 'var(--font-mono)', color: 'var(--primary)' }}>
+                        / to filter
+                      </span>
+                    </div>
+
+                    {filteredSkills.map((skill, idx) => {
+                      const isSelected = (activeSkill && activeSkill.id === skill.id) || (!activeSkill && idx === slashIndex);
+                      return (
+                        <div
+                          key={skill.id}
+                          onClick={() => handleSelectSkill(skill)}
+                          onMouseEnter={() => {
+                            setSlashIndex(idx);
+                            setHoveredSkillId(skill.id);
+                          }}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 10,
+                            padding: '8px 10px',
+                            borderRadius: 8,
+                            cursor: 'pointer',
+                            background: isSelected ? 'rgba(108, 99, 255, 0.2)' : 'transparent',
+                            border: isSelected ? '1px solid rgba(135, 129, 255, 0.4)' : '1px solid transparent',
+                            transition: 'all 0.15s ease',
+                          }}
+                        >
+                          <div
+                            style={{
+                              width: 28,
+                              height: 28,
+                              borderRadius: 6,
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              background: isSelected ? 'rgba(108, 99, 255, 0.35)' : 'rgba(255, 255, 255, 0.05)',
+                              color: isSelected ? 'var(--primary)' : 'var(--text-secondary)',
+                              flexShrink: 0,
+                            }}
+                          >
+                            <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+                              {skill.icon}
+                            </span>
+                          </div>
+                          <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 13, fontWeight: 600, color: 'var(--text-primary)' }}>
+                                {skill.command}
+                              </span>
+                              <span style={{ fontSize: 11, color: 'var(--text-tertiary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                {skill.name}
+                              </span>
+                            </div>
+                            <span style={{ fontSize: 11, color: 'var(--text-tertiary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                              {skill.summary}
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Right Column: Antigravity-Style Floating Preview Card */}
+                  {activeSkill && (
+                    <div
+                      className="ws-slash-card"
+                      style={{
+                        flex: '1 1 360px',
+                        minWidth: 280,
+                        maxHeight: 310,
+                        background: 'rgba(10, 10, 15, 0.85)',
+                        border: '1px solid rgba(255, 255, 255, 0.08)',
+                        borderRadius: 8,
+                        padding: 12,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 10,
+                        overflowY: 'auto',
+                      }}
+                    >
+                      {/* Header */}
+                      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <div
+                            style={{
+                              width: 28,
+                              height: 28,
+                              borderRadius: 6,
+                              background: 'rgba(108, 99, 255, 0.25)',
+                              border: '1px solid rgba(135, 129, 255, 0.4)',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              color: 'var(--primary)',
+                              flexShrink: 0,
+                            }}
+                          >
+                            <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+                              {activeSkill.icon}
+                            </span>
+                          </div>
+                          <div>
+                            <div style={{ fontFamily: 'var(--font-mono)', fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>
+                              {activeSkill.command}
+                            </div>
+                            <div style={{ fontSize: 11, color: 'var(--text-tertiary)' }}>
+                              {activeSkill.name}
+                            </div>
+                          </div>
+                        </div>
+                        <span
+                          style={{
+                            fontSize: 10,
+                            fontWeight: 600,
+                            padding: '2px 8px',
+                            borderRadius: 9999,
+                            background: 'rgba(108, 99, 255, 0.15)',
+                            border: '1px solid rgba(108, 99, 255, 0.3)',
+                            color: 'var(--primary)',
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
+                          {activeSkill.category}
+                        </span>
+                      </div>
+
+                      {/* Description */}
+                      <div style={{ fontSize: 11.5, lineHeight: 1.5, color: 'var(--text-secondary)', whiteSpace: 'pre-line' }}>
+                        {activeSkill.description}
+                      </div>
+
+                      {/* Prompt Template Preview */}
+                      <div
+                        style={{
+                          marginTop: 'auto',
+                          background: 'rgba(0, 0, 0, 0.5)',
+                          border: '1px solid rgba(255, 255, 255, 0.06)',
+                          borderRadius: 6,
+                          padding: '8px 10px',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: 4,
+                        }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                          <span style={{ fontSize: 9.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-tertiary)' }}>
+                            Prompt Template Preview
+                          </span>
+                          <span style={{ fontSize: 9.5, color: 'var(--primary)', fontFamily: 'var(--font-mono)' }}>
+                            Tab or Enter ↵
+                          </span>
+                        </div>
+                        <div style={{ fontSize: 11, color: 'var(--text-primary)', fontStyle: 'italic', lineHeight: 1.35 }}>
+                          &ldquo;{activeSkill.promptTemplate}&rdquo;
+                        </div>
+                      </div>
+
+                      {/* Navigation Keys Helper */}
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 10, color: 'var(--text-tertiary)', borderTop: '1px solid rgba(255, 255, 255, 0.06)', paddingTop: 6 }}>
+                        <span>↑↓ to navigate</span>
+                        <span>↵ / Tab to select</span>
+                        <span>Esc to dismiss</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
               {/* Suggestion Chips */}
               <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 4 }}>
                 {workflowSuggestions.map((s, i) => (
@@ -447,8 +747,9 @@ export default function Workspace() {
                   ref={inputRef}
                   type="text"
                   value={input}
-                  onChange={e => setInput(e.target.value)}
-                  placeholder="Ask a financial question..."
+                  onChange={handleInputChange}
+                  onKeyDown={handleInputKeyDown}
+                  placeholder="Ask a financial question or type / for research skills..."
                   style={{
                     width: '100%', height: 48,
                     background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)',

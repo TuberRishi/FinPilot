@@ -8,6 +8,7 @@
  */
 
 import { createTool } from '../engine/baseTool.js';
+import { fetchLiveQuote, fetchMutualFundNav } from '../lib/finance/liveMarketClient.js';
 
 // ─── Historical Benchmark Data (curated, approximate) ───
 const BENCHMARKS = {
@@ -135,8 +136,20 @@ export const marketIntelligenceTool = createTool({
       type: 'string',
       required: false,
       default: 'benchmarks',
-      enum: ['benchmarks', 'sectors', 'compare', 'inflation'],
+      enum: ['benchmarks', 'sectors', 'compare', 'inflation', 'live', 'mutual_fund'],
       description: 'Type of market data to retrieve',
+    },
+    symbol: {
+      type: 'string',
+      required: false,
+      default: '',
+      description: 'Stock or index symbol for live market quotes (e.g., "^NSEI", "RELIANCE", "TCS", "GC=F")',
+    },
+    schemeCode: {
+      type: 'string',
+      required: false,
+      default: '',
+      description: 'AMFI scheme code or fund search query (e.g., "120503", "Axis Bluechip")',
     },
     assetClasses: {
       type: 'array',
@@ -146,10 +159,30 @@ export const marketIntelligenceTool = createTool({
     },
   },
 
-  execute(input, log) {
-    const { query, type, assetClasses } = input || {};
-    const q = String(query || '').toLowerCase();
+  async execute(input, log) {
+    const { query, type, assetClasses, symbol, schemeCode } = input || {};
+    const q = String(query || '').toLowerCase().trim();
     const safeAssetClasses = Array.isArray(assetClasses) ? assetClasses : [];
+
+    // ─── Live Market Quote (Primary Keyless Live Data) ───
+    if (type === 'live' || Boolean(symbol) || q.startsWith('live ') || q.startsWith('quote ') || q === 'nifty' || q === 'sensex' || q === 'gold') {
+      const target = symbol || (q.startsWith('live ') ? q.slice(5) : q.startsWith('quote ') ? q.slice(6) : q);
+      const quote = await fetchLiveQuote(target || '^NSEI');
+      return {
+        type: 'live_quote',
+        ...quote,
+      };
+    }
+
+    // ─── Live Mutual Fund NAV (Open AMFI MFAPI.in) ───
+    if (type === 'mutual_fund' || Boolean(schemeCode) || q.includes('mutual fund') || q.includes('nav of') || /^\d{5,6}$/.test(q)) {
+      const target = schemeCode || (q.includes('nav of') ? q.replace(/.*nav of\s+/i, '') : q);
+      const mf = await fetchMutualFundNav(target || '120503');
+      return {
+        type: 'mutual_fund_nav',
+        ...mf,
+      };
+    }
 
     // ─── Compare specific asset classes ───
     if (type === 'compare' || safeAssetClasses.length > 0) {

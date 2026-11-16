@@ -209,6 +209,173 @@ try {
   console.error('Fatal crash during confidence engine tests:', e);
 }
 
+console.log('\n=== 5. Testing Zero-Cost Live Market & Mutual Fund Data Layer ===');
+
+try {
+  const { fetchLiveQuote, fetchMutualFundNav, normalizeTicker } = await import('../src/lib/finance/liveMarketClient.js');
+
+  // Test ticker normalization
+  assert(normalizeTicker('nifty') === '^NSEI', 'Ticker "nifty" normalizes to "^NSEI"');
+  assert(normalizeTicker('sensex') === '^BSESN', 'Ticker "sensex" normalizes to "^BSESN"');
+  assert(normalizeTicker('reliance') === 'RELIANCE.NS', 'Ticker "reliance" normalizes to "RELIANCE.NS"');
+
+  // Test live/fallback quote retrieval
+  const nseQuote = await fetchLiveQuote('^NSEI', 1500);
+  assert(nseQuote && typeof nseQuote.price === 'number', 'Nifty quote returns numerical price');
+  assert('isFallback' in nseQuote, 'Quote contains isFallback flag');
+
+  const unknownQuote = await fetchLiveQuote('NON_EXISTENT_XYZ_TICKER', 1000);
+  assert(unknownQuote && unknownQuote.price > 0, 'Unknown ticker returns fallback without throwing');
+  assert(unknownQuote.isFallback === true, 'Unknown ticker is marked as fallback');
+
+  // Test live/fallback mutual fund NAV
+  const mfNav = await fetchMutualFundNav('120503', 1500);
+  assert(mfNav && typeof mfNav.nav === 'number', 'Mutual fund NAV returns numerical nav');
+  assert(mfNav.schemeName && typeof mfNav.schemeName === 'string', 'Mutual fund returns scheme name');
+
+  // Test market-intelligence tool live mode
+  const toolRes = await registry.invoke('market-intelligence', { type: 'live', symbol: '^NSEI' });
+  assert(toolRes.success === true, 'Market intelligence tool executes live quote successfully');
+  assert(toolRes.data && toolRes.data.type === 'live_quote', 'Market intelligence returns live_quote type');
+} catch (e) {
+  failed++;
+  console.error('Fatal crash during live market client tests:', e);
+}
+
+console.log('\n=== 6. Testing Statutory Finance Act 2024–25 Tax Engine ===');
+
+try {
+  // Test Case 1: ₹7,00,000 Gross Salary (Zero Tax with Standard Deduction & 87A Rebate)
+  const tax7L = await registry.invoke('tax-planner', { annualIncome: 700000 });
+  assert(tax7L.success === true, 'Tax planner computes ₹7L income without throwing');
+  assert(tax7L.data.newRegime.totalTax === 0, `₹7L gross salary has ₹0 tax under New Regime (got ₹${tax7L.data.newRegime.totalTax})`);
+
+  // Test Case 2: ₹10,00,000 Gross Salary (₹44,200 New Regime Tax)
+  const tax10L = await registry.invoke('tax-planner', { annualIncome: 1000000 });
+  assert(tax10L.data.newRegime.totalTax === 44200, `₹10L gross salary has exact ₹44,200 tax under New Regime (got ₹${tax10L.data.newRegime.totalTax})`);
+
+  // Test Case 3: ₹15,00,000 Gross Salary (₹1,30,000 New Regime Tax)
+  const tax15L = await registry.invoke('tax-planner', { annualIncome: 1500000 });
+  assert(tax15L.data.newRegime.totalTax === 130000, `₹15L gross salary has exact ₹1,30,000 tax under New Regime (got ₹${tax15L.data.newRegime.totalTax})`);
+
+  // Test Case 4: ₹25,00,000 Gross Salary (₹4,34,200 New Regime Tax)
+  const tax25L = await registry.invoke('tax-planner', { annualIncome: 2500000 });
+  assert(tax25L.data.newRegime.totalTax === 434200, `₹25L gross salary has exact ₹4,34,200 tax under New Regime (got ₹${tax25L.data.newRegime.totalTax})`);
+  assert(tax25L.data.statutoryReference.includes('Finance Act 2024'), 'Returns Finance Act 2024 statutory reference');
+} catch (e) {
+  failed++;
+  console.error('Fatal crash during statutory tax engine tests:', e);
+}
+
+console.log('\n=== 7. Testing Deep Liquidity & Cash Flow Engine ===');
+
+try {
+  const { analyze503020Budget, projectCashFlowRunway } = await import('../src/lib/finance/liquidityEngine.js');
+
+  // Test 50/30/20 Budget Analysis
+  const budget = analyze503020Budget({
+    monthlyIncome: 100000,
+    expenses: [
+      { category: 'rent', amount: 30000 },
+      { category: 'groceries', amount: 15000 },
+      { category: 'dining', amount: 15000 },
+      { category: 'investments', amount: 25000 },
+    ],
+  });
+  assert(budget.scoring.needs.amount === 45000, 'Needs sum to ₹45,000 (45%)');
+  assert(budget.scoring.wants.amount === 15000, 'Wants sum to ₹15,000 (15%)');
+  assert(budget.scoring.savings.amount === 25000, 'Savings sum to ₹25,000 (25%)');
+  assert(budget.budgetScore >= 80, `Budget health score is healthy (got ${budget.budgetScore})`);
+
+  // Test Cash Flow Runway Projection
+  const runway = projectCashFlowRunway({
+    monthlyIncome: 150000,
+    fixedExpenses: 60000,
+    variableExpenses: 30000,
+    monthlyInvestments: 20000,
+    liquidReserves: 540000,
+    projectionMonths: 12,
+  });
+  assert(runway.monthlySurplus === 40000, 'Monthly surplus is ₹40,000');
+  assert(runway.cashRunwayMonths === 6.0, `Cash runway correctly calculates 6.0 months (got ${runway.cashRunwayMonths})`);
+  assert(runway.sustainability === 'Strong', `Sustainability is rated Strong (got ${runway.sustainability})`);
+} catch (e) {
+  failed++;
+  console.error('Fatal crash during deep liquidity engine tests:', e);
+}
+
+console.log('\n=== 8. Testing Deep TVM Compounding Engine ===');
+
+try {
+  const { calculateSIP, calculateLoanEMI, calculateGoalSIP } = await import('../src/lib/finance/tvmEngine.js');
+
+  // Test Zero-Return SIP boundary (r = 0%)
+  const zeroSIP = calculateSIP({ monthlyAmount: 10000, years: 5, annualReturn: 0 });
+  assert(zeroSIP.futureValue === 600000, `Zero-return SIP returns exact total invested (got ${zeroSIP.futureValue})`);
+  assert(zeroSIP.wealthGained === 0, 'Wealth gained is 0 at 0% return');
+
+  // Test Loan EMI (₹50L @ 8.5% for 20 years)
+  const homeLoan = calculateLoanEMI({ principal: 5000000, annualRate: 8.5, years: 20 });
+  assert(homeLoan.emi === 43391, `₹50L loan EMI is ₹43,391 (got ${homeLoan.emi})`);
+  assert(homeLoan.yearlyData.length === 20, 'Generates 20-year amortization schedule');
+
+  // Test Goal SIP Bridge
+  const goal = calculateGoalSIP({ targetAmount: 10000000, years: 15, annualReturn: 12, inflationRate: 0 });
+  assert(goal.requiredMonthlySIP > 18000 && goal.requiredMonthlySIP < 22000, `₹1 Cr goal required SIP is in expected range (got ${goal.requiredMonthlySIP})`);
+} catch (e) {
+  failed++;
+  console.error('Fatal crash during deep TVM engine tests:', e);
+}
+
+console.log('\n=== 9. Testing Research Skills Pipeline & Dual-Mode Activation ===');
+
+try {
+  const { simulateCounterfactualArbitrage, simulateDebtPayoff } = await import('../src/lib/finance/counterfactualEngine.js');
+
+  // Test 1: Explicit Slash Command routing
+  const explicitClass = classifyQuery('/counterfactual Prepay ₹45L loan vs invest');
+  assert(explicitClass.isResearchSkill === true, 'Explicit "/counterfactual" classifies as research skill');
+  assert(explicitClass.researchSkill.id === 'counterfactual', 'Identifies counterfactual skill id');
+  assert(explicitClass.suggestedTool === 'scenario-simulator', 'Routes to scenario-simulator');
+
+  // Test 2: Autonomous Semantic Triggering (without slash)
+  const autoClass = classifyQuery('Should I prepay my ₹45L home loan or invest in Nifty 50?');
+  assert(autoClass.isResearchSkill === true, 'Natural language prepay vs invest query autonomously matches research skill');
+  assert(autoClass.researchSkill.id === 'counterfactual', 'Autonomously matches counterfactual skill id');
+
+  // Test 3: Simple conceptual queries NOT hijacked
+  const simpleClass = classifyQuery('What is an emergency fund?');
+  assert(simpleClass.type === 'SIMPLE', 'Simple query "What is an emergency fund?" remains SIMPLE');
+  assert(!simpleClass.isResearchSkill, 'Simple lookup does not hijack into research skill');
+
+  // Test 4: Counterfactual Arbitrage Trajectory Calculation
+  const cfResult = simulateCounterfactualArbitrage({
+    loanPrincipal: 4500000,
+    loanRate: 8.75,
+    loanYears: 15,
+    investmentReturn: 12,
+    monthlySurplus: 15000,
+  });
+  assert(cfResult.debtFreeYearsPathA > 0, `Path A debt-free in ${cfResult.debtFreeYearsPathA} years`);
+  assert(cfResult.crossoverYear >= 3 && cfResult.crossoverYear <= 12, `Crossover inflection point t* detected at Year ${cfResult.crossoverYear}`);
+  assert(cfResult.yearlyComparison.length === 15, 'Generates 15-year net worth delta comparison');
+
+  // Test 5: Debt Payoff Simulation (Avalanche vs Snowball)
+  const debtResult = simulateDebtPayoff({
+    debts: [
+      { name: 'Home Loan', principal: 3500000, rate: 8.5 },
+      { name: 'Car Loan', principal: 400000, rate: 9.2 },
+      { name: 'Personal Loan', principal: 200000, rate: 13.5 },
+    ],
+    monthlyBudget: 60000,
+  });
+  assert(debtResult.avalanche.totalInterestPaid <= debtResult.snowball.totalInterestPaid, 'Avalanche interest is <= Snowball interest');
+  assert(debtResult.interestSavedByAvalanche >= 0, `Avalanche saves ₹${debtResult.interestSavedByAvalanche} in interest`);
+} catch (e) {
+  failed++;
+  console.error('Fatal crash during research skills pipeline tests:', e);
+}
+
 console.log('\n========================================');
 console.log(`Results: ${passed} passed, ${failed} failed`);
 console.log('========================================\n');

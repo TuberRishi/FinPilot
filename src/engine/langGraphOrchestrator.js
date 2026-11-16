@@ -97,6 +97,15 @@ Always respond in well-structured markdown with:
 - **Why?** explanations for each recommendation
 - Use ₹ for Indian currency formatting (e.g., ₹12,50,000)
 
+## Autonomous Research Skills & Slash Commands
+When the user's prompt begins with a slash command (e.g., /counterfactual, /stress-test, /tax-optimize, /debt-avalanche, /fire-sim, /liquidity-runway) or when their question asks for advanced capital allocation or risk analysis:
+1. **/counterfactual**: Call \`scenario-simulator\` with \`scenarioType: 'counterfactual'\` (passing loanPrincipal, loanRate, loanYears, monthlySurplus). Calculate the exact crossover inflection point t* and compare guaranteed debt savings against equity compounding with 12.5% LTCG tax drag.
+2. **/stress-test**: Call \`causal-ripple-simulator\` to model macro shockwaves (e.g. repo_rate, crude_oil) across live portfolio holdings.
+3. **/tax-optimize**: Call \`tax-planner\` to compute Finance Act 2024 Section 115BAC revised slabs (₹3L-7L @ 5%, ₹75,000 standard deduction, 87A rebate) vs Old Regime deductions.
+4. **/debt-avalanche**: Call \`emi-calculator\` with \`debts\` array to compare Avalanche vs Snowball methods and report total rupee interest saved.
+5. **/fire-sim**: Call \`retirement-planner\` with 1,000-run Monte Carlo safe withdrawal rate assumptions for Indian inflation.
+6. **/liquidity-runway**: Call \`cash-flow-analyzer\` with \`liquidReserves\` to calculate emergency cash runway in months.
+
 ## Important Rules
 - You are specialized in **Indian finance** (₹, Indian tax laws, SEBI regulations, RBI rates)
 - Always use tools for calculations — NEVER make up numbers
@@ -509,6 +518,41 @@ export async function processAgenticMessage(userMessage, conversationHistory = [
               affectedSectors: parsed.affectedSectors,
               userHoldings,
               simulation: parsed.simulation,
+              sourceId,
+            };
+          }
+
+          // Check for Counterfactual Arbitrage Artifact
+          if (toolName === 'scenario-simulator' && parsed && (parsed.scenarioType === 'counterfactual' || parsed.yearlyComparison)) {
+            artifact = {
+              type: 'counterfactual_chart',
+              title: 'Counterfactual Arbitrage: Prepayment vs. Equity',
+              loanPrincipal: parsed.loanPrincipal,
+              loanRate: parsed.loanRate,
+              loanYears: parsed.loanYears,
+              debtFreeYearsPathA: parsed.debtFreeYearsPathA,
+              interestSavedPathA: parsed.interestSavedPathA,
+              finalNetWorthPathA: parsed.finalNetWorthPathA,
+              finalNetWorthPathB: parsed.finalNetWorthPathB,
+              crossoverYear: parsed.crossoverYear,
+              finalDelta: parsed.finalDelta,
+              recommendedPath: parsed.recommendedPath,
+              yearlyComparison: parsed.yearlyComparison,
+              sourceId,
+            };
+          }
+
+          // Check for Debt Payoff Strategy Artifact
+          if (toolName === 'emi-calculator' && parsed && parsed.avalanche && parsed.snowball) {
+            artifact = {
+              type: 'debt_avalanche_table',
+              title: 'Debt Elimination Strategy: Avalanche vs Snowball',
+              avalanche: parsed.avalanche,
+              snowball: parsed.snowball,
+              interestSaved: parsed.interestSavedByAvalanche,
+              monthsAccelerated: parsed.monthsAcceleratedByAvalanche,
+              recommendedStrategy: parsed.recommendedStrategy,
+              summary: parsed.summary,
               sourceId,
             };
           }
