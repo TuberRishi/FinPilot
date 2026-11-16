@@ -36,17 +36,29 @@ export const webSearchTool = createTool({
   },
 
   execute: async (input, log) => {
-    const { query, maxResults } = input;
+    const raw = input || {};
+    const query = String(raw.query || '').trim();
+    const maxResults = Math.min(10, Math.max(1, Number(raw.maxResults) || 5));
+
+    if (!query) {
+      return {
+        query: '',
+        resultCount: 0,
+        results: [],
+        summary: 'No search query was provided.',
+      };
+    }
     
     try {
       // Dynamic import to avoid issues if package isn't installed yet
       const { search } = await import('duck-duck-scrape');
       
       const searchResults = await search(query, { safeSearch: 0 });
-      const results = searchResults.results.slice(0, maxResults).map(r => ({
-        title: r.title,
-        url: r.url,
-        snippet: r.description,
+      const rawResults = Array.isArray(searchResults?.results) ? searchResults.results : [];
+      const results = rawResults.slice(0, maxResults).map(r => ({
+        title: r?.title || 'No Title',
+        url: r?.url || '#',
+        snippet: r?.description || '',
       }));
 
       log.info(`Web search returned ${results.length} results for: "${query}"`);

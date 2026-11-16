@@ -60,9 +60,10 @@ export const budgetAnalyzerTool = createTool({
   },
 
   execute(input, log) {
-    const { monthlyIncome, expenses } = input;
+    const raw = input || {};
+    const expenses = Array.isArray(raw.expenses) ? raw.expenses : [];
 
-    if (!Array.isArray(expenses) || expenses.length === 0) {
+    if (expenses.length === 0) {
       throw new Error('Expenses array must contain at least one entry.');
     }
 
@@ -72,13 +73,14 @@ export const budgetAnalyzerTool = createTool({
     let totalExpenses = 0;
 
     for (const exp of expenses) {
-      if (!exp.category || typeof exp.amount !== 'number') {
+      const amt = Number(exp?.amount);
+      if (!exp?.category || isNaN(amt) || amt <= 0) {
         log.warn(`Skipping invalid expense entry: ${JSON.stringify(exp)}`);
         continue;
       }
       const type = CATEGORY_TYPES[exp.category] || 'uncategorized';
-      buckets[type] += exp.amount;
-      totalExpenses += exp.amount;
+      buckets[type] += amt;
+      totalExpenses += amt;
 
       if (!categoryBreakdown[exp.category]) {
         categoryBreakdown[exp.category] = {
@@ -88,15 +90,17 @@ export const budgetAnalyzerTool = createTool({
           amount: 0,
         };
       }
-      categoryBreakdown[exp.category].amount += exp.amount;
+      categoryBreakdown[exp.category].amount += amt;
     }
 
+    const income = Math.max(1, Number(raw.monthlyIncome) || totalExpenses || 50000);
+
     // Calculate percentages
-    const needsPercent = (buckets.needs / monthlyIncome) * 100;
-    const wantsPercent = (buckets.wants / monthlyIncome) * 100;
-    const savingsPercent = (buckets.savings / monthlyIncome) * 100;
-    const unallocated = monthlyIncome - totalExpenses;
-    const unallocatedPercent = (unallocated / monthlyIncome) * 100;
+    const needsPercent = (buckets.needs / income) * 100;
+    const wantsPercent = (buckets.wants / income) * 100;
+    const savingsPercent = (buckets.savings / income) * 100;
+    const unallocated = income - totalExpenses;
+    const unallocatedPercent = (unallocated / income) * 100;
 
     // 50/30/20 scoring
     const scoring = {

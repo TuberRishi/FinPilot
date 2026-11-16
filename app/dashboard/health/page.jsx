@@ -119,11 +119,24 @@ export default function HealthPage() {
             <span className="material-symbols-outlined" style={{ fontSize: 18 }}>favorite</span>
           </div>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)', flexWrap: 'wrap' }}>
               <h1 className="text-headline-lg" style={{ letterSpacing: '-0.01em' }}>Financial Wellness</h1>
-              <span className="badge" style={{ background: 'rgba(62, 222, 178, 0.1)', color: 'var(--secondary)', border: 'none', fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.08em' }}>AI Evaluated</span>
+              <span style={{
+                fontSize: 10,
+                padding: '2px 8px',
+                borderRadius: 9999,
+                background: 'rgba(99, 102, 241, 0.15)',
+                border: '1px solid rgba(99, 102, 241, 0.35)',
+                color: '#a5b4fc',
+                fontFamily: 'var(--font-mono)',
+                fontWeight: 600,
+              }}>
+                PREVIEW • FUTURE SCOPE
+              </span>
             </div>
-            <p className="text-body-sm" style={{ color: 'var(--text-tertiary)' }}>Your overall financial health assessment and real-time stress index</p>
+            <p className="text-body-sm" style={{ color: 'var(--text-tertiary)' }}>
+              Experimental composite health diagnostic. Unified 4-pillar stress-testing and prescriptive action plans are synthesized via the <Link href="/dashboard/workspace" style={{ color: 'var(--primary)', textDecoration: 'underline' }}>AI Workspace</Link> (Thesis Chapter 8).
+            </p>
           </div>
         </div>
 
@@ -218,9 +231,13 @@ export default function HealthPage() {
 
           {/* Key AI Recommendation Banner (Stitch exact) */}
           {(() => {
-            const weakMetric = metrics.find(m => m.status === 'warning' || m.status === 'critical') || metrics.find(m => m.score < 80) || metrics[0];
-            const potentialPts = weakMetric.status === 'critical' ? '+15 pts' : weakMetric.status === 'warning' ? '+10 pts' : '+8 pts';
-            const actionAdvice = weakMetric.label === 'Emergency Fund'
+            const weakMetric = (metrics && metrics.length > 0)
+              ? (metrics.find(m => m.status === 'warning' || m.status === 'critical') || metrics.find(m => m.score < 80) || metrics[0])
+              : null;
+            const potentialPts = weakMetric?.status === 'critical' ? '+15 pts' : weakMetric?.status === 'warning' ? '+10 pts' : '+8 pts';
+            const actionAdvice = !weakMetric
+              ? 'Maintain your regular savings and balanced asset allocation to keep your portfolio on track.'
+              : weakMetric.label === 'Emergency Fund'
               ? 'Augment liquid savings to 6 months of baseline expenses for maximum financial resilience.'
               : weakMetric.label === 'Debt-to-Income'
               ? 'Pay down highest-interest liabilities to bring debt service ratio below the 30% safety threshold.'

@@ -90,7 +90,20 @@ export async function invoke(toolId, input = {}) {
   }
 
   log.info(`Invoking tool: ${tool.name} (${toolId})`);
-  return await tool.execute(input);
+  try {
+    return await tool.execute(input);
+  } catch (err) {
+    log.error('INVOCATION_ERROR', `Failed invoking ${toolId}: ${err.message}`, { stack: err.stack });
+    return {
+      success: false,
+      data: null,
+      error: {
+        code: 'EXECUTION_ERROR',
+        message: err.message || 'Tool execution threw an unexpected error',
+      },
+      meta: { toolId, executionTime: 0, timestamp: Date.now() },
+    };
+  }
 }
 
 /**

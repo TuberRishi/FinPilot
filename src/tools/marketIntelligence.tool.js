@@ -147,13 +147,14 @@ export const marketIntelligenceTool = createTool({
   },
 
   execute(input, log) {
-    const { query, type, assetClasses } = input;
-    const q = query.toLowerCase();
+    const { query, type, assetClasses } = input || {};
+    const q = String(query || '').toLowerCase();
+    const safeAssetClasses = Array.isArray(assetClasses) ? assetClasses : [];
 
     // ─── Compare specific asset classes ───
-    if (type === 'compare' || assetClasses.length > 0) {
-      const toCompare = assetClasses.length > 0
-        ? assetClasses
+    if (type === 'compare' || safeAssetClasses.length > 0) {
+      const toCompare = safeAssetClasses.length > 0
+        ? safeAssetClasses
         : Object.keys(BENCHMARKS).slice(0, 5); // Default top 5
 
       const comparison = toCompare

@@ -176,7 +176,16 @@ export async function deleteUserSessions(userId) {
  */
 export function generateSessionTitle(text) {
   if (!text) return 'New Chat';
-  const cleaned = text.replace(/[\n\r]+/g, ' ').trim();
+  let str = '';
+  if (typeof text === 'string') {
+    str = text;
+  } else if (Array.isArray(text)) {
+    str = text.map(b => (typeof b === 'string' ? b : b?.text || b?.content || '')).join(' ');
+  } else {
+    str = String(text || '');
+  }
+  const cleaned = str.replace(/[\n\r]+/g, ' ').trim();
+  if (!cleaned) return 'New Chat';
   return cleaned.length > 50 ? cleaned.slice(0, 47) + '...' : cleaned;
 }
 

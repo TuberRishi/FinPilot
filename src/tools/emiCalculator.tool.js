@@ -54,7 +54,13 @@ export const emiCalculatorTool = createTool({
   },
 
   execute(input) {
-    const { principal, annualRate, years, prepaymentAmount, prepaymentYear } = input;
+    const raw = input || {};
+    const principal = Number(raw.principal) || 0;
+    const annualRate = Number(raw.annualRate) || 0;
+    const years = Math.max(1, Number(raw.years) || 1);
+    const prepaymentAmount = Number(raw.prepaymentAmount) || 0;
+    const prepaymentYear = Number(raw.prepaymentYear) || 0;
+
     const r = annualRate / 100 / 12;
     const n = years * 12;
 

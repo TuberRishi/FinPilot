@@ -214,17 +214,23 @@ export const contributeToGoalTool = createTool({
     log.info(`Attempting to contribute ₹${amount} to goal: "${goalNameOrId}"`);
 
     // First, try to find the goal by exact goalId
-    let goal = await getGoalById(goalNameOrId);
+    let goal = goalNameOrId ? await getGoalById(String(goalNameOrId)) : null;
 
     // If not found by ID, search by name (case-insensitive)
     if (!goal) {
       const allGoals = await getGoals();
-      const searchLower = goalNameOrId.toLowerCase().trim();
-      goal = allGoals.find(g => g.name.toLowerCase().trim() === searchLower);
+      const searchLower = String(goalNameOrId || '').toLowerCase().trim();
+      
+      if (searchLower) {
+        goal = allGoals.find(g => (g.name || '').toLowerCase().trim() === searchLower);
 
-      // Fuzzy fallback: partial match
-      if (!goal) {
-        goal = allGoals.find(g => g.name.toLowerCase().includes(searchLower) || searchLower.includes(g.name.toLowerCase()));
+        // Fuzzy fallback: partial match
+        if (!goal) {
+          goal = allGoals.find(g => {
+            const gName = (g.name || '').toLowerCase();
+            return gName.includes(searchLower) || searchLower.includes(gName);
+          });
+        }
       }
     }
 
@@ -233,7 +239,7 @@ export const contributeToGoalTool = createTool({
       const allGoals = await getGoals();
       return {
         success: false,
-        error: `Goal "${goalNameOrId}" not found. Available goals: ${allGoals.map(g => g.name).join(', ')}`,
+        error: `Goal "${goalNameOrId || 'unspecified'}" not found. Available goals: ${allGoals.map(g => g.name || 'Unnamed').join(', ')}`,
       };
     }
 
@@ -325,19 +331,23 @@ export const tradePortfolioHoldingTool = createTool({
     log.info(`Attempting to ${type} ₹${amount} on holding: "${holdingNameOrId}"`);
 
     // First, try to find by exact holdingId
-    let holding = await getHoldingById(holdingNameOrId);
+    let holding = holdingNameOrId ? await getHoldingById(String(holdingNameOrId)) : null;
 
     // If not found by ID, search by name (case-insensitive)
     if (!holding) {
       const allHoldings = await getHoldings();
-      const searchLower = holdingNameOrId.toLowerCase().trim();
-      holding = allHoldings.find(h => h.name.toLowerCase().trim() === searchLower);
+      const searchLower = String(holdingNameOrId || '').toLowerCase().trim();
 
-      // Fuzzy fallback: partial match
-      if (!holding) {
-        holding = allHoldings.find(h =>
-          h.name.toLowerCase().includes(searchLower) || searchLower.includes(h.name.toLowerCase())
-        );
+      if (searchLower) {
+        holding = allHoldings.find(h => (h.name || '').toLowerCase().trim() === searchLower);
+
+        // Fuzzy fallback: partial match
+        if (!holding) {
+          holding = allHoldings.find(h => {
+            const hName = (h.name || '').toLowerCase();
+            return hName.includes(searchLower) || searchLower.includes(hName);
+          });
+        }
       }
     }
 
@@ -346,21 +356,23 @@ export const tradePortfolioHoldingTool = createTool({
       const allHoldings = await getHoldings();
       return {
         success: false,
-        error: `Holding "${holdingNameOrId}" not found. Available holdings: ${allHoldings.map(h => h.name).join(', ')}`,
+        error: `Holding "${holdingNameOrId || 'unspecified'}" not found. Available holdings: ${allHoldings.map(h => h.name || 'Unnamed').join(', ')}`,
       };
     }
 
+    const tradeType = String(type || 'BUY').toUpperCase();
+
     // For SELL, check sufficient balance
-    if (type.toUpperCase() === 'SELL' && Number(amount) > (holding.current || 0)) {
+    if (tradeType === 'SELL' && Number(amount) > (holding.current || 0)) {
       return {
         success: false,
-        error: `Insufficient balance for "${holding.name}". Current value: ₹${(holding.current || 0).toLocaleString('en-IN')}. Requested sell: ₹${Number(amount).toLocaleString('en-IN')}.`,
+        error: `Insufficient balance for "${holding.name || 'Holding'}". Current value: ₹${(holding.current || 0).toLocaleString('en-IN')}. Requested sell: ₹${Number(amount).toLocaleString('en-IN')}.`,
       };
     }
 
     // Execute the trade
     const result = await recordTrade(holding.holdingId, {
-      type: type.toUpperCase(),
+      type: tradeType,
       amount: Number(amount),
       note: note || 'AI Copilot trade',
       source: 'ai_copilot',

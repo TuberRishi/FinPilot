@@ -103,21 +103,28 @@ export const retirementPlannerTool = createTool({
   },
 
   execute(input) {
-    const {
-      currentAge, retirementAge, lifeExpectancy, monthlyExpenses,
-      monthlyIncome, currentSavings, currentSIP, inflationRate,
-      preRetirementReturn, postRetirementReturn, pensionIncome,
-    } = input;
+    const raw = input || {};
+    const currentAge = Number(raw.currentAge) || 30;
+    const retirementAge = Number(raw.retirementAge) || 60;
+    const lifeExpectancy = Number(raw.lifeExpectancy) || 85;
+    const monthlyExpenses = Number(raw.monthlyExpenses) || 0;
+    const monthlyIncome = Number(raw.monthlyIncome) || 0;
+    const currentSavings = Number(raw.currentSavings) || 0;
+    const currentSIP = Number(raw.currentSIP) || 0;
+    const inflationRate = Number(raw.inflationRate ?? 6);
+    const preRetirementReturn = Number(raw.preRetirementReturn ?? 12);
+    const postRetirementReturn = Number(raw.postRetirementReturn ?? 8);
+    const pensionIncome = Number(raw.pensionIncome) || 0;
 
-    const yearsToRetirement = retirementAge - currentAge;
-    const yearsInRetirement = lifeExpectancy - retirementAge;
-
-    if (yearsToRetirement <= 0) {
+    if (retirementAge <= currentAge) {
       throw new Error(`Retirement age (${retirementAge}) must be greater than current age (${currentAge}).`);
     }
-    if (yearsInRetirement <= 0) {
+    if (lifeExpectancy <= retirementAge) {
       throw new Error(`Life expectancy (${lifeExpectancy}) must be greater than retirement age (${retirementAge}).`);
     }
+
+    const yearsToRetirement = Math.max(1, retirementAge - currentAge);
+    const yearsInRetirement = Math.max(1, lifeExpectancy - retirementAge);
 
     // ─── Step 1: Inflation-adjusted monthly expenses at retirement ───
     const monthlyExpensesAtRetirement = monthlyExpenses * Math.pow(1 + inflationRate / 100, yearsToRetirement);

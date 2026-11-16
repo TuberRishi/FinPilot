@@ -71,9 +71,17 @@ export const goalPlannerTool = createTool({
   },
 
   execute(input) {
-    const { targetAmount, years, annualReturn, currentSavings, inflationRate, monthlyIncome, monthlyExpenses } = input;
+    const raw = input || {};
+    const targetAmount = Number(raw.targetAmount) || 0;
+    const years = Math.max(0.1, Number(raw.years) || 1);
+    const annualReturn = Number(raw.annualReturn ?? 12);
+    const currentSavings = Number(raw.currentSavings) || 0;
+    const inflationRate = Number(raw.inflationRate ?? 6);
+    const monthlyIncome = Number(raw.monthlyIncome) || 0;
+    const monthlyExpenses = Number(raw.monthlyExpenses) || 0;
+
     const r = annualReturn / 100 / 12;
-    const n = years * 12;
+    const n = Math.round(years * 12);
 
     // Inflation-adjusted target
     const inflationAdjustedTarget = targetAmount * Math.pow(1 + inflationRate / 100, years);

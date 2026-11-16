@@ -31,23 +31,30 @@ export const portfolioAnalyzerTool = createTool({
       throw new Error('Holdings array must contain at least one investment.');
     }
 
-    // Validate each holding
-    for (let i = 0; i < holdings.length; i++) {
-      const h = holdings[i];
-      if (!h.name || !h.value || !h.sector || !h.type) {
-        throw new Error(`Holding at index ${i} is missing required fields (name, value, sector, type). Got: ${JSON.stringify(h)}`);
-      }
-      if (typeof h.value !== 'number' || h.value <= 0) {
-        throw new Error(`Holding "${h.name}" has invalid value: ${h.value}. Must be a positive number.`);
-      }
+    // Normalize each holding to support MongoDB holdings (which have 'current' instead of 'value')
+    const normalizedHoldings = holdings.map((h, i) => {
+      const val = Number(h.value ?? h.current ?? h.invested ?? 0);
+      const name = h.name || `Investment ${i + 1}`;
+      const type = h.type || 'Equity';
+      const sector = h.sector || h.category || h.type || 'Diversified';
+      return {
+        name,
+        value: val,
+        sector,
+        type,
+      };
+    }).filter(h => h.value > 0);
+
+    if (normalizedHoldings.length === 0) {
+      throw new Error('Holdings must contain at least one holding with a positive value or current balance.');
     }
 
-    const totalValue = holdings.reduce((sum, h) => sum + h.value, 0);
-    log.info(`Analyzing portfolio with ${holdings.length} holdings, total value: ₹${totalValue.toLocaleString('en-IN')}`);
+    const totalValue = normalizedHoldings.reduce((sum, h) => sum + h.value, 0);
+    log.info(`Analyzing portfolio with ${normalizedHoldings.length} holdings, total value: ₹${totalValue.toLocaleString('en-IN')}`);
 
     // Sector allocation
     const sectorMap = {};
-    holdings.forEach(h => {
+    normalizedHoldings.forEach(h => {
       sectorMap[h.sector] = (sectorMap[h.sector] || 0) + h.value;
     });
 
@@ -61,7 +68,7 @@ export const portfolioAnalyzerTool = createTool({
 
     // Asset type allocation
     const typeMap = {};
-    holdings.forEach(h => {
+    normalizedHoldings.forEach(h => {
       typeMap[h.type] = (typeMap[h.type] || 0) + h.value;
     });
 

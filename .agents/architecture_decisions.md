@@ -57,3 +57,18 @@ This file tracks major architectural pivots and the rationale behind them. Befor
 - Eliminates the "thin air" dilemma, grounding the app in realistic financial accounting.
 - Sets the stage for real Open Banking / Account Aggregator integration.
 
+## ADR 7: Glass-Box Transparency and Hybrid Artifact Architecture
+**Date:** November 2026
+**Context:** Retail investors and academic examiners distrust generative AI financial advice due to black-box hallucinations and unverifiable claims. Competitors (Zerodha, Groww, Cleo, Copilot Money) conceal tool interactions, reasoning steps, and causal dynamics.
+**Decision:**
+1. **Glass-Box Engine**: LangGraph orchestrator preserves full intermediate execution history (tools called, tool outputs, reasoning steps, and confidence evaluation) and returns it in the API payload.
+2. **Dual-Tier Trust Layer**:
+   - Active: Composite confidence heuristic badge (data completeness + LLM uncertainty self-check) and Cursor-style tool execution progress badges.
+   - Passive: Collapsible Claude-style reasoning trace and Perplexity-style inline provenance citations (`[1]`, `[2]`).
+3. **Hybrid Viewport & Causal Ripple Map**:
+   - Conversational stream remains inline-first; complex multi-hop PCRE outputs unlock a persistent right-side Interactive Artifact Panel rendering an animated SVG/Canvas DAG.
+4. **Showcase Scoping**: Secondary dashboard pages (Portfolio, Goals, Health) receive explicit "Preview / Future Scope" tags to protect evaluation during capstone defense.
+**Consequences:**
+- Positions FinPilot with unparalleled academic novelty and verifiable trust.
+- Requires schema expansion on session and chat response layers to support structured execution steps.
+

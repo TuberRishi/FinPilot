@@ -186,8 +186,8 @@ export const knowledgeEngineTool = createTool({
   },
 
   execute(input, log) {
-    const { query, type } = input;
-    const q = query.toLowerCase().trim();
+    const { query, type } = input || {};
+    const q = String(query || '').toLowerCase().trim();
 
     // ─── Ticker Lookup ───
     if (type === 'ticker' || q.includes('ticker') || q.includes('symbol') || q.includes('stock code')) {

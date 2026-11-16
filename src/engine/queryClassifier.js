@@ -18,13 +18,15 @@ const PATTERNS = {
   age: /(?:age|at)\s*(\d{2})/i,
 };
 
-function parseCurrency(str) {
+export function parseCurrency(str) {
   if (!str) return null;
-  let numStr = str.replace(/[,₹a-z\s]/gi, '').trim();
+  const s = String(str);
+  let numStr = s.replace(/[,₹a-z\s]/gi, '').trim();
   let multiplier = 1;
-  if (str.toLowerCase().includes('k')) multiplier = 1000;
-  if (str.toLowerCase().includes('lakh') || str.toLowerCase().includes('l')) multiplier = 100000;
-  if (str.toLowerCase().includes('cr')) multiplier = 10000000;
+  const lower = s.toLowerCase();
+  if (lower.includes('k')) multiplier = 1000;
+  if (lower.includes('lakh') || lower.includes('l')) multiplier = 100000;
+  if (lower.includes('cr')) multiplier = 10000000;
   
   const num = parseFloat(numStr);
   return isNaN(num) ? null : num * multiplier;
@@ -109,20 +111,21 @@ const INTENTS = {
  */
 export function classifyQuery(query) {
   log.time('classifyQuery');
-  const q = query.toLowerCase();
+  const safeQuery = String(query || '').trim();
+  const q = safeQuery.toLowerCase();
 
   // 1. Extract values
   const extractedParams = {};
-  const currMatch = query.match(PATTERNS.currency);
+  const currMatch = safeQuery.match(PATTERNS.currency);
   if (currMatch) extractedParams.amount = parseCurrency(currMatch[0]);
 
-  const pctMatch = query.match(PATTERNS.percentage);
+  const pctMatch = safeQuery.match(PATTERNS.percentage);
   if (pctMatch) extractedParams.rate = parseFloat(pctMatch[1]);
 
-  const durMatch = query.match(PATTERNS.duration);
+  const durMatch = safeQuery.match(PATTERNS.duration);
   if (durMatch) extractedParams.years = parseFloat(durMatch[1]);
 
-  const ageMatch = query.match(PATTERNS.age);
+  const ageMatch = safeQuery.match(PATTERNS.age);
   if (ageMatch) extractedParams.age = parseInt(ageMatch[1]);
 
   // 2. Identify Intent by scoring keywords

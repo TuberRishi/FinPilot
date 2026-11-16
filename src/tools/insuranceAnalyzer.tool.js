@@ -90,11 +90,17 @@ export const insuranceAnalyzerTool = createTool({
   },
 
   execute(input, log) {
-    const {
-      age, annualIncome, monthlyExpenses, existingLifeCover,
-      existingHealthCover, dependents, outstandingLoans,
-      retirementAge, hasSmokingHabit, familySize,
-    } = input;
+    const raw = input || {};
+    const age = Number(raw.age) || 30;
+    const annualIncome = Number(raw.annualIncome) || 0;
+    const monthlyExpenses = Number(raw.monthlyExpenses) || 0;
+    const existingLifeCover = Number(raw.existingLifeCover) || 0;
+    const existingHealthCover = Number(raw.existingHealthCover) || 0;
+    const dependents = Number(raw.dependents) || 0;
+    const outstandingLoans = Number(raw.outstandingLoans) || 0;
+    const retirementAge = Number(raw.retirementAge) || 60;
+    const hasSmokingHabit = Boolean(raw.hasSmokingHabit);
+    const familySize = Number(raw.familySize) || 3;
 
     const yearsToRetirement = Math.max(0, retirementAge - age);
 

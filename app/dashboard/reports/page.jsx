@@ -48,9 +48,12 @@ export default function ReportsPage() {
   };
 
   const formatMonth = (monthStr) => {
-    if (!monthStr) return '';
-    const [year, month] = monthStr.split('-');
-    const date = new Date(year, parseInt(month) - 1);
+    if (!monthStr || typeof monthStr !== 'string') return '';
+    const parts = monthStr.split('-');
+    if (parts.length < 2) return monthStr;
+    const [year, month] = parts;
+    const date = new Date(Number(year), parseInt(month, 10) - 1);
+    if (isNaN(date.getTime())) return monthStr;
     return date.toLocaleString('en-IN', { month: 'long', year: 'numeric' });
   };
 

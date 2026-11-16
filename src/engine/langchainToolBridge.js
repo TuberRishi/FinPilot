@@ -82,12 +82,17 @@ function convertTool(finpilotTool) {
     description: description.description,
     schema: zodSchema,
     func: async (input) => {
-      const result = await registry.invoke(description.id, input);
-      if (result.success) {
-        // Return a JSON string so the LLM can parse and reason over it
-        return JSON.stringify(result.data, null, 2);
-      } else {
-        return JSON.stringify({ error: result.error.message });
+      try {
+        const result = await registry.invoke(description.id, input);
+        if (result && result.success) {
+          // Return a JSON string so the LLM can parse and reason over it
+          return JSON.stringify(result.data, null, 2);
+        } else {
+          const errMessage = result?.error?.message || result?.error || 'Tool execution failed';
+          return JSON.stringify({ error: errMessage });
+        }
+      } catch (err) {
+        return JSON.stringify({ error: err?.message || 'Tool execution encountered an internal error' });
       }
     },
   });

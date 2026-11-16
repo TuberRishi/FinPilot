@@ -5,17 +5,54 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import InteractiveUI from '../../../components/workspace/InteractiveUI';
 import SessionDrawer from '../../../components/workspace/SessionDrawer';
+import CitationPill from '../../../components/workspace/CitationPill';
+import TrustTrace from '../../../components/workspace/TrustTrace';
+import LiveExecutionStepper from '../../../components/workspace/LiveExecutionStepper';
+import ArtifactPanel from '../../../components/workspace/ArtifactPanel';
 
 const WELCOME_MESSAGE = {
   role: 'system',
-  text: `Hey! 👋 I'm **FinPilot**, your AI financial advisor.\n\nAsk me anything about **taxes, loans, investments, or goals** — I'll analyze it using real financial tools and give you a structured report.\n\nTry one of the suggestions below to get started!`,
+  text: `Hey! 👋 I'm **FinPilot**, your Glass-Box AI financial intelligence advisor.\n\nAsk me anything about **taxes, loans, investments, or macroeconomic shocks** — I'll analyze it using real quantitative tools, run Monte Carlo causal simulations, and provide full source provenance.\n\nTry one of the suggestions below to get started!`,
 };
 
+// Helper to replace [N] citation tokens with interactive CitationPill components
+function renderWithCitations(children, sources = []) {
+  if (!children) return children;
+  if (typeof children === 'string') {
+    const parts = children.split(/(\[\d+\])/g);
+    if (parts.length === 1) return children;
+    return parts.map((part, index) => {
+      const match = part.match(/^\[(\d+)\]$/);
+      if (match) {
+        const id = parseInt(match[1], 10);
+        const source = (sources || []).find(s => s.id === id);
+        return <CitationPill key={index} id={id} source={source} />;
+      }
+      return part;
+    });
+  }
+  if (Array.isArray(children)) {
+    return children.map((child, i) => (
+      <span key={i}>{renderWithCitations(child, sources)}</span>
+    ));
+  }
+  if (children.props && children.props.children) {
+    return {
+      ...children,
+      props: {
+        ...children.props,
+        children: renderWithCitations(children.props.children, sources),
+      },
+    };
+  }
+  return children;
+}
+
 const workflowSuggestions = [
+  "Can I afford a 60L home loan if crude oil rises 15%?",
   "Calculate EMI for a 50L home loan",
   "Which tax regime saves me more?",
-  "Assess my risk tolerance",
-  "Plan my retirement",
+  "Assess my risk tolerance & portfolio",
 ];
 
 export default function Workspace() {
@@ -26,6 +63,10 @@ export default function Workspace() {
   // ── Session state ──
   const [activeSessionId, setActiveSessionId] = useState(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+
+  // ── Glass-Box Artifact State ──
+  const [activeArtifact, setActiveArtifact] = useState(null);
+  const [isArtifactOpen, setIsArtifactOpen] = useState(false);
 
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
@@ -79,20 +120,45 @@ export default function Workspace() {
       }
 
       handleAgentResult(result);
-    } catch (e) {
+    } catch {
       setIsProcessing(false);
-      setMessages(prev => [...prev, { role: 'system', text: '⚠️ Error connecting to the AI engine. Please try again.' }]);
+      setMessages(prev => [...prev, { role: 'system', text: 'Error connecting to the AI engine. Please verify the connection and try again.' }]);
     }
   };
 
   const handleAgentResult = (result) => {
+    const resp = result?.response || {};
+    const rawText = resp.text
+      || resp.message
+      || result?.error
+      || (typeof result?.message === 'string' ? result.message : null)
+      || 'Processed successfully.';
+
+    const safeText = typeof rawText === 'string'
+      ? rawText
+      : Array.isArray(rawText)
+        ? rawText.map(b => (typeof b === 'string' ? b : b?.text || JSON.stringify(b))).join('\n')
+        : JSON.stringify(rawText);
+
+    const artifact = resp.artifact || null;
+    if (artifact) {
+      setActiveArtifact(artifact);
+      setIsArtifactOpen(true);
+    }
+
     setMessages(prev => [
       ...prev,
       {
         role: 'system',
-        text: result.response?.text || 'Processed successfully.',
-        toolsUsed: result.response?.toolsUsed || [],
-        uiComponent: result.response?.uiComponent || null,
+        text: safeText,
+        title: resp.title || 'Financial Analysis',
+        toolsUsed: Array.isArray(resp.toolsUsed) ? resp.toolsUsed : [],
+        sources: Array.isArray(resp.sources) ? resp.sources : [],
+        reasoningTrace: Array.isArray(resp.reasoningTrace) ? resp.reasoningTrace : [],
+        confidence: resp.confidence || null,
+        artifact,
+        durationMs: resp.durationMs || 0,
+        uiComponent: resp.uiComponent || null,
       }
     ]);
     setIsProcessing(false);
@@ -124,9 +190,21 @@ export default function Workspace() {
           ...session.messages.map(m => ({
             role: m.role,
             text: m.text,
+            title: m.title,
             toolsUsed: m.toolsUsed || [],
+            sources: m.sources || [],
+            reasoningTrace: m.reasoningTrace || [],
+            confidence: m.confidence || null,
+            artifact: m.artifact || null,
+            durationMs: m.durationMs || 0,
+            uiComponent: m.uiComponent || null,
           })),
         ]);
+
+        const lastWithArtifact = [...session.messages].reverse().find(m => m.artifact);
+        if (lastWithArtifact) {
+          setActiveArtifact(lastWithArtifact.artifact);
+        }
       }
     } catch (err) {
       console.error('[Workspace] Failed to load session:', err);
@@ -189,7 +267,7 @@ export default function Workspace() {
           >
             <span className="material-symbols-outlined" style={{ fontSize: 18 }}>menu</span>
           </button>
-          
+
           <button
             onClick={startNewChat}
             title="New Chat"
@@ -228,173 +306,191 @@ export default function Workspace() {
         </div>
       </div>
 
-      {/* ─── Messages Scrollable Stream (Stitch exact: centered 800px) ─── */}
-      <div className="ws-messages" style={{ flex: 1, overflowY: 'auto', padding: '24px 24px', display: 'flex', justifyContent: 'center' }}>
-        <div style={{ maxWidth: 800, width: '100%', display: 'flex', flexDirection: 'column', gap: 24 }}>
-          {messages.map((msg, i) => (
-            <div key={i} style={{
-              display: 'flex', alignItems: 'flex-start', gap: 8,
-              maxWidth: msg.role === 'user' ? '80%' : '85%',
-              alignSelf: msg.role === 'user' ? 'flex-end' : 'flex-start',
-              flexDirection: msg.role === 'user' ? 'row-reverse' : 'row',
-            }}>
-              {/* Avatar */}
-              <div style={{
-                width: 28, height: 28, borderRadius: 9999, flexShrink: 0, marginTop: 2,
-                background: msg.role === 'user' ? 'var(--bg-container-highest)' : 'var(--primary-container)',
-                border: msg.role === 'user' ? '1px solid var(--border-subtle)' : 'none',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                color: msg.role === 'user' ? 'var(--text-primary)' : 'var(--on-primary)',
-                fontWeight: 600, fontSize: 12,
-              }}>
-                {msg.role === 'user' ? 'R' : (
-                  <span className="material-symbols-outlined" style={{ fontSize: 16 }}>bolt</span>
-                )}
-              </div>
-
-              {/* Bubble */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 4, alignItems: msg.role === 'user' ? 'flex-end' : 'flex-start', minWidth: 0 }}>
-                {/* Name + Time */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 2 }}>
-                  {msg.role === 'user' ? (
-                    <>
-                      <span className="text-label-sm" style={{ color: 'var(--text-tertiary)' }}>{getTimestamp()}</span>
-                      <span className="text-label-md" style={{ fontWeight: 600 }}>Rishi</span>
-                    </>
-                  ) : (
-                    <>
-                      <span className="text-label-md" style={{ fontWeight: 600 }}>FinPilot</span>
-                      <span className="text-label-sm" style={{ color: 'var(--text-tertiary)' }}>{getTimestamp()}</span>
-                    </>
-                  )}
-                </div>
-
-                {/* Message content */}
-                <div style={{
-                  background: msg.role === 'user' ? 'var(--primary-container)' : 'var(--bg-card)',
-                  color: msg.role === 'user' ? 'var(--on-primary)' : 'var(--text-primary)',
-                  padding: 16,
-                  borderRadius: 12,
-                  borderBottomRightRadius: msg.role === 'user' ? 0 : 12,
-                  borderBottomLeftRadius: msg.role === 'user' ? 12 : 0,
-                  border: msg.role === 'user' ? 'none' : '1px solid var(--border-subtle)',
-                  lineHeight: 1.6, width: '100%',
+      {/* ─── Main Workspace Body (Full-width Centered Stream or 50/50 Desktop Split) ─── */}
+      <div className={isArtifactOpen ? 'ws-split-layout' : 'ws-chat-column'} style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
+        {/* Left Column: Conversational Stream & Action Dock */}
+        <div className="ws-chat-column">
+          {/* ─── Messages Scrollable Stream (Stitch exact: centered 800px or full column in split) ─── */}
+          <div className="ws-messages" style={{ flex: 1, overflowY: 'auto', padding: isArtifactOpen ? '20px 16px' : '24px 24px', display: 'flex', justifyContent: 'center' }}>
+            <div style={{ maxWidth: isArtifactOpen ? '100%' : 800, width: '100%', display: 'flex', flexDirection: 'column', gap: 24 }}>
+              {messages.map((msg, i) => (
+                <div key={i} style={{
+                  display: 'flex', alignItems: 'flex-start', gap: 8,
+                  maxWidth: msg.role === 'user' ? '80%' : '85%',
+                  alignSelf: msg.role === 'user' ? 'flex-end' : 'flex-start',
+                  flexDirection: msg.role === 'user' ? 'row-reverse' : 'row',
                 }}>
-                  {msg.role === 'user' ? (
-                    <span className="text-body-md" style={{ fontWeight: 500 }}>{msg.text}</span>
-                  ) : (
-                    <div className="prose">
-                      <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.text}</ReactMarkdown>
-                    </div>
-                  )}
-                </div>
-
-                {/* Tool badges (Stitch exact) */}
-                {msg.toolsUsed && msg.toolsUsed.length > 0 && (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingTop: 8, borderTop: '1px solid rgba(31,31,42,0.8)', flexWrap: 'wrap', width: '100%' }}>
-                    <span className="text-label-sm" style={{ color: 'var(--text-tertiary)', display: 'flex', alignItems: 'center', gap: 4 }}>
-                      <span className="material-symbols-outlined" style={{ fontSize: 14 }}>terminal</span>
-                      Tools Used:
-                    </span>
-                    {msg.toolsUsed.map((tc, j) => (
-                      <span key={j} style={{
-                        padding: '2px 8px', borderRadius: 4,
-                        background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)',
-                        fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--primary)',
-                      }}>
-                        {tc.tool}
-                      </span>
-                    ))}
+                  {/* Avatar */}
+                  <div style={{
+                    width: 28, height: 28, borderRadius: 9999, flexShrink: 0, marginTop: 2,
+                    background: msg.role === 'user' ? 'var(--bg-container-highest)' : 'var(--primary-container)',
+                    border: msg.role === 'user' ? '1px solid var(--border-subtle)' : 'none',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    color: msg.role === 'user' ? 'var(--text-primary)' : 'var(--on-primary)',
+                    fontWeight: 600, fontSize: 12,
+                  }}>
+                    {msg.role === 'user' ? 'R' : (
+                      <span className="material-symbols-outlined" style={{ fontSize: 16 }}>bolt</span>
+                    )}
                   </div>
-                )}
 
-                {/* Interactive UI component */}
-                {msg.uiComponent && (
-                  <InteractiveUI component={msg.uiComponent} onSubmit={handleInteractiveSubmit} submitted={false} />
-                )}
-              </div>
-            </div>
-          ))}
+                  {/* Bubble */}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 4, alignItems: msg.role === 'user' ? 'flex-end' : 'flex-start', minWidth: 0 }}>
+                    {/* Name + Time */}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 2 }}>
+                      {msg.role === 'user' ? (
+                        <>
+                          <span className="text-label-sm" style={{ color: 'var(--text-tertiary)' }}>{getTimestamp()}</span>
+                          <span className="text-label-md" style={{ fontWeight: 600 }}>Rishi</span>
+                        </>
+                      ) : (
+                        <>
+                          <span className="text-label-md" style={{ fontWeight: 600 }}>FinPilot</span>
+                          <span className="text-label-sm" style={{ color: 'var(--text-tertiary)' }}>{getTimestamp()}</span>
+                        </>
+                      )}
+                    </div>
 
-          {/* Processing indicator (Stitch style) */}
-          {isProcessing && (
-            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, maxWidth: '85%' }}>
-              <div style={{
-                width: 28, height: 28, borderRadius: 9999, flexShrink: 0, marginTop: 2,
-                background: 'var(--primary-container)', display: 'flex', alignItems: 'center', justifyContent: 'center',
-              }}>
-                <span className="material-symbols-outlined animate-spin" style={{ fontSize: 16, color: 'var(--on-primary)' }}>progress_activity</span>
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 2 }}>
-                  <span className="text-label-md" style={{ fontWeight: 600 }}>FinPilot</span>
-                  <span className="text-label-sm" style={{ color: 'var(--text-tertiary)' }}>now</span>
+                    {/* Message content */}
+                    <div style={{
+                      background: msg.role === 'user' ? 'var(--primary-container)' : 'var(--bg-card)',
+                      color: msg.role === 'user' ? 'var(--on-primary)' : 'var(--text-primary)',
+                      padding: 16,
+                      borderRadius: 12,
+                      borderBottomRightRadius: msg.role === 'user' ? 0 : 12,
+                      borderBottomLeftRadius: msg.role === 'user' ? 12 : 0,
+                      border: msg.role === 'user' ? 'none' : '1px solid var(--border-subtle)',
+                      lineHeight: 1.6, width: '100%',
+                    }}>
+                      {msg.role === 'user' ? (
+                        <span className="text-body-md" style={{ fontWeight: 500 }}>{msg.text}</span>
+                      ) : (
+                        <div className="prose">
+                          <ReactMarkdown
+                            remarkPlugins={[remarkGfm]}
+                            components={{
+                              p: ({ children }) => <p style={{ margin: '0.6em 0' }}>{renderWithCitations(children, msg.sources)}</p>,
+                              li: ({ children }) => <li>{renderWithCitations(children, msg.sources)}</li>,
+                              strong: ({ children }) => <strong>{renderWithCitations(children, msg.sources)}</strong>,
+                            }}
+                          >
+                            {String(msg.text || '')}
+                          </ReactMarkdown>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Glass-Box Trust Layer (Claude-style Deliberation, Citations & Confidence) */}
+                    {msg.role !== 'user' && (msg.reasoningTrace?.length > 0 || msg.toolsUsed?.length > 0) && (
+                      <TrustTrace
+                        reasoningTrace={msg.reasoningTrace || []}
+                        confidence={msg.confidence}
+                        durationMs={msg.durationMs}
+                        toolsUsed={msg.toolsUsed || []}
+                        sources={msg.sources || []}
+                        hasArtifact={!!msg.artifact}
+                        onOpenArtifact={() => {
+                          if (msg.artifact) {
+                            setActiveArtifact(msg.artifact);
+                            setIsArtifactOpen(true);
+                          }
+                        }}
+                      />
+                    )}
+
+                    {/* Interactive UI component */}
+                    {msg.uiComponent && (
+                      <InteractiveUI component={msg.uiComponent} onSubmit={handleInteractiveSubmit} submitted={false} />
+                    )}
+                  </div>
                 </div>
-                <div style={{
-                  background: 'var(--bg-card)', padding: 16, borderRadius: 12, borderBottomLeftRadius: 0,
-                  border: '1px solid var(--border-subtle)',
-                  display: 'flex', alignItems: 'center', gap: 8, color: 'var(--text-secondary)',
-                }}>
-                  <div className="animate-shimmer" style={{ width: 80, height: 10, borderRadius: 4, background: 'var(--bg-container-high)' }} />
-                  <span className="text-body-sm">Thinking...</span>
-                </div>
-              </div>
-            </div>
-          )}
-          <div ref={messagesEndRef} />
-        </div>
-      </div>
+              ))}
 
-      {/* ─── Fixed Bottom Input Bar (Stitch exact: pill, chips, compliance) ─── */}
-      <div className="ws-input-bar" style={{ borderTop: '1px solid var(--border-subtle)', background: 'var(--bg-card)', padding: '12px 24px', flexShrink: 0 }}>
-        <div style={{ maxWidth: 800, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {/* Suggestion Chips */}
-          <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 4 }}>
-            {workflowSuggestions.map((s, i) => (
-              <button key={i} onClick={() => handleSend(s)} className="chip-btn">
-                {s}
-              </button>
-            ))}
+              {/* Cursor-style Live Execution Stepper */}
+              {isProcessing && (
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, maxWidth: '85%' }}>
+                  <div style={{
+                    width: 28, height: 28, borderRadius: 9999, flexShrink: 0, marginTop: 2,
+                    background: 'var(--primary-container)', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  }}>
+                    <span className="material-symbols-outlined animate-spin" style={{ fontSize: 16, color: 'var(--on-primary)' }}>progress_activity</span>
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 2 }}>
+                      <span className="text-label-md" style={{ fontWeight: 600 }}>FinPilot</span>
+                      <span className="text-label-sm" style={{ color: 'var(--text-tertiary)' }}>now</span>
+                    </div>
+                    <LiveExecutionStepper />
+                  </div>
+                </div>
+              )}
+              <div ref={messagesEndRef} />
+            </div>
           </div>
 
-          {/* Pill Search Input (Stitch exact: rounded-full, arrow_upward button) */}
-          <form onSubmit={e => { e.preventDefault(); handleSend(); }} style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-            <input
-              ref={inputRef}
-              type="text"
-              value={input}
-              onChange={e => setInput(e.target.value)}
-              placeholder="Ask a financial question..."
-              style={{
-                width: '100%', height: 48,
-                background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)',
-                borderRadius: 9999, padding: '0 56px 0 16px',
-                fontFamily: 'var(--font-body)', fontSize: 14, color: 'var(--text-primary)',
-                outline: 'none', transition: 'border-color var(--transition-fast)',
-              }}
+          {/* ─── Fixed Bottom Input Bar (Stitch exact: pill, chips, compliance) ─── */}
+          <div className="ws-input-bar" style={{ borderTop: '1px solid var(--border-subtle)', background: 'var(--bg-card)', padding: '12px 24px', flexShrink: 0 }}>
+            <div style={{ maxWidth: 800, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {/* Suggestion Chips */}
+              <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 4 }}>
+                {workflowSuggestions.map((s, i) => (
+                  <button key={i} onClick={() => handleSend(s)} className="chip-btn">
+                    {s}
+                  </button>
+                ))}
+              </div>
+
+              {/* Pill Search Input (Stitch exact: rounded-full, arrow_upward button) */}
+              <form onSubmit={e => { e.preventDefault(); handleSend(); }} style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+                <input
+                  ref={inputRef}
+                  type="text"
+                  value={input}
+                  onChange={e => setInput(e.target.value)}
+                  placeholder="Ask a financial question..."
+                  style={{
+                    width: '100%', height: 48,
+                    background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)',
+                    borderRadius: 9999, padding: '0 56px 0 16px',
+                    fontFamily: 'var(--font-body)', fontSize: 14, color: 'var(--text-primary)',
+                    outline: 'none', transition: 'border-color var(--transition-fast)',
+                  }}
+                />
+                <button
+                  type="submit"
+                  disabled={!input.trim() || isProcessing}
+                  style={{
+                    position: 'absolute', right: 4, width: 40, height: 40,
+                    borderRadius: 9999, background: 'var(--primary-container)',
+                    color: 'var(--on-primary-container)', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    cursor: (!input.trim() || isProcessing) ? 'not-allowed' : 'pointer',
+                    opacity: (!input.trim() || isProcessing) ? 0.4 : 1,
+                    transition: 'opacity var(--transition-fast)',
+                  }}
+                >
+                  <span className="material-symbols-outlined" style={{ fontSize: 20 }}>arrow_upward</span>
+                </button>
+              </form>
+
+              {/* Compliance footer */}
+              <div className="ws-compliance" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 8px' }}>
+                <span className="text-label-sm" style={{ color: 'var(--text-tertiary)', fontSize: 11 }}>FinPilot calculates models with SEBI & Income Tax Act 2024 compliance assumptions</span>
+                <span className="text-label-sm" style={{ color: 'var(--text-tertiary)', fontSize: 11, fontFamily: 'var(--font-mono)' }}>v2.4.0-finCore</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Column (Desktop >=1024px) / Sheet (Mobile <1024px) */}
+        {isArtifactOpen && (
+          <div className="ws-artifact-column">
+            <ArtifactPanel
+              isOpen={isArtifactOpen}
+              onClose={() => setIsArtifactOpen(false)}
+              artifact={activeArtifact}
             />
-            <button
-              type="submit"
-              disabled={!input.trim() || isProcessing}
-              style={{
-                position: 'absolute', right: 4, width: 40, height: 40,
-                borderRadius: 9999, background: 'var(--primary-container)',
-                color: 'var(--on-primary-container)', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                cursor: (!input.trim() || isProcessing) ? 'not-allowed' : 'pointer',
-                opacity: (!input.trim() || isProcessing) ? 0.4 : 1,
-                transition: 'opacity var(--transition-fast)',
-              }}
-            >
-              <span className="material-symbols-outlined" style={{ fontSize: 20 }}>arrow_upward</span>
-            </button>
-          </form>
-
-          {/* Compliance footer */}
-          <div className="ws-compliance" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 8px' }}>
-            <span className="text-label-sm" style={{ color: 'var(--text-tertiary)', fontSize: 11 }}>FinPilot calculates models with SEBI & Income Tax Act 2024 compliance assumptions</span>
-            <span className="text-label-sm" style={{ color: 'var(--text-tertiary)', fontSize: 11, fontFamily: 'var(--font-mono)' }}>v2.4.0-finCore</span>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

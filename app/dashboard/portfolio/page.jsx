@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 // Icons: Material Symbols Outlined (Stitch design system)
 import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
 import { useEffect, useState, useMemo, useCallback } from 'react';
@@ -302,8 +303,24 @@ export default function PortfolioPage() {
             <span className="material-symbols-outlined" style={{ fontSize: 18 }}>pie_chart</span>
           </div>
           <div>
-            <h1 className="text-headline-lg" style={{ letterSpacing: '-0.01em' }}>Portfolio Intelligence</h1>
-            <p className="text-body-sm" style={{ color: 'var(--text-tertiary)' }}>Asset allocation, returns, and dynamic rebalancing</p>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <h1 className="text-headline-lg" style={{ letterSpacing: '-0.01em' }}>Portfolio Intelligence</h1>
+              <span style={{
+                fontSize: 10,
+                padding: '2px 8px',
+                borderRadius: 9999,
+                background: 'rgba(99, 102, 241, 0.15)',
+                border: '1px solid rgba(99, 102, 241, 0.35)',
+                color: '#a5b4fc',
+                fontFamily: 'var(--font-mono)',
+                fontWeight: 600,
+              }}>
+                PREVIEW • FUTURE SCOPE
+              </span>
+            </div>
+            <p className="text-body-sm" style={{ color: 'var(--text-tertiary)' }}>
+              Experimental portfolio telemetry. Dynamic rebalancing and PCRE sector risk stress-testing are powered live via the <Link href="/dashboard/workspace" style={{ color: 'var(--primary)', textDecoration: 'underline' }}>AI Workspace</Link> (Thesis Chapter 8).
+            </p>
           </div>
         </div>
         <div style={{ display: 'flex', gap: 'var(--space-sm)', flexWrap: 'wrap' }}>

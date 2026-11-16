@@ -70,15 +70,20 @@ export const healthEngineTool = createTool({
   },
 
   execute(input) {
-    const {
-      monthlyIncome, monthlyExpenses, monthlySavings, monthlyEMIs,
-      emergencyFund, hasHealthInsurance, hasLifeInsurance, monthlyInvestments,
-    } = input;
+    const raw = input || {};
+    const monthlyIncome = Number(raw.monthlyIncome) || 0;
+    const monthlyExpenses = Number(raw.monthlyExpenses) || 0;
+    const monthlySavings = Number(raw.monthlySavings) || 0;
+    const monthlyEMIs = Number(raw.monthlyEMIs) || 0;
+    const emergencyFund = Number(raw.emergencyFund) || 0;
+    const hasHealthInsurance = Boolean(raw.hasHealthInsurance);
+    const hasLifeInsurance = Boolean(raw.hasLifeInsurance);
+    const monthlyInvestments = Number(raw.monthlyInvestments) || 0;
 
     const categories = {};
 
     // 1. Savings Rate (target: ≥ 20%)
-    const savingsRatio = (monthlySavings / monthlyIncome) * 100;
+    const savingsRatio = monthlyIncome > 0 ? (monthlySavings / monthlyIncome) * 100 : 0;
     categories.savingsRate = {
       label: 'Savings Rate',
       value: `${Math.round(savingsRatio)}%`,
@@ -92,7 +97,7 @@ export const healthEngineTool = createTool({
     };
 
     // 2. Debt-to-Income Ratio (target: ≤ 40%)
-    const debtRatio = (monthlyEMIs / monthlyIncome) * 100;
+    const debtRatio = monthlyIncome > 0 ? (monthlyEMIs / monthlyIncome) * 100 : 0;
     categories.debtRatio = {
       label: 'Debt-to-Income',
       value: `${Math.round(debtRatio)}%`,

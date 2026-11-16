@@ -104,14 +104,21 @@ export async function POST(request) {
       conversationHistory || []
     );
 
-    // Append the AI response to the session
-    const aiText = result?.response?.text || 'Processed successfully.';
-    const toolsUsed = result?.response?.toolsUsed || [];
+    // Append the AI response to the session with full Glass-Box provenance
+    const resp = result?.response || {};
+    const aiText = resp.text || 'Processed successfully.';
     try {
       await appendMessage(sessionId, {
         role: 'system',
         text: aiText,
-        toolsUsed,
+        title: resp.title || 'Financial Analysis',
+        toolsUsed: resp.toolsUsed || [],
+        sources: resp.sources || [],
+        reasoningTrace: resp.reasoningTrace || [],
+        confidence: resp.confidence || null,
+        artifact: resp.artifact || null,
+        durationMs: resp.durationMs || 0,
+        uiComponent: resp.uiComponent || null,
       });
     } catch (err) {
       console.warn('[Chat API] Failed to save AI message:', err.message);

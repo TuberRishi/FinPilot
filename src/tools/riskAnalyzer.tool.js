@@ -115,10 +115,14 @@ export const riskAnalyzerTool = createTool({
   },
 
   execute(input) {
-    const {
-      age, investmentHorizon, incomeStability, dependents,
-      lossTolerancePercent, existingDebt, emergencyFundMonths,
-    } = input;
+    const raw = input || {};
+    const age = Number(raw.age) || 30;
+    const investmentHorizon = Number(raw.investmentHorizon) || 5;
+    const incomeStability = raw.incomeStability || 'stable';
+    const dependents = Number(raw.dependents) || 0;
+    const lossTolerancePercent = Number(raw.lossTolerancePercent) || 10;
+    const existingDebt = raw.existingDebt || 'none';
+    const emergencyFundMonths = Number(raw.emergencyFundMonths) || 3;
 
     // ─── Risk Score Calculation (0-100, higher = more aggressive) ───
     let riskScore = 50; // Start at moderate

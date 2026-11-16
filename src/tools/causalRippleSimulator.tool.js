@@ -80,13 +80,16 @@ export const causalRippleSimulatorTool = createTool({
   },
 
   execute: (input, log) => {
-    const { shockNode, shockDirection, magnitude } = input;
+    const raw = input || {};
+    const shockNode = raw.shockNode || 'crude_oil';
+    const shockDirection = String(raw.shockDirection || 'increase').toLowerCase();
+    const magnitudeNum = Number(raw.magnitude) || 1.0;
 
     // Sign the magnitude based on direction
-    const signedMagnitude = shockDirection === 'decrease' ? -Math.abs(magnitude) : Math.abs(magnitude);
+    const signedMagnitude = shockDirection === 'decrease' ? -Math.abs(magnitudeNum) : Math.abs(magnitudeNum);
     const stdDev = 0.3; // Locked from spec
 
-    log.info(`Running PCRE simulation: ${shockNode} ${shockDirection} (magnitude=${magnitude})`);
+    log.info(`Running PCRE simulation: ${shockNode} ${shockDirection} (magnitude=${magnitudeNum})`);
 
     // ─── Monte Carlo simulation (Condition B from the spec) ───
     const mcStats = runMonteCarloRipple(

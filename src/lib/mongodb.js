@@ -13,14 +13,11 @@
 
 import { MongoClient } from 'mongodb';
 
-const MONGODB_URI = process.env.MONGODB_URI;
+const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/';
 const MONGODB_DB_NAME = process.env.MONGODB_DB_NAME || 'finpilot';
 
-if (!MONGODB_URI) {
-  throw new Error(
-    '❌ MONGODB_URI is not defined. Please add it to your .env.local file.\n' +
-    '   Example: MONGODB_URI=mongodb+srv://user:pass@cluster.mongodb.net/'
-  );
+if (!process.env.MONGODB_URI) {
+  console.warn('⚠️ MONGODB_URI not found in process.env, defaulting to mongodb://localhost:27017/');
 }
 
 /** @type {MongoClient} */

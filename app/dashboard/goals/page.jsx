@@ -263,8 +263,24 @@ export default function GoalsPage() {
             <span className="material-symbols-outlined" style={{ fontSize: 18 }}>track_changes</span>
           </div>
           <div>
-            <h1 className="text-headline-lg" style={{ letterSpacing: '-0.01em' }}>Financial Goals</h1>
-            <p className="text-body-sm" style={{ color: 'var(--text-tertiary)' }}>Track your progress towards financial milestones</p>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <h1 className="text-headline-lg" style={{ letterSpacing: '-0.01em' }}>Financial Goals</h1>
+              <span style={{
+                fontSize: 10,
+                padding: '2px 8px',
+                borderRadius: 9999,
+                background: 'rgba(99, 102, 241, 0.15)',
+                border: '1px solid rgba(99, 102, 241, 0.35)',
+                color: '#a5b4fc',
+                fontFamily: 'var(--font-mono)',
+                fontWeight: 600,
+              }}>
+                PREVIEW • FUTURE SCOPE
+              </span>
+            </div>
+            <p className="text-body-sm" style={{ color: 'var(--text-tertiary)' }}>
+              Experimental showcase interface. Live goal calculations & multi-horizon allocations are orchestrated in real-time via the <Link href="/dashboard/workspace" style={{ color: 'var(--primary)', textDecoration: 'underline' }}>AI Workspace</Link> (Thesis Chapter 8).
+            </p>
           </div>
         </div>
         <div style={{ display: 'flex', gap: 'var(--space-sm)' }}>

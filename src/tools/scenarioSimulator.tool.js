@@ -95,10 +95,17 @@ export const scenarioSimulatorTool = createTool({
   },
 
   execute(input) {
-    const {
-      scenarioType, baseSIP, baseYears, baseReturn,
-      altSIP, altYears, altReturn, delayYears, lumpSum, stepUpPercent,
-    } = input;
+    const raw = input || {};
+    const scenarioType = raw.scenarioType || 'sip-comparison';
+    const baseSIP = Number(raw.baseSIP) || 0;
+    const baseYears = Math.max(0.1, Number(raw.baseYears) || 1);
+    const baseReturn = Number(raw.baseReturn ?? 12);
+    const altSIP = Number(raw.altSIP) || baseSIP;
+    const altYears = Number(raw.altYears) || baseYears;
+    const altReturn = Number(raw.altReturn ?? 14);
+    const delayYears = Number(raw.delayYears) || 0;
+    const lumpSum = Number(raw.lumpSum) || 0;
+    const stepUpPercent = Number(raw.stepUpPercent) || 0;
 
     // Helper: Calculate SIP future value
     function calcSIP(monthly, years, annualRate, lump = 0) {

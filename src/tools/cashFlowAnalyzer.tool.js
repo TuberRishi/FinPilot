@@ -80,11 +80,16 @@ export const cashFlowAnalyzerTool = createTool({
   },
 
   execute(input, log) {
-    const {
-      monthlyIncome, additionalIncome, fixedExpenses, variableExpenses,
-      monthlyInvestments, projectionMonths, expectedIncomeGrowth,
-      expectedExpenseGrowth, irregularExpenses,
-    } = input;
+    const raw = input || {};
+    const monthlyIncome = Number(raw.monthlyIncome) || 0;
+    const additionalIncome = Number(raw.additionalIncome) || 0;
+    const fixedExpenses = Number(raw.fixedExpenses) || 0;
+    const variableExpenses = Number(raw.variableExpenses) || 0;
+    const monthlyInvestments = Number(raw.monthlyInvestments) || 0;
+    const projectionMonths = Math.max(1, Number(raw.projectionMonths) || 12);
+    const expectedIncomeGrowth = Number(raw.expectedIncomeGrowth ?? 8);
+    const expectedExpenseGrowth = Number(raw.expectedExpenseGrowth ?? 6);
+    const irregularExpenses = Array.isArray(raw.irregularExpenses) ? raw.irregularExpenses : [];
 
     const totalIncome = monthlyIncome + additionalIncome;
     const totalExpenses = fixedExpenses + variableExpenses + monthlyInvestments;

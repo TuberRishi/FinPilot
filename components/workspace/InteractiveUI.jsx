@@ -83,7 +83,8 @@ export default function InteractiveUI({ component, onSubmit, submitted }) {
           color: 'var(--primary)',
           display: 'flex', alignItems: 'center', gap: '8px',
         }}>
-          📋 {title}
+          <span className="material-symbols-outlined" style={{ fontSize: 18 }}>assignment</span>
+          {title}
         </h4>
         {description && (
           <p style={{ fontSize: '0.82rem', color: 'var(--text-tertiary)', margin: '4px 0 0', lineHeight: 1.5 }}>

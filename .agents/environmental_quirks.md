@@ -27,4 +27,10 @@ This file documents persistent environment bugs, local setup issues, and workaro
 **Cause:** Next.js build trace collection and package execution require unisolated filesystem access and standard process pipes.
 **Workaround:** Always specify `BypassSandbox: true` when running `npm run build` or `npx` commands using the `run_command` tool.
 
+## 6. Google GenAI / Gemini Content Block Array vs String
+**Symptom:** `TypeError: a.match is not a function` or similar method errors (`.split()`, `.trim()`, `.replace()`) in route handlers or orchestrators.
+**Cause:** In `@langchain/google-genai` with Gemini models, the assistant's response content is frequently structured as an array of content blocks (e.g., `[{ type: "text", text: "..." }]`) rather than a primitive string, especially when tool calls or multimodal reasoning are involved.
+**Workaround:** Never assume `message.content` or AI outputs are primitive strings. Always pass content through `normalizeContentToString(content)` in `src/engine/langGraphOrchestrator.js` before performing string operations, regex parsing, or markdown rendering.
+
+
 

@@ -50,9 +50,14 @@ export const sipPlannerTool = createTool({
   },
 
   execute(input) {
-    const { monthlyAmount, years, annualReturn, stepUpPercent } = input;
+    const raw = input || {};
+    const monthlyAmount = Number(raw.monthlyAmount) || 0;
+    const years = Math.max(0.1, Number(raw.years) || 1);
+    const annualReturn = Number(raw.annualReturn ?? 12);
+    const stepUpPercent = Number(raw.stepUpPercent) || 0;
+
     const r = annualReturn / 100 / 12;
-    const n = years * 12;
+    const n = Math.round(years * 12);
 
     // Standard SIP calculation
     let futureValue = 0;

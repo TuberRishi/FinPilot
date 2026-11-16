@@ -96,8 +96,11 @@ export async function getMemoryPromptBlock() {
  */
 export async function extractAndSaveMemory(userMessage, aiResponse) {
   try {
+    const safeUserMessage = typeof userMessage === 'string' ? userMessage : String(userMessage || '');
+    const safeAiResponse = typeof aiResponse === 'string' ? aiResponse : (Array.isArray(aiResponse) ? aiResponse.map(b => (b && typeof b === 'object' ? b.text || b.content || '' : String(b || ''))).join(' ') : String(aiResponse || ''));
+
     // Skip extraction for very short/simple messages
-    if (!userMessage || userMessage.length < 15) {
+    if (!safeUserMessage || safeUserMessage.length < 15) {
       return;
     }
 
@@ -107,7 +110,7 @@ export async function extractAndSaveMemory(userMessage, aiResponse) {
       /^what (is|are|does)/i,  // Generic knowledge questions
       /^(explain|define|tell me about)/i,
     ];
-    if (skipPatterns.some(p => p.test(userMessage.trim()))) {
+    if (skipPatterns.some(p => p.test(safeUserMessage.trim()))) {
       return;
     }
 
@@ -115,11 +118,11 @@ export async function extractAndSaveMemory(userMessage, aiResponse) {
 
     // Get existing memory for context
     const existingMemory = await getMemory();
-    const existingSections = existingMemory.sections || {};
+    const existingSections = existingMemory?.sections || {};
 
     // Build existing memory context string
     const existingContext = Object.entries(existingSections)
-      .filter(([_, v]) => v && v.trim())
+      .filter(([_, v]) => v && typeof v === 'string' && v.trim())
       .map(([k, v]) => `${k}: ${v}`)
       .join('\n');
 
@@ -135,8 +138,8 @@ export async function extractAndSaveMemory(userMessage, aiResponse) {
 ${existingContext || '(empty — no facts stored yet)'}
 
 ## Latest Exchange
-USER: ${userMessage}
-AI: ${aiResponse.substring(0, 1500)}
+USER: ${safeUserMessage}
+AI: ${safeAiResponse.substring(0, 1500)}
 
 ## Task
 Extract any new financial facts from the above exchange. Return JSON only.`;
@@ -146,7 +149,19 @@ Extract any new financial facts from the above exchange. Return JSON only.`;
       { role: 'user', content: extractionInput },
     ]);
 
-    const responseText = result.content?.trim();
+    // Handle array or object content safely
+    let responseText = '';
+    if (typeof result?.content === 'string') {
+      responseText = result.content.trim();
+    } else if (Array.isArray(result?.content)) {
+      responseText = result.content
+        .map(b => (b && typeof b === 'object' ? b.text || b.content || '' : String(b || '')))
+        .filter(Boolean)
+        .join('\n')
+        .trim();
+    } else if (result?.content && typeof result.content === 'object') {
+      responseText = (result.content.text || result.content.content || JSON.stringify(result.content)).trim();
+    }
 
     if (!responseText || responseText === '{}' || responseText === '{ }') {
       log.debug('No new facts to remember.');
@@ -171,9 +186,11 @@ Extract any new financial facts from the above exchange. Return JSON only.`;
     // Validate that we got a non-empty object with valid keys
     const validKeys = ['overview', 'income_and_expenses', 'financial_goals', 'investments', 'tax_situation', 'preferences', 'life_events'];
     const filteredUpdates = {};
-    for (const [key, value] of Object.entries(updates)) {
-      if (validKeys.includes(key) && typeof value === 'string' && value.trim()) {
-        filteredUpdates[key] = value.trim();
+    if (updates && typeof updates === 'object') {
+      for (const [key, value] of Object.entries(updates)) {
+        if (validKeys.includes(key) && typeof value === 'string' && value.trim()) {
+          filteredUpdates[key] = value.trim();
+        }
       }
     }
 

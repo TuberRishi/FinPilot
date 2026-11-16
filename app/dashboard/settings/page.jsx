@@ -55,10 +55,13 @@ export default function SettingsPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           updates: {
-            name: profile.name, email: profile.email, currency: profile.currency,
-            riskTolerance: profile.riskTolerance.toLowerCase(),
-            monthlyIncome: Number(profile.income), monthlyExpenses: Number(profile.expenses),
-            cashBalance: Number(profile.cashBalance),
+            name: profile.name || '',
+            email: profile.email || '',
+            currency: profile.currency || 'INR',
+            riskTolerance: profile.riskTolerance ? String(profile.riskTolerance).toLowerCase() : 'moderate',
+            monthlyIncome: Number(profile.income) || 0,
+            monthlyExpenses: Number(profile.expenses) || 0,
+            cashBalance: Number(profile.cashBalance) || 0,
           },
         }),
       });

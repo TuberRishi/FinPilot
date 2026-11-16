@@ -133,10 +133,15 @@ export const taxPlannerTool = createTool({
   },
 
   execute(input) {
-    const {
-      annualIncome, section80C, section80D, section80CCD,
-      hra, homeLoanInterest, otherDeductions, age,
-    } = input;
+    const raw = input || {};
+    const annualIncome = Number(raw.annualIncome) || 0;
+    const section80C = Number(raw.section80C) || 0;
+    const section80D = Number(raw.section80D) || 0;
+    const section80CCD = Number(raw.section80CCD) || 0;
+    const hra = Number(raw.hra) || 0;
+    const homeLoanInterest = Number(raw.homeLoanInterest) || 0;
+    const otherDeductions = Number(raw.otherDeductions) || 0;
+    const age = Number(raw.age) || 30;
 
     // ─── Old Regime Calculation ───
     const oldStandardDeduction = 50000;
@@ -177,7 +182,7 @@ export const taxPlannerTool = createTool({
 
     // ─── Tax-saving suggestions ───
     const suggestions = [];
-    const unused80C = 150000 - section80C;
+    const unused80C = Math.max(0, 150000 - section80C);
     if (unused80C > 0 && recommendedRegime === 'Old Regime') {
       suggestions.push({
         section: '80C',

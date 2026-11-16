@@ -102,7 +102,19 @@ Generate the full report now.`;
       { role: 'user', content: userPrompt },
     ]);
 
-    const markdownContent = result.content;
+    let markdownContent = '';
+    if (typeof result?.content === 'string') {
+      markdownContent = result.content;
+    } else if (Array.isArray(result?.content)) {
+      markdownContent = result.content
+        .map(b => (b && typeof b === 'object' ? b.text || b.content || '' : String(b || '')))
+        .filter(Boolean)
+        .join('\n\n');
+    } else if (result?.content && typeof result.content === 'object') {
+      markdownContent = result.content.text || result.content.content || JSON.stringify(result.content);
+    } else {
+      markdownContent = String(result?.content || '');
+    }
 
     // ─── 4. Save the report ───
     const report = await saveMonthlyReport({

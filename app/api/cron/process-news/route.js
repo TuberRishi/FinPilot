@@ -214,11 +214,19 @@ Examples:
       { role: 'user', content: headline },
     ]);
 
-    let text = result.content;
-    if (Array.isArray(text)) {
-      text = text.map(b => b.text || '').join('\\n');
+    let text = '';
+    if (typeof result?.content === 'string') {
+      text = result.content;
+    } else if (Array.isArray(result?.content)) {
+      text = result.content
+        .map(b => (b && typeof b === 'object' ? b.text || b.content || '' : String(b || '')))
+        .filter(Boolean)
+        .join('\n');
+    } else if (result?.content && typeof result.content === 'object') {
+      text = result.content.text || result.content.content || JSON.stringify(result.content);
     }
-    const jsonMatch = text.match(/\\{[\\s\\S]*?\\}/);
+
+    const jsonMatch = text ? text.match(/\{[\s\S]*?\}/) : null;
     if (!jsonMatch) return null;
 
     return JSON.parse(jsonMatch[0]);
