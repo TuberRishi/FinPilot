@@ -1,6 +1,21 @@
 # FinPilot AI — Current State
 
-## Status: ✅ Glass-Box Financial Intelligence & Remediation Fully Implemented (Nov 16, 2026)
+## Status: ✅ Glass-Box Trust Layer & Hydration Fixed; Tool Optimization Roadmap Outlined (Nov 16, 2026)
+
+## Completed (Nov 16, 2026) — Hydration Fixes & Trust Chronology Refinement ✅
+- **React Hydration & Phrasing Compliance**:
+  - Eliminated `<pre>` and `<div>` inside `<p>` errors (`CitationPill.jsx` & `workspace/page.jsx`).
+  - Transformed `CitationPill` popover container and inspection view to 100% compliant phrasing `<span>` elements with `display: 'block' | 'flex'` and monospace `whiteSpace: 'pre-wrap'`.
+  - Replaced markdown `<p>` component with `<div className="paragraph-block">` in `ReactMarkdown`.
+- **Glass-Box Execution Chronology Noise Elimination**:
+  - Filtered conversation history leaks: isolated `newMsgs = allMsgs.slice(inputCount)` so prior greetings/turns do not leak into the current turn's trace.
+  - Eliminated framework serialization noise: suppressed raw JSON `{"type":"functionCall", ...}` and function IDs from appearing under "Agent Deliberation".
+  - Refined Trust Header to "Verified in X.Xs" and subtitle to "Glass-Box Audit Trail" for professional clarity.
+- **Tool Optimization & MCP Ecosystem Research**:
+  - Formulated deep-module consolidation roadmap for 22 tools (Cash Flow + Budget into Liquidity Engine; SIP + Goal + EMI into TVM Engine; Live NSE/Yahoo Finance & RBI macro indicators).
+- **Verification**:
+  - 80/80 type-safety and resilience assertions passed with 0 failures (`scripts/test-type-safety.js`).
+  - Next.js production build compiled cleanly across all 37 routes (`npm run build`).
 
 ## Completed (Nov 16, 2026) — Glass-Box Remediation & Deep Codebase Design ✅
 - **Tool Metadata Single Source of Truth (`src/engine/toolMetadata.js`)**:

@@ -63,9 +63,10 @@ export default function CitationPill({ id, source }) {
 
       {/* Popover Card */}
       {isOpen && (
-        <div
+        <span
           style={{
             position: 'absolute',
+            display: 'block',
             bottom: 'calc(100% + 8px)',
             left: '50%',
             transform: 'translateX(-50%)',
@@ -82,8 +83,8 @@ export default function CitationPill({ id, source }) {
           }}
         >
           {/* Header */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, marginBottom: 6 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, marginBottom: 6 }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <span
                 style={{
                   fontSize: 10,
@@ -100,7 +101,7 @@ export default function CitationPill({ id, source }) {
               <span style={{ fontSize: 11, color: 'var(--text-tertiary, #94a3b8)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                 {sourceData.category || 'Verified Engine'}
               </span>
-            </div>
+            </span>
             <button
               type="button"
               onClick={() => setIsOpen(false)}
@@ -116,27 +117,27 @@ export default function CitationPill({ id, source }) {
             >
               <span className="material-symbols-outlined" style={{ fontSize: 14 }}>close</span>
             </button>
-          </div>
+          </span>
 
           {/* Title */}
-          <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 4, color: 'var(--text-primary, #f8fafc)' }}>
+          <span style={{ display: 'block', fontWeight: 600, fontSize: 13, marginBottom: 4, color: 'var(--text-primary, #f8fafc)' }}>
             {sourceData.title}
-          </div>
+          </span>
 
           {/* Tool Identifier */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, fontFamily: 'var(--font-mono, monospace)', color: 'var(--text-secondary, #cbd5e1)', marginBottom: 8 }}>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, fontFamily: 'var(--font-mono, monospace)', color: 'var(--text-secondary, #cbd5e1)', marginBottom: 8 }}>
             <span className="material-symbols-outlined" style={{ fontSize: 12, color: 'var(--primary)' }}>terminal</span>
             <span>{sourceData.tool}</span>
-          </div>
+          </span>
 
           {/* Summary */}
-          <div style={{ fontSize: 12, lineHeight: 1.5, color: 'var(--text-secondary, #cbd5e1)', background: 'rgba(255,255,255,0.03)', padding: 8, borderRadius: 6, border: '1px solid rgba(255,255,255,0.05)' }}>
+          <span style={{ display: 'block', fontSize: 12, lineHeight: 1.5, color: 'var(--text-secondary, #cbd5e1)', background: 'rgba(255,255,255,0.03)', padding: 8, borderRadius: 6, border: '1px solid rgba(255,255,255,0.05)' }}>
             {sourceData.summary}
-          </div>
+          </span>
 
           {/* Raw JSON toggle */}
           {sourceData.data && (
-            <div style={{ marginTop: 8 }}>
+            <span style={{ display: 'block', marginTop: 8 }}>
               <button
                 type="button"
                 onClick={() => setShowRaw(!showRaw)}
@@ -159,8 +160,9 @@ export default function CitationPill({ id, source }) {
               </button>
 
               {showRaw && (
-                <pre
+                <span
                   style={{
+                    display: 'block',
                     marginTop: 6,
                     padding: 8,
                     borderRadius: 6,
@@ -176,11 +178,11 @@ export default function CitationPill({ id, source }) {
                   }}
                 >
                   {typeof sourceData.data === 'string' ? sourceData.data : JSON.stringify(sourceData.data, null, 2)}
-                </pre>
+                </span>
               )}
-            </div>
+            </span>
           )}
-        </div>
+        </span>
       )}
     </span>
   );

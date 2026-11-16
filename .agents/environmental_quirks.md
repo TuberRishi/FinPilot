@@ -32,5 +32,10 @@ This file documents persistent environment bugs, local setup issues, and workaro
 **Cause:** In `@langchain/google-genai` with Gemini models, the assistant's response content is frequently structured as an array of content blocks (e.g., `[{ type: "text", text: "..." }]`) rather than a primitive string, especially when tool calls or multimodal reasoning are involved.
 **Workaround:** Never assume `message.content` or AI outputs are primitive strings. Always pass content through `normalizeContentToString(content)` in `src/engine/langGraphOrchestrator.js` before performing string operations, regex parsing, or markdown rendering.
 
+## 7. ReactMarkdown & HTML Phrasing Restrictions (Hydration Errors)
+**Symptom:** Console errors like `In HTML, <pre> cannot be a descendant of <p>` or `<p> cannot contain a nested <div>`.
+**Cause:** HTML5 phrasing content specifications strictly forbid block elements (`<div>`, `<pre>`) inside `<p>`. When ReactMarkdown paragraphs wrap interactive widgets like `<CitationPill />` whose popover contains `<div>` or `<pre>`, the browser parser automatically closes `<p>`, causing a mismatch with React virtual DOM.
+**Workaround:** Always render markdown paragraphs via `<div className="paragraph-block">` instead of `<p>` in ReactMarkdown `components.p`, and ensure popovers within text streams use `<span>` styled with `display: 'block' | 'flex'` and monospace `<span>` with `whiteSpace: 'pre-wrap'` instead of raw `<pre>`.
+
 
 

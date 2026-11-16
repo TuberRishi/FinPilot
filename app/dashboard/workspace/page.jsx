@@ -369,7 +369,7 @@ export default function Workspace() {
                           <ReactMarkdown
                             remarkPlugins={[remarkGfm]}
                             components={{
-                              p: ({ children }) => <p style={{ margin: '0.6em 0' }}>{renderWithCitations(children, msg.sources)}</p>,
+                              p: ({ children }) => <div className="paragraph-block" style={{ margin: '0.6em 0', lineHeight: 1.6 }}>{renderWithCitations(children, msg.sources)}</div>,
                               li: ({ children }) => <li>{renderWithCitations(children, msg.sources)}</li>,
                               strong: ({ children }) => <strong>{renderWithCitations(children, msg.sources)}</strong>,
                             }}

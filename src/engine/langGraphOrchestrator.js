@@ -339,8 +339,11 @@ export async function processAgenticMessage(userMessage, conversationHistory = [
     });
 
     const allMsgs = result?.messages || [];
+    const inputCount = Array.isArray(messages) ? messages.length : 0;
+    // Process only newly generated messages in this turn, excluding past history
+    const newMsgs = allMsgs.slice(inputCount);
     
-    // Map tool_call_id to tool details
+    // Map tool_call_id to tool details across all messages
     const toolCallMap = new Map();
     for (const m of allMsgs) {
       if (m._getType() === 'ai' && Array.isArray(m.tool_calls)) {
@@ -350,14 +353,40 @@ export async function processAgenticMessage(userMessage, conversationHistory = [
       }
     }
 
+    // Helper to filter out raw framework serialization artifacts
+    const isTechnicalSerialization = (text) => {
+      if (!text || typeof text !== 'string') return true;
+      const t = text.trim();
+      if (!t) return true;
+      if (t.startsWith('{') && (t.includes('functionCall') || t.includes('"name":') || t.includes('"args":'))) return true;
+      if (t.startsWith('[') && t.includes('functionCall')) return true;
+      if (t.startsWith('call_') || t.includes('call_')) return true;
+      if (t.includes("Hey! 👋 I'm") || t.includes('FinPilot, your Glass-Box AI')) return true;
+      return false;
+    };
+
+    // Helper to format clean, human-readable tool input summaries
+    const formatToolInput = (args) => {
+      if (!args || typeof args !== 'object' || Object.keys(args).length === 0) {
+        return 'Default parameters';
+      }
+      const keys = Object.keys(args);
+      if (keys.length === 1 && typeof args[keys[0]] !== 'object') {
+        return `${keys[0]}: ${args[keys[0]]}`;
+      }
+      return keys
+        .map(k => `${k}: ${typeof args[k] === 'object' ? JSON.stringify(args[k]) : args[k]}`)
+        .join(', ');
+    };
+
     let stepCounter = 2;
-    for (const m of allMsgs) {
+    for (const m of newMsgs) {
       const msgType = m._getType();
 
-      // Intermediate agent thoughts (deliberation)
+      // Intermediate agent thoughts (deliberation) - only include genuine human-readable reasoning
       if (msgType === 'ai') {
         const thoughtText = normalizeContentToString(m.content);
-        if (thoughtText && thoughtText.trim() && m !== finalMessage) {
+        if (thoughtText && thoughtText.trim() && m !== finalMessage && !isTechnicalSerialization(thoughtText)) {
           reasoningTrace.push({
             id: stepCounter++,
             type: 'thought',
@@ -373,7 +402,7 @@ export async function processAgenticMessage(userMessage, conversationHistory = [
               id: stepCounter++,
               type: 'tool_call',
               title: `Invoked ${meta.title}`,
-              detail: `Tool: ${tc.name} | Input: ${JSON.stringify(tc.args || {})}`,
+              detail: `Tool: ${tc.name} | ${formatToolInput(tc.args)}`,
               tool: tc.name,
               args: tc.args,
               timestamp: Date.now(),

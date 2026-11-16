@@ -75,7 +75,7 @@ export default function TrustTrace({
             chevron_right
           </span>
           <span style={{ color: 'var(--text-primary, #f1f5f9)', fontWeight: 600 }}>
-            {durationSec ? `Deliberated for ${durationSec}s` : 'Agent Deliberation'}
+            {durationSec ? `Verified in ${durationSec}s` : 'Execution Trace'}
           </span>
           <span style={{ color: 'var(--text-tertiary, #64748b)' }}>•</span>
           <span style={{ color: 'var(--text-secondary, #94a3b8)' }}>
@@ -222,7 +222,7 @@ export default function TrustTrace({
                 Glass-Box Execution Chronology
               </span>
               <span style={{ fontSize: 10, color: 'var(--text-tertiary)', fontFamily: 'var(--font-mono)' }}>
-                ReAct Agent Loop
+                Glass-Box Audit Trail
               </span>
             </div>
 
