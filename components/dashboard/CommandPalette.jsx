@@ -83,6 +83,7 @@ export default function CommandPalette({ isOpen, onClose }) {
         <>
           {/* Backdrop */}
           <motion.div
+            key="command-palette-backdrop"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -97,6 +98,7 @@ export default function CommandPalette({ isOpen, onClose }) {
 
           {/* Palette */}
           <motion.div
+            key="command-palette-modal"
             initial={{ opacity: 0, y: -20, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -20, scale: 0.97 }}

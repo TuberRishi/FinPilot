@@ -17,6 +17,7 @@ export default function ArtifactPanel({ isOpen, onClose, artifact }) {
     <AnimatePresence>
       {/* ─── Backdrop for Mobile ─── */}
       <motion.div
+        key="artifact-backdrop"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
@@ -33,6 +34,7 @@ export default function ArtifactPanel({ isOpen, onClose, artifact }) {
 
       {/* ─── Panel Container ─── */}
       <motion.aside
+        key="artifact-canvas-panel"
         initial={{ x: '100%', opacity: 0 }}
         animate={{ x: 0, opacity: 1 }}
         exit={{ x: '100%', opacity: 0 }}
