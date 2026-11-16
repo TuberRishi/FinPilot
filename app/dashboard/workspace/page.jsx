@@ -49,10 +49,11 @@ function renderWithCitations(children, sources = []) {
 }
 
 const workflowSuggestions = [
-  "Can I afford a 60L home loan if crude oil rises 15%?",
-  "Calculate EMI for a 50L home loan",
-  "Which tax regime saves me more?",
-  "Assess my risk tolerance & portfolio",
+  "Prepay ₹45L home loan vs invest in Nifty 50: Which yields higher net worth?",
+  "Simulate a 50 bps RBI rate hike & 15% crude oil shock on my portfolio",
+  "Optimize tax under Finance Act 2024: Compare New vs Old Regime with 80C & NPS",
+  "Stress-test my retirement for a ₹1.5L/mo lifestyle with 6.5% inflation",
+  "Analyze emergency cash runway & liquidity health score if income halts for 6 months",
 ];
 
 export default function Workspace() {

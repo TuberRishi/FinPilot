@@ -56,3 +56,26 @@ We are exploring Directed Acyclic Graphs (DAGs) to model the user's financial st
   - `PCRE_Research_Paper.md` (Markdown version with full tables, citations, and formulas)
   - `PCRE_Research_Spec.md` (Original 465-line research specification and reviewer defense table)
 
+## Research Phase 2: Autonomous Financial Research & Counterfactual Decision-Making (Nov 2026)
+
+### 1. Zero-Cost Verified Primary Data Sources
+To guarantee reliable decision-making without recurring subscription or API token costs:
+- **Real-Time Equities & Indices (Nifty 50, Sensex, Global Commodities)**:
+  - *Primary Source*: Yahoo Finance public query engine (`yahoo-finance2` package). Free, keyless, zero rate-limiting under normal retail usage.
+- **Mutual Fund Historical NAVs & Scheme Profiles**:
+  - *Primary Source*: AMFI (Association of Mutual Funds in India) official open data aggregator (`MFAPI.in`). 100% free open REST API returning daily NAV history, fund category, and scheme codes with 0 auth.
+- **Macroeconomic Policy Rates & Inflation**:
+  - *Primary Source*: World Bank Open Data API (`api.worldbank.org/v2/country/IND/indicator/`) and Reserve Bank of India DBIE publications. Free, public domain (CC-BY 4.0), providing benchmark inflation, GDP, and repo rate anchors.
+- **Statutory Direct Tax Legislation**:
+  - *Primary Source*: Income-tax Act, 1961 amended by Union Budget Finance Act 2024–25 (CBDT Section 115BAC revised tax slabs). Zero external dependency; implemented as an audited deterministic statutory calculation engine.
+
+### 2. Cognitive Research Strategies for Time-Saving Financial Decisions
+Beyond single-turn calculator tools, financial research requires a structured multi-hop inquiry pipeline:
+1. **Multi-Hop Counterfactual Research Pipeline (What-If Arbitrage)**:
+   - Evaluates competing financial paths ($A$ vs $B$, e.g., Prepay Loan vs Invest in Nifty 50; Buy Real Estate vs Rent + Equity; Old vs New Tax Regime with NPS).
+   - Formulates dual hypotheses, runs parallel stochastic projections, calculates net-worth delta curves year-by-year, and pinpoints exact crossover inflection points.
+2. **2D Macroeconomic Vulnerability Surface**:
+   - Stresses two exogenous variables simultaneously (e.g. RBI Repo Rate $\times$ Brent Crude Oil) across a calibrated grid $[-20\%, 0\%, +20\%]$, mapping the portfolio's margin of safety.
+3. **Structured Institutional Due Diligence Dossier**:
+   - Synthesizes findings into an executive briefing format: (1) Bottom-line thesis, (2) Deterministic proof table with source provenance, (3) Tail-risk & failure modes, (4) Phased execution playbook.
+
