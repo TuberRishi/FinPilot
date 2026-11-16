@@ -123,7 +123,7 @@ export default function Workspace() {
 
   const handleSelectSkill = (skill) => {
     if (!skill) return;
-    setInput(skill.promptTemplate);
+    setInput(`${skill.command} `);
     setIsSlashOpen(false);
     setHoveredSkillId(null);
     inputRef.current?.focus();
@@ -691,40 +691,14 @@ export default function Workspace() {
                       </div>
 
                       {/* Description */}
-                      <div style={{ fontSize: 11.5, lineHeight: 1.5, color: 'var(--text-secondary)', whiteSpace: 'pre-line' }}>
+                      <div style={{ fontSize: 12, lineHeight: 1.6, color: 'var(--text-secondary)', whiteSpace: 'pre-line' }}>
                         {activeSkill.description}
                       </div>
 
-                      {/* Prompt Template Preview */}
-                      <div
-                        style={{
-                          marginTop: 'auto',
-                          background: 'rgba(0, 0, 0, 0.5)',
-                          border: '1px solid rgba(255, 255, 255, 0.06)',
-                          borderRadius: 6,
-                          padding: '8px 10px',
-                          display: 'flex',
-                          flexDirection: 'column',
-                          gap: 4,
-                        }}
-                      >
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                          <span style={{ fontSize: 9.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-tertiary)' }}>
-                            Prompt Template Preview
-                          </span>
-                          <span style={{ fontSize: 9.5, color: 'var(--primary)', fontFamily: 'var(--font-mono)' }}>
-                            Tab or Enter ↵
-                          </span>
-                        </div>
-                        <div style={{ fontSize: 11, color: 'var(--text-primary)', fontStyle: 'italic', lineHeight: 1.35 }}>
-                          &ldquo;{activeSkill.promptTemplate}&rdquo;
-                        </div>
-                      </div>
-
                       {/* Navigation Keys Helper */}
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 10, color: 'var(--text-tertiary)', borderTop: '1px solid rgba(255, 255, 255, 0.06)', paddingTop: 6 }}>
+                      <div style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 10.5, color: 'var(--text-tertiary)', borderTop: '1px solid rgba(255, 255, 255, 0.06)', paddingTop: 8 }}>
                         <span>↑↓ to navigate</span>
-                        <span>↵ / Tab to select</span>
+                        <span style={{ color: 'var(--primary)', fontFamily: 'var(--font-mono)' }}>Tab or ↵ to insert {activeSkill.command}</span>
                         <span>Esc to dismiss</span>
                       </div>
                     </div>
