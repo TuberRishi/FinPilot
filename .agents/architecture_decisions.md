@@ -72,3 +72,19 @@ This file tracks major architectural pivots and the rationale behind them. Befor
 - Positions FinPilot with unparalleled academic novelty and verifiable trust.
 - Requires schema expansion on session and chat response layers to support structured execution steps.
 
+## ADR 8: Production-Grade Preview and Anti-Empty-Pen Architecture across Secondary Modules
+**Date:** November 2026
+**Context:** Secondary pages (Portfolio, Goals, Health, Reports, Settings) carried "Preview / Future Scope" tags or suffered from "empty pen" behaviors—such as silent loading failures, blank states requiring manual cron triggers, disconnected phantom settings (e.g. cosmetic currency options), and missing statutory fields (Tax Regime). Users and evaluators rightfully demand that even preview features must be genuinely usable, persistent, and grounded in production-grade utility.
+**Decision:**
+1. **Zero-Empty State Principle**: No dashboard route may render an empty void or passive placeholder. Reports must auto-synthesize an active Current Month Executive Dossier from live MongoDB telemetry on first load.
+2. **Defensive Hydration & Memory Transparency**: Settings must never fail silently. It provides resilient fallback defaults, eliminates phantom currency controls in favor of Indian regulatory frameworks, exposes statutory Tax Regime (Section 115BAC New vs Old) & Age settings, and provides full interactive visibility and seeding for the AI Long-Term Memory.
+3. **SSOT Mathematical Parity**:
+   - Health score engine (`healthScore.js`) explicitly includes liquid cash (`profile.cashBalance`) in Emergency Fund calculation.
+   - Goals integrates `tvmEngine.js` for dynamic milestone completion forecasting and shortfall recommendations.
+   - Portfolio integrates `liveMarketClient.js` for on-demand live market price synchronization and sector exposure mapping.
+4. **BETA PREVIEW • LIVE DATA Branding**: Replaces defensive "Future Scope" disclaimers with an active early-access contract grounded in verified live math and database persistence.
+**Consequences:**
+- Eliminates cosmetic illusions and broken workflows across all 5 dashboard views.
+- Fully harmonizes UI data with the LangGraph Copilot's reasoning context.
+- Maintains single-user architectural simplicity while behaving like an institutional-grade wealth app.
+

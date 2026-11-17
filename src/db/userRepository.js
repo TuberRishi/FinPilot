@@ -33,7 +33,7 @@ export const MASTER_USER_ID = 'master_user';
 const COLLECTION = 'users';
 
 // ─── Default Profile (seeded on first run) ───
-const DEFAULT_PROFILE = {
+export const DEFAULT_PROFILE = {
   userId: MASTER_USER_ID,
   name: 'User',
   email: 'user@finpilot.local',

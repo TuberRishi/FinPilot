@@ -29,6 +29,77 @@ function timeAgo(dateStr) {
   return new Date(dateStr).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 }
 
+function computeGoalFeasibility(goal) {
+  const current = Number(goal.current || 0);
+  const target = Number(goal.target || 0);
+  const monthly = Number(goal.monthlyReq || 0);
+  const isComplete = target > 0 && current >= target;
+
+  if (isComplete) {
+    return { status: 'achieved', label: 'Achieved', color: 'var(--secondary)', note: 'Milestone 100% funded' };
+  }
+
+  const remaining = Math.max(0, target - current);
+  if (monthly <= 0) {
+    return { status: 'paused', label: 'No SIP', color: 'var(--text-tertiary)', note: 'Set monthly SIP to calculate runway' };
+  }
+
+  const monthsToComplete = Math.max(1, Math.ceil(remaining / monthly));
+  const completionDate = new Date();
+  completionDate.setMonth(completionDate.getMonth() + monthsToComplete);
+  const completionStr = completionDate.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
+
+  if (!goal.deadline) {
+    return {
+      status: 'pacing',
+      label: `Pacing (~${monthsToComplete} mo)`,
+      color: 'var(--primary)',
+      note: `At ₹${monthly.toLocaleString('en-IN')}/mo, completes by ${completionStr}`,
+      completionStr,
+      monthsToComplete,
+    };
+  }
+
+  const deadlineDate = new Date(goal.deadline);
+  if (isNaN(deadlineDate.getTime())) {
+    return {
+      status: 'pacing',
+      label: `Pacing (~${monthsToComplete} mo)`,
+      color: 'var(--primary)',
+      note: `At ₹${monthly.toLocaleString('en-IN')}/mo, completes by ${completionStr}`,
+      completionStr,
+      monthsToComplete,
+    };
+  }
+
+  const now = new Date();
+  const monthsToDeadline = Math.max(1, Math.round((deadlineDate - now) / (1000 * 60 * 60 * 24 * 30.4)));
+
+  if (monthsToComplete <= monthsToDeadline) {
+    return {
+      status: 'on_track',
+      label: 'On Track',
+      color: 'var(--secondary)',
+      note: `Reaches target by ${completionStr} (${monthsToDeadline - monthsToComplete} mo buffer)`,
+      completionStr,
+      monthsToComplete,
+    };
+  } else {
+    const requiredMonthly = Math.ceil(remaining / monthsToDeadline);
+    const deficit = Math.max(0, requiredMonthly - monthly);
+    return {
+      status: 'at_risk',
+      label: 'At Risk',
+      color: 'var(--warning)',
+      note: `Misses deadline by ${monthsToComplete - monthsToDeadline} mo. Increase SIP by +₹${deficit.toLocaleString('en-IN')}/mo.`,
+      deficit,
+      requiredMonthly,
+      completionStr,
+      monthsToComplete,
+    };
+  }
+}
+
 export default function GoalsPage() {
   const [goals, setGoals] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -264,22 +335,22 @@ export default function GoalsPage() {
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-              <h1 className="text-headline-lg" style={{ letterSpacing: '-0.01em' }}>Financial Goals</h1>
+              <h1 className="text-headline-lg" style={{ letterSpacing: '-0.01em', margin: 0 }}>Financial Goals</h1>
               <span style={{
                 fontSize: 10,
                 padding: '2px 8px',
                 borderRadius: 9999,
-                background: 'rgba(99, 102, 241, 0.15)',
-                border: '1px solid rgba(99, 102, 241, 0.35)',
-                color: '#a5b4fc',
+                background: 'rgba(62, 222, 178, 0.12)',
+                border: '1px solid rgba(62, 222, 178, 0.3)',
+                color: 'var(--secondary)',
                 fontFamily: 'var(--font-mono)',
                 fontWeight: 600,
               }}>
-                PREVIEW • FUTURE SCOPE
+                BETA PREVIEW • LIVE DATA
               </span>
             </div>
-            <p className="text-body-sm" style={{ color: 'var(--text-tertiary)' }}>
-              Experimental showcase interface. Live goal calculations & multi-horizon allocations are orchestrated in real-time via the <Link href="/dashboard/workspace" style={{ color: 'var(--primary)', textDecoration: 'underline' }}>AI Workspace</Link> (Thesis Chapter 8).
+            <p className="text-body-sm" style={{ color: 'var(--text-tertiary)', margin: '4px 0 0' }}>
+              Dynamic milestone feasibility, systematic step-up allocations, and live balance-sheet ledgers
             </p>
           </div>
         </div>
@@ -408,6 +479,7 @@ export default function GoalsPage() {
           const isComplete = progress >= 100;
           const remaining = Math.max(0, (goal.target || 0) - (goal.current || 0));
           const lastContribution = (goal.contributions || []).slice(-1)[0];
+          const feasibility = computeGoalFeasibility(goal);
 
           return (
             <div key={goal.goalId || i} className="card" style={{ padding: 'var(--space-md)', position: 'relative', display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -471,6 +543,36 @@ export default function GoalsPage() {
                   <p className="text-label-sm" style={{ color: 'var(--text-tertiary)', marginBottom: 2 }}>Target</p>
                   <p className="text-headline-sm" style={{ fontWeight: 600 }}>{formatINR(goal.target)}</p>
                 </div>
+              </div>
+
+              {/* Dynamic TVM Feasibility Row */}
+              <div style={{
+                padding: '8px 12px',
+                borderRadius: 'var(--radius-xs)',
+                background: 'var(--bg-elevated)',
+                border: `1px solid ${feasibility.status === 'at_risk' ? 'rgba(245, 158, 11, 0.3)' : feasibility.status === 'on_track' ? 'rgba(62, 222, 178, 0.25)' : 'var(--border-subtle)'}`,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 4,
+              }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span className="text-label-sm" style={{ color: 'var(--text-tertiary)', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                    Milestone Feasibility
+                  </span>
+                  <span style={{
+                    fontSize: 10,
+                    fontWeight: 600,
+                    padding: '2px 6px',
+                    borderRadius: 'var(--radius-xs)',
+                    color: feasibility.color,
+                    background: feasibility.status === 'at_risk' ? 'rgba(245, 158, 11, 0.12)' : feasibility.status === 'on_track' ? 'rgba(62, 222, 178, 0.12)' : 'rgba(135, 129, 255, 0.12)',
+                  }}>
+                    {feasibility.label}
+                  </span>
+                </div>
+                <p className="text-body-sm" style={{ color: 'var(--text-secondary)', margin: 0, fontSize: 12, lineHeight: 1.4 }}>
+                  {feasibility.note}
+                </p>
               </div>
 
               {/* Monthly SIP info */}
@@ -548,7 +650,7 @@ export default function GoalsPage() {
                         padding: '8px 10px', borderRadius: 'var(--radius-xs)',
                         background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)',
                         color: 'var(--text-tertiary)', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        cursor: 'pointer', transition: 'all var(--transition-fast)',
+                        cursor: 'pointer',
                       }}
                     >
                       <span className="material-symbols-outlined" style={{ fontSize: 14 }}>history</span>
@@ -556,6 +658,29 @@ export default function GoalsPage() {
                   )}
                 </div>
               )}
+
+              {/* AI Workspace Strategy Deep Link */}
+              <Link
+                href={`/dashboard/workspace?query=${encodeURIComponent(`/goal-strategy Evaluate timeline, shortfall, and asset allocation for goal "${goal.name}": Target ₹${goal.target}, Current ₹${goal.current}, Monthly SIP ₹${goal.monthlyReq}, Deadline ${goal.deadline || 'Flexible'}`)}`}
+                style={{
+                  padding: '7px 10px',
+                  borderRadius: 'var(--radius-xs)',
+                  background: 'var(--bg-elevated)',
+                  border: '1px solid var(--border-subtle)',
+                  color: 'var(--text-secondary)',
+                  fontSize: 11,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 4,
+                  textDecoration: 'none',
+                  transition: 'all var(--transition-fast)',
+                }}
+              >
+                <span className="material-symbols-outlined" style={{ fontSize: 14, color: 'var(--primary)' }}>psychology</span>
+                <span>Analyze Strategy in AI Workspace</span>
+                <span className="material-symbols-outlined" style={{ fontSize: 13 }}>arrow_forward</span>
+              </Link>
             </div>
           );
         })}

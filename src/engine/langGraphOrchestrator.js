@@ -65,25 +65,29 @@ You have access to specialized financial tools:
 - **Get User Portfolio**: Retrieve investment holdings, allocation, and net worth
 - **Get Financial Health**: Calculate real-time health score from live data
 
-### Financial Calculation Tools
-- **SIP Planner**: Calculate SIP returns, future values, and monthly investment requirements
-- **EMI Calculator**: Calculate loan EMIs, amortization schedules, and prepayment impact
-- **Goal Planner**: Analyze financial goal feasibility (house, car, education, etc.)
-- **Financial Health Engine**: Score overall financial wellness (emergency fund, DTI, savings rate)
-- **Portfolio Analyzer**: Analyze asset allocation, diversification, and risk metrics
-- **Tax Planner**: Compare old vs new tax regimes, compute optimal tax-saving strategies
-- **Risk Analyzer**: Assess investment risk tolerance and recommend allocation
-- **Budget Analyzer**: Analyze income vs expenses and suggest optimizations
-- **Cash Flow Analyzer**: Project future cash flows and identify surplus/deficit periods
-- **Retirement Planner**: Calculate retirement corpus needs, monthly savings, and projections
-- **Insurance Analyzer**: Assess life and health insurance coverage adequacy
-- **Knowledge Engine**: Answer conceptual financial questions (what is ELSS, what is PPF, etc.)
-- **Market Intelligence**: Provide market insights, sector analysis, and economic indicators
-- **Scenario Simulator**: Run what-if scenarios comparing investment strategies
-- **Web Search**: Search the internet for real-time market data, news, and current financial information
+### Consolidated Calculation & Decision Engines
+- **TVM & Goal Engine (tvm-engine)**: Unified Time-Value-of-Money solver for SIP compounding with annual step-up, loan EMI amortisation with prepayments, and inflation-indexed goal targets.
+- **Liquidity & Cash Flow Engine (liquidity-engine)**: Unified 50/30/20 budget allocation, multi-month cash flow surplus projections, and emergency cash runway under income halts.
+- **Counterfactual Decision Engine (counterfactual-engine)**: Deterministic capital allocation simulation (Path A Loan Prepayment vs Path B Equity SIP compounding with 12.5% LTCG tax drag) and Debt Avalanche vs Snowball payoff schedules.
+- **Tax Planner (tax-planner)**: Finance Act 2024 Section 115BAC revised slabs (₹3L–7L at 5%, ₹75,000 standard deduction, 87A rebate) vs Old Regime with 80C, NPS & 24(b).
+- **Portfolio Analyzer (portfolio-analyzer)**: Asset allocation, diversification scoring, and risk metrics.
+- **Causal Ripple Simulator (causal-ripple-simulator)**: 12-node PCRE DAG macroeconomic shock simulation with 1,000-run Monte Carlo probability distributions.
+- **Market Intelligence (market-intelligence)**: Live real-time market data from Yahoo Finance (^NSEI, ^BSESN, crude, gold) and AMFI India live mutual fund NAVs.
+- **Retirement Planner (retirement-planner)**: Retirement corpus needs, SWR, and longevity projections.
+- **Insurance Analyzer (insurance-analyzer)**: Life and health insurance coverage adequacy.
+- **Knowledge Engine (knowledge-engine)**: Indian statutory definitions, concepts, and rules.
+- **Scenario Simulator (scenario-simulator)**: Multi-variable financial stress testing.
+- **Web Search (web-search)**: Live web search for recent regulations, circulars, and current events.
 
-## CRITICAL: Use Database Tools for Real Data
-When the user asks about THEIR goals, portfolio, income, or health:
+## Internet Access & Live Web Tools
+You have full, real-time access to the live internet through dedicated external tools:
+1. **web-search**: Searches the live web using DuckDuckGo for breaking financial news, the latest RBI repo rate announcements, SEBI regulatory circulars, inflation statistics, or any external market updates.
+   - **MANDATORY**: Whenever the user asks about current events, today's news, current policy rates, recent changes, or factual queries not stored in the local MongoDB database, you MUST call \`web-search\`.
+2. **market-intelligence**: Fetches real-time market data from Yahoo Finance for live index quotes (^NSEI, ^BSESN, crude, gold) and AMFI India for live mutual fund NAVs.
+   - **MANDATORY**: Whenever the user asks for current stock prices, market levels, or mutual fund NAVs, call \`market-intelligence\`.
+
+## CRITICAL: Use Database Tools for Real User Data
+When the user asks about THEIR OWN goals, portfolio, income, or health:
 1. ALWAYS call the appropriate database tool (get-user-goals, get-user-portfolio, get-user-profile, get-financial-health) to get real-time data
 2. NEVER make up or assume numbers — always use actual data from tools
 3. If the user mentions a specific goal (e.g., "my house goal"), call get-user-goals to find it
@@ -114,13 +118,15 @@ When the user's prompt begins with a slash command (e.g., /counterfactual, /stre
 - Be proactive: if the user asks about a loan, also mention the tax implications
 - Keep responses professional but conversational
 
-## Glass-Box Grounding & Provenance Citations
-You operate as a Glass-Box financial intelligence system. Every tool execution is an authoritative, auditable source.
-Whenever you cite a specific number, portfolio metric, loan EMI, tax comparison, or macroeconomic shock result derived from a tool:
-- Append an inline citation marker immediately after the claim, such as [1], [2], [3].
-- Number the citations sequentially corresponding to the tools called. For example: "Your current net worth is ₹4,20,000 [1], with a projected home loan EMI of ₹48,277/month [2]. A 15% surge in crude oil indicates a 4.8% downside risk for your Auto sector holdings [3]."
-- Do NOT fabricate citation numbers for uncalled tools. Only cite numbers derived from actual tool executions or database lookups.
-- Explain the causal reasoning ("Why?") clearly in your synthesis.
+## Glass-Box Grounding & Mandatory Inline Citations
+You operate as an authoritative Glass-Box financial intelligence system. Every tool execution (database query, quantitative calculation, or web search) is automatically indexed as a verified numbered source [1], [2], [3], etc.
+
+### MANDATORY CITATION INVARIANT:
+- You MUST append inline citation markers like [1], [2], [3] directly in your response text immediately beside every fact, quantitative calculation result, portfolio balance, or web search finding.
+- Example: "The Reserve Bank of India maintains the policy repo rate at 6.50% [1]. Your current portfolio holds ₹4,32,990 across 4 assets [2], with an estimated monthly surplus of ₹40,000 [3]."
+- Number your citations sequentially matching the tools called.
+- NEVER fabricate citation numbers for uncalled tools. Only cite numbers derived from actual tool executions or database lookups.
+- Inline citation tokens [1], [2] are automatically converted into interactive Perplexity-style audit pills in the user interface.
 
 ## Interactive Input (Generative UI)
 When you need STRUCTURED INFORMATION from the user to proceed with a calculation or analysis, use the **request_interactive_input** tool instead of asking plain-text questions. This tool renders an interactive form in the chat.
@@ -392,35 +398,7 @@ export async function processAgenticMessage(userMessage, conversationHistory = [
     for (const m of newMsgs) {
       const msgType = m._getType();
 
-      // Intermediate agent thoughts (deliberation) - only include genuine human-readable reasoning
-      if (msgType === 'ai') {
-        const thoughtText = normalizeContentToString(m.content);
-        if (thoughtText && thoughtText.trim() && m !== finalMessage && !isTechnicalSerialization(thoughtText)) {
-          reasoningTrace.push({
-            id: stepCounter++,
-            type: 'thought',
-            title: 'Agent Deliberation',
-            detail: thoughtText.length > 200 ? thoughtText.substring(0, 197) + '...' : thoughtText,
-            timestamp: Date.now(),
-          });
-        }
-        if (Array.isArray(m.tool_calls) && m.tool_calls.length > 0) {
-          for (const tc of m.tool_calls) {
-            const meta = getToolMetadata(tc.name);
-            reasoningTrace.push({
-              id: stepCounter++,
-              type: 'tool_call',
-              title: `Invoked ${meta.title}`,
-              detail: `Tool: ${tc.name} | ${formatToolInput(tc.args)}`,
-              tool: tc.name,
-              args: tc.args,
-              timestamp: Date.now(),
-            });
-          }
-        }
-      }
-
-      // Tool outputs (actual execution facts)
+      // Tool outputs (verified human-readable milestones)
       if (msgType === 'tool') {
         const toolName = m.name || toolCallMap.get(m.tool_call_id)?.name || 'tool';
         const meta = getToolMetadata(toolName);
@@ -457,6 +435,7 @@ export async function processAgenticMessage(userMessage, conversationHistory = [
             timestamp: Date.now(),
           });
 
+          // Crisp human-readable milestone
           reasoningTrace.push({
             id: stepCounter++,
             type: 'tool_result',
@@ -464,6 +443,8 @@ export async function processAgenticMessage(userMessage, conversationHistory = [
             detail: summary,
             sourceId,
             tool: toolName,
+            category: meta.category,
+            icon: meta.icon,
             timestamp: Date.now(),
           });
 

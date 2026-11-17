@@ -6,6 +6,8 @@ import {
   clearMemorySection,
   clearAllMemory,
   MEMORY_SECTION_LABELS,
+  DEFAULT_MEMORY,
+  SAMPLE_REALISTIC_MEMORY,
 } from '../../../src/db/memoryRepository.js';
 
 /**
@@ -19,17 +21,19 @@ export async function GET() {
     const memory = await getMemory();
 
     return NextResponse.json({
-      sections: memory.sections,
+      sections: memory?.sections || DEFAULT_MEMORY.sections,
       sectionLabels: MEMORY_SECTION_LABELS,
-      lastUpdated: memory.lastUpdated,
-      updateHistory: (memory.updateHistory || []).slice(-10),  // Last 10 updates
+      lastUpdated: memory?.lastUpdated || new Date(),
+      updateHistory: (memory?.updateHistory || []).slice(-10),  // Last 10 updates
     });
   } catch (error) {
-    console.error('[API] Memory GET Error:', error);
-    return NextResponse.json(
-      { error: error.message },
-      { status: 500 }
-    );
+    console.error('[API] Memory GET Error (returning default memory structure):', error);
+    return NextResponse.json({
+      sections: DEFAULT_MEMORY.sections,
+      sectionLabels: MEMORY_SECTION_LABELS,
+      lastUpdated: new Date(),
+      offline: true,
+    });
   }
 }
 
@@ -43,7 +47,7 @@ export async function GET() {
  *   section?: string,     // Single section key to update
  *   content?: string,     // New content for that section
  *   sections?: object,    // OR: multiple sections { key: content, ... }
- *   action?: 'clear' | 'clear_all',  // Special actions
+ *   action?: 'clear' | 'clear_all' | 'seed_sample',  // Special actions
  * }
  */
 export async function PUT(request) {
@@ -51,10 +55,21 @@ export async function PUT(request) {
     const body = await request.json();
     const { section, content, sections, action } = body;
 
+    // Handle sample seeding
+    if (action === 'seed_sample') {
+      const updated = await updateMemorySections(SAMPLE_REALISTIC_MEMORY);
+      return NextResponse.json({
+        success: true,
+        sections: updated?.sections || SAMPLE_REALISTIC_MEMORY,
+        lastUpdated: updated?.lastUpdated || new Date(),
+        message: 'Sample realistic financial memory seeded.',
+      });
+    }
+
     // Handle clear actions
     if (action === 'clear_all') {
       await clearAllMemory();
-      return NextResponse.json({ success: true, message: 'All memory cleared.' });
+      return NextResponse.json({ success: true, message: 'All memory cleared.', sections: DEFAULT_MEMORY.sections });
     }
 
     if (action === 'clear' && section) {

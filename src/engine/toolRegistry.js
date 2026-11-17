@@ -20,6 +20,7 @@ const log = createLogger('ToolRegistry');
 
 // ─── The Registry Store ───
 const tools = new Map();
+const aliases = new Map();
 
 /**
  * Register a tool in the registry
@@ -41,6 +42,20 @@ export function register(tool) {
 }
 
 /**
+ * Register an alias that transparently forwards to a primary tool
+ * @param {string} aliasId - Legacy tool identifier (e.g. 'sip-planner')
+ * @param {string} targetToolId - Target primary tool identifier (e.g. 'tvm-engine')
+ * @param {Function} [inputTransform] - Optional transform function for arguments
+ */
+export function registerAlias(aliasId, targetToolId, inputTransform = null) {
+  if (!aliasId || !targetToolId) {
+    throw new Error('Cannot register alias: must provide aliasId and targetToolId');
+  }
+  aliases.set(aliasId, { targetToolId, inputTransform });
+  log.info(`✓ Registered alias: "${aliasId}" → "${targetToolId}"`);
+}
+
+/**
  * Register multiple tools at once
  * @param {Array} toolList - Array of tools
  */
@@ -52,31 +67,68 @@ export function registerAll(toolList) {
 }
 
 /**
- * Get a tool by its id
+ * Get a tool by its id (resolves aliases to wrapped tool)
  * @param {string} toolId
  * @returns {object|null} The tool or null
  */
 export function getTool(toolId) {
-  const tool = tools.get(toolId);
-  if (!tool) {
-    log.warn(`Tool "${toolId}" not found in registry.`);
-    return null;
+  if (tools.has(toolId)) {
+    return tools.get(toolId);
   }
-  return tool;
+  if (aliases.has(toolId)) {
+    const { targetToolId, inputTransform } = aliases.get(toolId);
+    const targetTool = tools.get(targetToolId);
+    if (!targetTool) {
+      log.warn(`Alias target "${targetToolId}" for "${toolId}" not found in registry.`);
+      return null;
+    }
+    return {
+      ...targetTool,
+      id: toolId,
+      name: `${targetTool.name} (via ${toolId})`,
+      execute: async (input = {}) => {
+        const transformed = typeof inputTransform === 'function' ? inputTransform(input) : input;
+        return targetTool.execute(transformed);
+      },
+      describe: () => {
+        const desc = targetTool.describe();
+        return {
+          ...desc,
+          id: toolId,
+          isAlias: true,
+          targetToolId,
+        };
+      },
+    };
+  }
+
+  log.warn(`Tool "${toolId}" not found in registry.`);
+  return null;
 }
 
 /**
  * Invoke a tool by its id with the given input
- * @param {string} toolId - The tool's unique identifier
+ * @param {string} toolId - The tool's unique identifier (or alias)
  * @param {object} input - Input data for the tool
  * @returns {object} Standardized Result object
  */
 export async function invoke(toolId, input = {}) {
-  const tool = tools.get(toolId);
+  let targetId = toolId;
+  let finalInput = input;
+
+  if (aliases.has(toolId)) {
+    const { targetToolId, inputTransform } = aliases.get(toolId);
+    targetId = targetToolId;
+    finalInput = typeof inputTransform === 'function' ? inputTransform(input) : input;
+    log.info(`Forwarding legacy alias "${toolId}" → "${targetId}"`);
+  }
+
+  const tool = tools.get(targetId);
   
   if (!tool) {
     log.error('TOOL_NOT_FOUND', `Cannot invoke "${toolId}": not registered`, {
       available: Array.from(tools.keys()),
+      aliases: Array.from(aliases.keys()),
     });
     return {
       success: false,
@@ -89,9 +141,9 @@ export async function invoke(toolId, input = {}) {
     };
   }
 
-  log.info(`Invoking tool: ${tool.name} (${toolId})`);
+  log.info(`Invoking tool: ${tool.name} (${targetId})`);
   try {
-    return await tool.execute(input);
+    return await tool.execute(finalInput);
   } catch (err) {
     log.error('INVOCATION_ERROR', `Failed invoking ${toolId}: ${err.message}`, { stack: err.stack });
     return {
@@ -120,16 +172,16 @@ export function listTools(category = null) {
 }
 
 /**
- * Check if a tool is registered
+ * Check if a tool or alias is registered
  * @param {string} toolId
  * @returns {boolean}
  */
 export function hasTool(toolId) {
-  return tools.has(toolId);
+  return tools.has(toolId) || aliases.has(toolId);
 }
 
 /**
- * Get the count of registered tools
+ * Get the count of registered primary tools
  * @returns {number}
  */
 export function getToolCount() {
@@ -137,7 +189,7 @@ export function getToolCount() {
 }
 
 /**
- * Unregister a tool (useful for testing)
+ * Unregister a tool or alias (useful for testing)
  * @param {string} toolId
  */
 export function unregister(toolId) {
@@ -145,13 +197,18 @@ export function unregister(toolId) {
     tools.delete(toolId);
     log.info(`Unregistered tool: ${toolId}`);
   }
+  if (aliases.has(toolId)) {
+    aliases.delete(toolId);
+    log.info(`Unregistered alias: ${toolId}`);
+  }
 }
 
 /**
- * Clear all registered tools (useful for testing)
+ * Clear all registered tools and aliases (useful for testing)
  */
 export function clearRegistry() {
   tools.clear();
+  aliases.clear();
   log.info('Registry cleared.');
 }
 
@@ -176,6 +233,7 @@ export function getToolSummary() {
 // Export as a namespace object too
 export const registry = {
   register,
+  registerAlias,
   registerAll,
   getTool,
   invoke,

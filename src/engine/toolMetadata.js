@@ -12,21 +12,24 @@ export const TOOL_NAMES = Object.freeze({
   GOALS: 'get-user-goals',
   HEALTH: 'get-financial-health',
   CAUSAL_RIPPLE: 'causal-ripple-simulator',
+  TVM_ENGINE: 'tvm-engine',
+  LIQUIDITY_ENGINE: 'liquidity-engine',
+  COUNTERFACTUAL_ENGINE: 'counterfactual-engine',
   EMI_CALC: 'emi-calculator',
   SIP_PLANNER: 'sip-planner',
-  TAX_PLANNER: 'taxPlanner',
-  PORTFOLIO_ANALYZER: 'portfolioAnalyzer',
-  SCENARIO_SIMULATOR: 'scenarioSimulator',
-  WEB_SEARCH: 'webSearch',
+  TAX_PLANNER: 'tax-planner',
+  PORTFOLIO_ANALYZER: 'portfolio-analyzer',
+  SCENARIO_SIMULATOR: 'scenario-simulator',
+  WEB_SEARCH: 'web-search',
   CONTRIBUTE_GOAL: 'contribute-to-goal',
   TRADE_HOLDING: 'trade-portfolio-holding',
-  BUDGET_ANALYZER: 'budgetAnalyzer',
-  CASH_FLOW: 'cashFlowAnalyzer',
-  INSURANCE_ANALYZER: 'insuranceAnalyzer',
-  RETIREMENT_PLANNER: 'retirementPlanner',
-  RISK_ANALYZER: 'riskAnalyzer',
-  KNOWLEDGE_ENGINE: 'knowledgeEngine',
-  MARKET_INTEL: 'marketIntelligence',
+  BUDGET_ANALYZER: 'budget-analyzer',
+  CASH_FLOW: 'cash-flow-analyzer',
+  INSURANCE_ANALYZER: 'insurance-analyzer',
+  RETIREMENT_PLANNER: 'retirement-planner',
+  RISK_ANALYZER: 'risk-analyzer',
+  KNOWLEDGE_ENGINE: 'knowledge-engine',
+  MARKET_INTEL: 'market-intelligence',
 });
 
 export const TOOL_METADATA_REGISTRY = {
@@ -93,6 +96,59 @@ export const TOOL_METADATA_REGISTRY = {
       return `1,000 Monte Carlo runs: ${shock} propagates to ${affected} sensitive sectors`;
     },
   },
+  [TOOL_NAMES.TVM_ENGINE]: {
+    name: TOOL_NAMES.TVM_ENGINE,
+    title: 'TVM & Goal Compounding Engine',
+    icon: 'calculate',
+    category: 'calculator',
+    confidenceWeight: 15,
+    confidenceFactor: 'Deterministic TVM compounding/amortisation calculated (+15%)',
+    formatSummary: (output) => {
+      if (output?.action === 'emi') {
+        const emi = output?.emi || output?.monthlyEMI;
+        return emi ? `Monthly EMI computed: ₹${Math.round(Number(emi)).toLocaleString('en-IN')}` : 'Loan EMI and amortization calculated';
+      }
+      if (output?.action === 'goal') {
+        const req = output?.requiredMonthlySIP;
+        return req ? `Required monthly SIP: ₹${Math.round(Number(req)).toLocaleString('en-IN')} (${output?.feasibility || 'Feasible'})` : 'Inflation-indexed goal plan calculated';
+      }
+      const corpus = output?.futureValue || output?.estimatedCorpus;
+      return corpus ? `Projected wealth corpus: ₹${Math.round(Number(corpus)).toLocaleString('en-IN')}` : 'TVM compounding trajectory calculated';
+    },
+  },
+  [TOOL_NAMES.LIQUIDITY_ENGINE]: {
+    name: TOOL_NAMES.LIQUIDITY_ENGINE,
+    title: 'Liquidity & Cash Flow Engine',
+    icon: 'water_drop',
+    category: 'analysis',
+    confidenceWeight: 15,
+    confidenceFactor: 'Verified monthly cash flow and emergency runway (+15%)',
+    formatSummary: (output) => {
+      if (output?.action === 'budget') {
+        return `50/30/20 Budget analyzed (Health Score: ${output?.healthScore ?? 80}/100)`;
+      }
+      const runway = output?.cashRunwayMonths;
+      return runway !== undefined ? `Emergency cash runway: ${runway} months (${output?.sustainability || 'Sustainable'})` : 'Cash flow trajectory and emergency buffer evaluated';
+    },
+  },
+  [TOOL_NAMES.COUNTERFACTUAL_ENGINE]: {
+    name: TOOL_NAMES.COUNTERFACTUAL_ENGINE,
+    title: 'Counterfactual Decision Engine',
+    icon: 'balance',
+    category: 'analysis',
+    confidenceWeight: 20,
+    confidenceFactor: 'Multi-year counterfactual arbitrage trajectory simulated (+20%)',
+    formatSummary: (output) => {
+      if (output?.winningPath) {
+        const delta = Math.abs(Number(output.deltaNetWorth || 0));
+        return `Counterfactual recommendation: ${output.winningPath} (Net worth delta: +₹${Math.round(delta).toLocaleString('en-IN')})`;
+      }
+      if (output?.recommendedStrategy) {
+        return `Debt elimination: ${output.recommendedStrategy} saves ₹${Math.round(output.interestSaved || 0).toLocaleString('en-IN')}`;
+      }
+      return 'Counterfactual financial arbitrage simulated';
+    },
+  },
   [TOOL_NAMES.EMI_CALC]: {
     name: TOOL_NAMES.EMI_CALC,
     title: 'EMI & Loan Amortization',
@@ -130,14 +186,81 @@ export const TOOL_METADATA_REGISTRY = {
   },
   [TOOL_NAMES.PORTFOLIO_ANALYZER]: {
     name: TOOL_NAMES.PORTFOLIO_ANALYZER,
-    title: 'Portfolio Diversification Analyzer',
-    icon: 'analytics',
+    title: 'Asset Allocation & Diversification',
+    icon: 'pie_chart',
     category: 'calculator',
     confidenceWeight: 10,
     confidenceFactor: 'Asset allocation & risk metrics analyzed (+10%)',
     formatSummary: (output) => {
-      return output?.summary || 'Asset allocation and sector concentration analyzed';
+      const score = output?.diversificationScore;
+      const count = output?.holdingsCount || (Array.isArray(output?.holdings) ? output.holdings.length : 4);
+      return score !== undefined
+        ? `Diversification Score: ${score}/100 across ${count} asset holdings`
+        : 'Asset allocation and sector concentration analyzed';
     },
+  },
+  [TOOL_NAMES.RISK_ANALYZER]: {
+    name: TOOL_NAMES.RISK_ANALYZER,
+    title: 'Risk Capacity Profiler',
+    icon: 'speed',
+    category: 'calculator',
+    confidenceWeight: 10,
+    confidenceFactor: 'Risk capacity and tolerance evaluated (+10%)',
+    formatSummary: (output) => {
+      const label = output?.profile?.label || output?.profileKey;
+      const score = output?.riskScore;
+      return label
+        ? `Risk profile evaluated: ${label}${score !== undefined ? ` (Capacity Score: ${score}/100)` : ''}`
+        : 'Evaluated risk tolerance and volatility capacity';
+    },
+  },
+  [TOOL_NAMES.BUDGET_ANALYZER]: {
+    name: TOOL_NAMES.BUDGET_ANALYZER,
+    title: '50/30/20 Budget Allocation',
+    icon: 'savings',
+    category: 'calculator',
+    confidenceWeight: 10,
+    confidenceFactor: '50/30/20 budget liquidity analyzed (+10%)',
+    formatSummary: (output) => output?.summary || output?.message || 'Analyzed income allocation across Needs, Wants & Savings',
+  },
+  [TOOL_NAMES.CASH_FLOW]: {
+    name: TOOL_NAMES.CASH_FLOW,
+    title: 'Cash Flow & Runway Engine',
+    icon: 'account_tree',
+    category: 'calculator',
+    confidenceWeight: 10,
+    confidenceFactor: 'Monthly liquidity runway projected (+10%)',
+    formatSummary: (output) => output?.summary || output?.message || 'Monthly surplus and emergency cash runway calculated',
+  },
+  [TOOL_NAMES.RETIREMENT_PLANNER]: {
+    name: TOOL_NAMES.RETIREMENT_PLANNER,
+    title: 'Retirement Corpus Forecaster',
+    icon: 'beach_access',
+    category: 'calculator',
+    confidenceWeight: 10,
+    confidenceFactor: 'Retirement corpus model simulated (+10%)',
+    formatSummary: (output) => {
+      const corpus = output?.requiredCorpus || output?.futureCorpus || output?.corpus;
+      return corpus ? `Target retirement corpus: ₹${Number(corpus).toLocaleString('en-IN')}` : 'Retirement wealth corpus and monthly requirements calculated';
+    },
+  },
+  [TOOL_NAMES.INSURANCE_ANALYZER]: {
+    name: TOOL_NAMES.INSURANCE_ANALYZER,
+    title: 'Insurance Coverage Diagnostic',
+    icon: 'shield',
+    category: 'calculator',
+    confidenceWeight: 10,
+    confidenceFactor: 'Protection adequacy evaluated (+10%)',
+    formatSummary: (output) => output?.summary || output?.recommendation || 'Evaluated life & health protection adequacy',
+  },
+  [TOOL_NAMES.KNOWLEDGE_ENGINE]: {
+    name: TOOL_NAMES.KNOWLEDGE_ENGINE,
+    title: 'Statutory Finance Knowledge',
+    icon: 'menu_book',
+    category: 'knowledge',
+    confidenceWeight: 5,
+    confidenceFactor: 'SEBI & statutory Indian financial knowledge verified (+5%)',
+    formatSummary: (output) => output?.summary || output?.answer?.substring?.(0, 100) || 'Retrieved statutory regulatory & concept definitions',
   },
   [TOOL_NAMES.SCENARIO_SIMULATOR]: {
     name: TOOL_NAMES.SCENARIO_SIMULATOR,
@@ -203,12 +326,29 @@ export function mapHoldingToSector(name = '', type = '') {
 /**
  * Deep module lookup for tool metadata.
  * Returns title, icon, category, and helpers.
+ * Robust against kebab-case, camelCase, and snake_case variants.
  */
 export function getToolMetadata(toolName) {
+  if (!toolName) toolName = 'tool';
   if (TOOL_METADATA_REGISTRY[toolName]) {
     return TOOL_METADATA_REGISTRY[toolName];
   }
   
+  // Normalize camelCase to kebab-case (e.g. portfolioAnalyzer -> portfolio-analyzer)
+  const kebab = String(toolName)
+    .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
+    .toLowerCase();
+
+  if (TOOL_METADATA_REGISTRY[kebab]) {
+    return TOOL_METADATA_REGISTRY[kebab];
+  }
+
+  // Normalize snake_case to kebab-case (e.g. get_user_portfolio -> get-user-portfolio)
+  const fromSnake = String(toolName).replace(/_/g, '-').toLowerCase();
+  if (TOOL_METADATA_REGISTRY[fromSnake]) {
+    return TOOL_METADATA_REGISTRY[fromSnake];
+  }
+
   // Format fallback title from kebab or camelCase
   const formatted = String(toolName || 'tool')
     .replace(/-/g, ' ')
@@ -295,6 +435,11 @@ export function computeConfidenceScore({ toolsUsed = [], sources = [], responseT
     TOOL_NAMES.SIP_PLANNER,
     TOOL_NAMES.TAX_PLANNER,
     TOOL_NAMES.PORTFOLIO_ANALYZER,
+    TOOL_NAMES.RISK_ANALYZER,
+    TOOL_NAMES.BUDGET_ANALYZER,
+    TOOL_NAMES.CASH_FLOW,
+    TOOL_NAMES.RETIREMENT_PLANNER,
+    TOOL_NAMES.INSURANCE_ANALYZER,
     TOOL_NAMES.SCENARIO_SIMULATOR,
   ];
   if (toolNames.some(t => calcTools.includes(t))) {

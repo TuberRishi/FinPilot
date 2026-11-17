@@ -36,7 +36,7 @@ import { MASTER_USER_ID } from './userRepository.js';
 const COLLECTION = 'user_memory';
 
 // ─── Default Memory (seeded on first run) ───
-const DEFAULT_MEMORY = {
+export const DEFAULT_MEMORY = {
   userId: MASTER_USER_ID,
   sections: {
     overview: '',
@@ -50,6 +50,17 @@ const DEFAULT_MEMORY = {
   lastUpdated: new Date(),
   createdAt: new Date(),
   updateHistory: [],
+};
+
+// ─── Sample Realistic Memory for Instant Testability ───
+export const SAMPLE_REALISTIC_MEMORY = {
+  overview: 'Alex Johnson, 28-year-old Senior Software Engineer based in Bengaluru. Pragmatic investor aiming for financial independence with disciplined cash flows.',
+  income_and_expenses: 'Monthly take-home salary is ₹1,20,000. Fixed monthly living expenses and rent are ₹45,000. Discretionary spending ~₹15,000. Maintains minimum ₹1.5L liquid emergency cash.',
+  financial_goals: 'Primary milestone: Saving ₹25 Lakhs for home down payment in 3 years. Secondary goal: Annual family vacation (₹2.5L budget). Long-term FIRE target ₹3.5 Crore by age 45.',
+  investments: 'Active monthly SIP of ₹35,000 split across Nifty 50 Index Fund, Flexi Cap, and Emergency Liquid Fund. Portfolio allocation target: 70% equity, 30% debt and cash.',
+  tax_situation: 'Opted for Section 115BAC Revised New Tax Regime (salaried ₹75,000 standard deduction). Prioritizes tax-efficient equity compounding.',
+  preferences: 'Moderate risk tolerance. Strongly prefers low-cost index funds and systematic step-up investing over speculative derivatives or day trading.',
+  life_events: 'Planning home purchase within 36 months. Keeping 6-month living runway strictly liquid.',
 };
 
 // ─── Section labels for display ───

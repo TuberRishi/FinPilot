@@ -56,6 +56,9 @@ You are acting as the Main Manager Agent for this Next.js (App Router) project.
   - Scrolling must be confined strictly to the internal message stream container (`.ws-messages`).
   - Action inputs (`.ws-input-bar`) must be permanently docked to the bottom edge with 0px floating gap.
   - Drawer and session controls must be anchored to the viewport edge, not trapped within reading-width columns.
+- **Node CLI Process Termination Invariant**:
+  - Any Node.js test script, seed script, or inline command (`node -e "..."`) that imports `src/tools/` or `src/db/` MUST call `process.exit(0)` upon completion.
+  - Never allow an inline script to terminate without calling `process.exit(0)` or `closeDb()`; otherwise, MongoDB's active connection pool keeps the background task alive in memory indefinitely.
 - **Video Production & Launch Media Invariant**:
   - All `/brag` launch videos and promotional media MUST strictly be stored in `launch-videos/video-<N>-<slug>/`.
   - NEVER create or output to `brag-output/` or `brag-output-v1/`.

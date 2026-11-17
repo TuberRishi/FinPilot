@@ -107,6 +107,37 @@ Computes the 4-pillar financial health score (Emergency Fund, Expense Ratio, Sav
       'income halt', 'job loss', 'financial health', 'zero income'
     ],
   },
+  {
+    id: 'allocation-audit',
+    command: '/allocation-audit',
+    name: 'Factor & Allocation Audit',
+    icon: 'pie_chart',
+    category: 'Asset Allocation & Drift',
+    summary: 'Audit portfolio asset drift, expense ratios & equity/debt/gold factor tilts.',
+    description: `Analyzes live MongoDB holdings against benchmark asset allocation models (e.g., 60/20/20 Equity/Debt/Gold or Age-based Glidepath). 
+Connects with real-time AMFI mutual fund NAVs and Yahoo quotes to quantify portfolio drift, expense ratio fee drag over 10–25 years, and suggests tax-efficient rebalancing corridors.`,
+    promptTemplate: 'Audit my investment portfolio allocation, calculate expense ratio fee drag, and recommend rebalancing corridors.',
+    triggerKeywords: [
+      'allocation audit', 'asset allocation', 'portfolio drift', 'rebalance', 
+      'expense ratio', 'glidepath', 'factor tilt', 'weighting'
+    ],
+  },
+  {
+    id: 'due-diligence',
+    command: '/due-diligence',
+    name: 'Institutional Due Diligence',
+    icon: 'assignment',
+    category: 'Equity & Fund Research',
+    summary: 'Deep multi-factor dossier evaluating valuation, financials & risk flags.',
+    description: `Generates an institutional-grade research dossier on any target stock, mutual fund, or asset class. 
+Evaluates valuation multiples (P/E, P/B), operating margins, debt-to-equity leverage, 3Y/5Y rolling alpha/beta, Sharpe and Sortino ratios, and risk flags. 
+Synthesizes verified web filings, live quotes, and statutory disclosures into a clear investment verdict.`,
+    promptTemplate: 'Conduct institutional due diligence on HDFC Bank comparing valuation, loan book quality, and sector headwinds.',
+    triggerKeywords: [
+      'due diligence', 'stock research', 'equity analysis', 'fund review', 
+      'dossier', 'thesis', 'investment report', 'fundamental analysis'
+    ],
+  },
 ];
 
 /**

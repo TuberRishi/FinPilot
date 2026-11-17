@@ -736,7 +736,10 @@ input, select, textarea {
   .topbar,
   .sidebar,
   nav,
-  .command-palette-overlay {
+  .command-palette-overlay,
+  .reports-sidebar,
+  .reports-month-tabs,
+  .reports-header button {
     display: none !important;
   }
 
@@ -746,16 +749,11 @@ input, select, textarea {
     display: none !important;
   }
 
-  /* Hide the left sidebar archive panel in reports master-detail layout */
-  .page-container > div:nth-child(2) > .card:first-child {
-    display: none !important;
-  }
-
   /* Make the report content card full width */
-  .page-container > div:nth-child(2) {
+  .reports-layout {
     display: block !important;
   }
-  .page-container > div:nth-child(2) > .card:last-child {
+  .reports-content {
     width: 100% !important;
     border: none !important;
     box-shadow: none !important;

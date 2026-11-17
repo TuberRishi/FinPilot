@@ -27,3 +27,23 @@ _Avoid_: Probability score, accuracy metric
 **Interactive Artifact Panel**:
 A slide-out side workspace that renders persistent, deep-dive financial models, DAG animations, and interactive what-if sliders alongside the chat stream.
 _Avoid_: Modal, popup, right sidebar
+
+**Production-Grade Preview**:
+A feature flagged with a preview badge for forward-looking scoping whose underlying data persistence, calculation logic, and interactive controls are completely functional and zero-mock.
+_Avoid_: Cosmetic mock, dummy feature, placeholder UI
+
+**Dynamic Milestone Forecasting**:
+Deterministic TVM projection calculating the estimated completion date and monthly deficit/surplus for a financial goal based on current contribution rates.
+_Avoid_: Static countdown, progress percentage estimate
+
+**Portfolio Sector Exposure**:
+The percentage distribution of personal holdings across standard macroeconomic sectors, linked to the causal network for systemic shock analysis.
+_Avoid_: Raw asset list, ticker table
+
+**Baseline Monthly Dossier**:
+An auto-synthesized financial review summarizing current balance-sheet telemetry (Net Worth, savings surplus, portfolio P&L, goal milestones) ensuring zero-click insight delivery.
+_Avoid_: Empty report state, blank archive
+
+**Active Memory Fact**:
+A structured personal constraint or preference persisted in user memory that directly conditions AI prompt context and tool decision boundaries.
+_Avoid_: Static note, unstructured text dump

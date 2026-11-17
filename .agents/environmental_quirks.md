@@ -37,5 +37,13 @@ This file documents persistent environment bugs, local setup issues, and workaro
 **Cause:** HTML5 phrasing content specifications strictly forbid block elements (`<div>`, `<pre>`) inside `<p>`. When ReactMarkdown paragraphs wrap interactive widgets like `<CitationPill />` whose popover contains `<div>` or `<pre>`, the browser parser automatically closes `<p>`, causing a mismatch with React virtual DOM.
 **Workaround:** Always render markdown paragraphs via `<div className="paragraph-block">` instead of `<p>` in ReactMarkdown `components.p`, and ensure popovers within text streams use `<span>` styled with `display: 'block' | 'flex'` and monospace `<span>` with `whiteSpace: 'pre-wrap'` instead of raw `<pre>`.
 
+## 8. Node.js CLI & One-Liner Scripts Must Explicitly Call `process.exit(0)`
+**Symptom:** Background terminal tasks remain listed as running in the Antigravity task runner indefinitely (e.g. "1 task running" for hours) even though console output concluded in seconds.
+**Cause:** Importing `src/tools/index.js` or `src/db/` initializes MongoDB's `MongoClient` connection pool and heartbeat monitors. In Node.js, active connection handles and keep-alive timers prevent the event loop from naturally draining.
+**Workaround & Permanent Guard:**
+1. In `src/lib/mongodb.js`, use `serverSelectionTimeoutMS: 5000` and `connectTimeoutMS: 5000`, and export `closeDb()`.
+2. Any test runner, seed script, or inline command (`node -e "..."`) that imports tools or database repositories MUST close DB connections and terminate with `process.exit(0)` (e.g. `.then(() => process.exit(0))`).
+
+
 
 

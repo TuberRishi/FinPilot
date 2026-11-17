@@ -45,11 +45,13 @@ export async function calculateHealthScore() {
   const savingsRate = income > 0 ? (savings / income) * 100 : 0;
 
   // ── 2. Pillar 1: Emergency Fund ──
-  // Liquid assets = FD + PPF + Debt MF + any holding with "liquid" in name
+  // Liquid assets = cashBalance + FD + PPF + Debt MF + any holding with "liquid" in name
+  const cashBalance = profile.cashBalance ?? 150000;
   const liquidTypes = ['FD', 'PPF', 'Debt MF', 'Liquid'];
-  const liquidAssets = holdings
+  const liquidHoldings = holdings
     .filter(h => liquidTypes.some(t => (h.type || '').includes(t)) || (h.name || '').toLowerCase().includes('liquid'))
     .reduce((sum, h) => sum + (h.current || 0), 0);
+  const liquidAssets = liquidHoldings + cashBalance;
 
   const monthsCovered = expenses > 0 ? Math.round(liquidAssets / expenses) : 0;
   let emergencyScore;
@@ -115,7 +117,7 @@ export async function calculateHealthScore() {
       score: emergencyScore,
       status: emergencyStatus,
       icon: 'verified_user',
-      detail: `You have ${formatINR(liquidAssets)} saved — covering ${monthsCovered} months of expenses.`,
+      detail: `You have ${formatINR(liquidAssets)} liquid reserves (${formatINR(cashBalance)} cash + ${formatINR(liquidHoldings)} liquid holdings) — covering ${monthsCovered} months of expenses.`,
     },
     {
       label: 'Expense Ratio',

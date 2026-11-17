@@ -1,6 +1,103 @@
 # FinPilot AI — Current State
 
-## Status: ✅ Autonomous Financial Research Engine & Interactive Slash Palette Completed (Nov 17, 2026)
+## Status: ✅ Quantitative Engine Consolidation, Legacy Alias Forwarding & Antigravity Slash UI Complete (Nov 17, 2026)
+
+## Completed (Nov 17, 2026) — Quantitative Engine Consolidation, Transparent Legacy Alias Forwarding & Antigravity Slash UI ✅
+- **Root Cause Resolution for Tool Registry Inconsistency**:
+  - Previously, deep mathematical engines were introduced in `src/lib/finance/` (`tvmEngine.js`, `liquidityEngine.js`, `counterfactualEngine.js`), but `src/tools/index.js` still explicitly registered 22 individual fragmented tools (`sip-planner`, `emi-calculator`, `goal-planner`, `budget-analyzer`, `cash-flow-analyzer`), resulting in tool bloat and cognitive friction for Gemini.
+  - Resolved by creating 3 first-class deep tools:
+    1. `tvm-engine` (`src/tools/tvmEngine.tool.js`): Unifies SIP with annual step-up, loan EMI amortisation with prepayments, and inflation-indexed goal planning.
+    2. `liquidity-engine` (`src/tools/liquidityEngine.tool.js`): Unifies 50/30/20 budgeting, multi-month cash flow projections, and emergency cash runway.
+    3. `counterfactual-engine` (`src/tools/counterfactualEngine.tool.js`): Unifies Path A vs Path B arbitrage (prepay debt vs equity SIP with 12.5% LTCG tax drag) and Debt Avalanche vs Snowball schedules.
+  - Implemented **Transparent Alias Forwarding** in `src/engine/toolRegistry.js` (`registerAlias`):
+    - `sip-planner` → `tvm-engine` (`action: 'sip'`)
+    - `emi-calculator` → `tvm-engine` (`action: 'emi'`)
+    - `goal-planner` → `tvm-engine` (`action: 'goal'`)
+    - `budget-analyzer` → `liquidity-engine` (`action: 'budget'`)
+    - `cash-flow-analyzer` → `liquidity-engine` (`action: 'cash_flow'`)
+    - Primary tool count registered for Gemini is now a clean 20 tools, with 100% backward compatibility for all prior chat histories and tests.
+- **Antigravity Slash Command UI & Floating Hover Card (`app/dashboard/workspace/page.jsx`)**:
+  - Aligned `/` menu directly with Antigravity / Claude UX:
+    - Sleek single-column popup list anchored directly above `/` in the input bar.
+    - Each row displays `[icon] command summary category` in high-contrast typography with instant keyboard navigation (↑, ↓, Enter/Tab, Esc).
+    - Added floating **Antigravity Hover Card Tooltip** displaying rich metadata: vector icon, bold command, category badge, and complete multiline operational description explaining when and how the skill calculates results.
+- **Upgraded High-Impact Predefined Research Prompts (`app/dashboard/workspace/page.jsx`)**:
+  - Replaced legacy text pills with punchy, high-value quantitative research prompts rendered with vector icons:
+    1. `balance` **Prepay ₹45L Loan vs Nifty SIP**: Arbitrage simulation with 12.5% LTCG tax drag.
+    2. `electric_bolt` **50 bps Rate + 15% Crude Shock**: 12-node PCRE DAG Monte Carlo simulation.
+    3. `receipt_long` **Finance Act 2024: New vs Old Tax**: Section 115BAC revised slabs vs 80C/NPS.
+    4. `trending_up` **FIRE Longevity & SWR Test**: 1,000-run Monte Carlo safe withdrawal rate.
+    5. `water_drop` **6-Month Liquidity Runway**: Emergency cash buffer and 4-pillar health score.
+    6. `assignment` **Institutional Due Diligence**: Fundamental evaluation, multiples, and risk flags.
+- **Rigorous Verification & Build Gate**:
+  - **143/143 automated test assertions passing** across title safety, tool resilience, confidence calibration, live market client, tax act 2024, TVM, liquidity, counterfactual engine, and alias forwarding (`scripts/test-type-safety.js`).
+  - **38/38 Next.js production routes cleanly compiled** (`npm run build`).
+
+## Completed (Nov 17, 2026) — Production-Grade Preview & Anti-Empty-Pen System Overhaul (ADR 8) ✅
+- **Architectural Shift (ADR 8)**:
+  - Transitioned secondary features (**Goals**, **Portfolio**, **Health**, **Reports**, **Settings**) from defensive, cosmetic "Future Scope" placeholders into high-utility, production-grade tools backed by live MongoDB ledgers, SSOT mathematics, and the LangGraph Copilot.
+  - Replaced `PREVIEW • FUTURE SCOPE` banners with `BETA PREVIEW • LIVE DATA` indicating fully operational early access.
+- **Settings Overhaul & AI Memory Dashboard (`app/dashboard/settings/page.jsx`)**:
+  - Eliminated silent loading failure and infinite spinner (`Loading memory...`) by implementing defensive hydration with `DEFAULT_PROFILE` and `DEFAULT_MEMORY` fallbacks.
+  - Eradicated phantom cosmetic currency dropdown; added verified jurisdiction card: `🇮🇳 INR (₹) • SEBI / Income Tax Department Framework`.
+  - Added statutory settings: **Tax Regime Selector** (Section 115BAC Revised New Regime default with ₹75K std deduction vs Old Regime) and **Age / Career Stage** inputs.
+  - Replaced memory black box with an **Interactive AI Long-Term Memory Dashboard**: categorized memory cards, `+ Add/Edit Memory Fact` modal, `⚡ Seed Realistic Sample Profile` button for immediate testability, and `🗑️ Clear Memory`.
+- **Reports Zero-Empty State & Executive Dossier (`app/dashboard/reports/page.jsx`, `monthlyReportRepository.js`)**:
+  - Eliminated empty black void: `GET /api/reports/monthly` and `POST /api/cron/generate-report` auto-synthesize an instant **Baseline Monthly Dossier** from active balance sheet telemetry (Net Worth, Monthly Surplus, Portfolio Returns, Goal Milestones, Health Grade).
+  - Added **Executive KPI Grid** rendering 4 visual cards (Portfolio Value, Invested Capital, Total Return %, Active Goals Monitored).
+  - Added institutional print CSS (`@media print`) so "Export PDF" yields a clean, high-contrast wealth statement hiding navigation chrome.
+- **Health Score SSOT Engine Liquid Cash Inclusion & What-If Sandbox (`src/lib/finance/healthScore.js`, `app/dashboard/health/page.jsx`)**:
+  - Fixed core audit finding: Emergency Fund calculation in `healthScore.js` now explicitly includes `profile.cashBalance` alongside liquid holdings ($liquidAssets = cashBalance + liquidHoldings$), accurately scoring users with liquid bank deposits.
+  - Added **Interactive "What-If" Health Sandbox** with real-time sliders for Monthly Expenses and Liquid Cash Buffer, displaying live simulated score deltas (+pts) and an optional "Apply Numbers to Profile" action.
+- **Goals Dynamic TVM Milestone Feasibility Engine (`app/dashboard/goals/page.jsx`)**:
+  - Integrated Time-Value-of-Money milestone feasibility solver computing projected completion date ($t^*$), months to target, and deadline status.
+  - Displayed 3-tier status badges: 🟢 **On Track** (with buffer months), 🟡 **At Risk** (with required $+₹X/\text{mo}$ extra SIP), and 🔵 **Pacing** (estimated months).
+  - Added 1-click **"Analyze Strategy in AI Workspace"** deep-link button preloading `/goal-strategy` with goal context.
+- **Portfolio Live Market Sync & PCRE Sector Exposure (`app/dashboard/portfolio/page.jsx`, `app/api/portfolio/sync-prices/route.js`)**:
+  - Created `POST /api/portfolio/sync-prices` querying live market quotes from Yahoo Finance and AMFI mutual fund daily NAVs with fallback preservation for unlisted holdings.
+  - Added `⚡ Sync Live Prices` button in header with loading spinner and toast feedback.
+  - Added **Macro Sector Exposure & PCRE Causal Links Card** mapping holdings to 6 Indian sectors (Banking, IT, Energy, Auto, Debt, Gold) with live Nifty 50 benchmark ticker and a 1-click **"Stress Test in AI Workspace"** button preloading `/causal-shock`.
+- **Rigorous Verification & Build Validation**:
+  - **132/132 automated type safety, preview upgrade, and resilience assertions passing** (`scripts/test-type-safety.js`).
+  - **38/38 Next.js production routes cleanly compiled** (`npm run build`).
+
+## Completed (Nov 17, 2026) — Live Internet Connectivity & Web Citation Engine ✅
+- **Root Cause Diagnosis**:
+  - Investigated why the AI workspace was failing to return web citations: the third-party `duck-duck-scrape` library was throwing `DDG detected an anomaly in the request, you are likely making requests too quickly` (bot detection), causing `web-search` to return 0 results.
+  - Furthermore, users assumed "Sources Cited" in the Trust Bar only meant web search URLs, when it actually indexes all verified tools executed in the ReAct loop.
+- **High-Resilience Direct Web Search Engine (`src/tools/webSearch.tool.js`)**:
+  - Replaced the failing library with a direct DuckDuckGo HTML parser using standard browser headers and automatic `uddg=` redirection unwrapping.
+  - Confirmed live web extraction: fetched 5 live articles with real URLs (`https://www.rbi.org.in/...`) and snippets in 1,007ms.
+  - Preserved multi-tier fallback (direct parser → library → offline graceful response) ensuring zero crashes under network disconnection.
+- **Perplexity-Style External Links in Citation Popover (`components/workspace/CitationPill.jsx`)**:
+  - Enhanced citation popovers to render clickable external web references with titles, snippets, and `open_in_new` links when the source originates from `web-search`.
+- **System Prompt Citation & Web Search Directives (`src/engine/langGraphOrchestrator.js`)**:
+  - Injected explicit directives mandating `web-search` whenever the query asks for current news, latest RBI rates, or live market events.
+  - Enforced a strict citation invariant requiring Gemini to append sequential `[1]`, `[2]` citation markers beside every numerical/factual claim.
+- **Verification**:
+  - **Live Web Search**: Verified fetching 5 live results from `https://www.rbi.org.in/` in 1,007ms.
+  - **Live Market Feeds**: Verified live quote fetching from Yahoo Finance (`^NSEI` @ 25,291.1) and AMFI India (`120503` NAV @ 116.1262).
+  - **121/121 Type Safety Tests Passing** (`scripts/test-type-safety.js`).
+  - **34/34 Milestone Cleanliness Tests Passing** (`scripts/test-milestone-cleanliness.js`).
+  - **Next.js Production Build**: 37/37 routes compiled cleanly (`npm run build`).
+
+## Completed (Nov 17, 2026) — Glass-Box Execution Chronology Milestone Formatting (Option 2) ✅
+- **Clean Milestone Extraction in ReAct Agent (`src/engine/langGraphOrchestrator.js`)**:
+  - Implemented **Option 2** ("keep only clean, human-readable milestones"): eliminated intermediate `Agent Deliberation` thoughts containing multimodal raw JSON (`{"type":"functionCall"...}`), raw parameter signatures, and conversational greeting leaks from the chronology trace.
+  - Trace now populates strictly verified milestones: `Query Intent Analyzed` → `${ToolTitle} Verified [N]` → `Glass-Box Synthesis Complete`.
+  - Added `isTechnicalSerialization()` filter guard to drop any malformed or leaked framework artifacts.
+- **Tool Metadata Case-Insensitive Normalization (`src/engine/toolMetadata.js`)**:
+  - Upgraded `getToolMetadata()` to normalize across kebab-case (`portfolio-analyzer`), camelCase (`portfolioAnalyzer`), and snake_case (`portfolio_analyzer`).
+  - Added dedicated plain-English summary formatters for all tools (e.g. `Diversification Score: 68/100 across 4 asset holdings`, `Risk profile evaluated: Moderate (Capacity Score: 55/100)`), completely eliminating generic fallback counts (`Processed with 9 parameter outputs`).
+  - Expanded confidence heuristic `calcTools` array to include all 10 deterministic financial engines.
+- **Frontend TrustTrace Defense-in-Depth (`components/workspace/TrustTrace.jsx`)**:
+  - Added prominent header branding `⚡ Glass-Box Execution Chronology` with default expanded state (`defaultExpanded={true}`).
+  - Filtered trace at render-time to discard any historical `thought` or `tool_call` entries and strip raw serialization artifacts before rendering.
+  - Added synthetic fallback step generator for historical sessions without an existing trace.
+- **Rigorous Verification & Build Validation**:
+  - **34/34 targeted milestone cleanliness assertions passing** (`scripts/test-milestone-cleanliness.js`).
+  - **121/121 automated type safety & tool resilience assertions passing** (`scripts/test-type-safety.js`).
+  - **Next.js production build cleanly compiled all 37 routes** (`npm run build`).
 
 ## Completed (Nov 17, 2026) — Financial Research Skills Engine & Interactive Slash Palette ✅
 - **Interactive Slash Command Palette with Antigravity-Style Hover Cards (`app/dashboard/workspace/page.jsx`)**:

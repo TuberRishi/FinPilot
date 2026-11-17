@@ -50,11 +50,36 @@ function renderWithCitations(children, sources = []) {
 }
 
 const workflowSuggestions = [
-  "Prepay ₹45L home loan vs invest in Nifty 50: Which yields higher net worth?",
-  "Simulate a 50 bps RBI rate hike & 15% crude oil shock on my portfolio",
-  "Optimize tax under Finance Act 2024: Compare New vs Old Regime with 80C & NPS",
-  "Stress-test my retirement for a ₹1.5L/mo lifestyle with 6.5% inflation",
-  "Analyze emergency cash runway & liquidity health score if income halts for 6 months",
+  {
+    icon: 'balance',
+    label: 'Prepay ₹45L Loan vs Nifty SIP',
+    prompt: 'Prepay ₹45L home loan at 8.75% vs invest in Nifty 50 at 12%: Which yields higher net worth after tax over 15 years?',
+  },
+  {
+    icon: 'electric_bolt',
+    label: '50 bps Rate + 15% Crude Shock',
+    prompt: 'Simulate a 50 bps RBI repo rate hike combined with a 15% crude oil surge on my portfolio holdings.',
+  },
+  {
+    icon: 'receipt_long',
+    label: 'Finance Act 2024: New vs Old Tax',
+    prompt: 'Optimize my tax under Finance Act 2024 for ₹18L income comparing New vs Old Regime with 80C, NPS, and home loan.',
+  },
+  {
+    icon: 'trending_up',
+    label: 'FIRE Longevity & SWR Test',
+    prompt: 'Stress-test my retirement plan for a ₹1.5L/month lifestyle with 6.5% inflation and age 45 retirement target.',
+  },
+  {
+    icon: 'water_drop',
+    label: '6-Month Liquidity Runway',
+    prompt: 'Analyze my emergency cash runway and 4-pillar health score if my primary income halts for 6 months.',
+  },
+  {
+    icon: 'assignment',
+    label: 'Institutional Due Diligence',
+    prompt: 'Conduct institutional due diligence on HDFC Bank comparing valuation, loan book quality, and sector headwinds.',
+  },
 ];
 
 export default function Workspace() {
@@ -523,52 +548,43 @@ export default function Workspace() {
           {/* ─── Fixed Bottom Input Bar (Stitch exact: pill, chips, compliance) ─── */}
           <div className="ws-input-bar" style={{ borderTop: '1px solid var(--border-subtle)', background: 'var(--bg-card)', padding: '12px 24px', flexShrink: 0 }}>
             <div style={{ maxWidth: 800, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 10, position: 'relative' }}>
-              {/* Floating Slash Command Skills Palette with Antigravity-Style Hover Card */}
+              {/* Floating Slash Command Skills Palette (Image 2) with Antigravity-Style Hover Card (Image 3) */}
               {isSlashOpen && filteredSkills.length > 0 && (
                 <div
                   ref={slashMenuRef}
                   className="ws-slash-palette"
                   style={{
                     position: 'absolute',
-                    bottom: 'calc(100% + 12px)',
+                    bottom: 'calc(100% + 10px)',
                     left: 0,
                     right: 0,
                     zIndex: 60,
                     display: 'flex',
-                    flexWrap: 'wrap',
+                    alignItems: 'flex-end',
                     gap: 12,
-                    background: 'rgba(19, 18, 27, 0.96)',
-                    backdropFilter: 'blur(24px)',
-                    WebkitBackdropFilter: 'blur(24px)',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    borderRadius: 12,
-                    boxShadow: '0 16px 40px rgba(0, 0, 0, 0.8)',
-                    padding: 10,
-                    maxHeight: 340,
+                    pointerEvents: 'none',
                   }}
                 >
-                  {/* Left Column: Command List */}
+                  {/* Menu List Box (Clean single column like Image 2) */}
                   <div
                     style={{
-                      flex: '1 1 320px',
-                      minWidth: 280,
-                      maxHeight: 310,
+                      flex: '1 1 380px',
+                      maxWidth: 480,
+                      maxHeight: 280,
                       overflowY: 'auto',
+                      background: 'rgba(18, 17, 26, 0.98)',
+                      backdropFilter: 'blur(20px)',
+                      WebkitBackdropFilter: 'blur(20px)',
+                      border: '1px solid rgba(255, 255, 255, 0.12)',
+                      borderRadius: 10,
+                      boxShadow: '0 18px 48px rgba(0, 0, 0, 0.75)',
+                      padding: 6,
                       display: 'flex',
                       flexDirection: 'column',
                       gap: 2,
-                      paddingRight: 4,
+                      pointerEvents: 'auto',
                     }}
                   >
-                    <div style={{ padding: '4px 8px 6px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                      <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-tertiary)' }}>
-                        Research Skills ({filteredSkills.length})
-                      </span>
-                      <span style={{ fontSize: 10, fontFamily: 'var(--font-mono)', color: 'var(--primary)' }}>
-                        / to filter
-                      </span>
-                    </div>
-
                     {filteredSkills.map((skill, idx) => {
                       const isSelected = (activeSkill && activeSkill.id === skill.id) || (!activeSkill && idx === slashIndex);
                       return (
@@ -583,74 +599,91 @@ export default function Workspace() {
                             display: 'flex',
                             alignItems: 'center',
                             gap: 10,
-                            padding: '8px 10px',
-                            borderRadius: 8,
+                            padding: '7px 10px',
+                            borderRadius: 6,
                             cursor: 'pointer',
-                            background: isSelected ? 'rgba(108, 99, 255, 0.2)' : 'transparent',
-                            border: isSelected ? '1px solid rgba(135, 129, 255, 0.4)' : '1px solid transparent',
-                            transition: 'all 0.15s ease',
+                            background: isSelected ? 'rgba(108, 99, 255, 0.22)' : 'transparent',
+                            border: isSelected ? '1px solid rgba(135, 129, 255, 0.35)' : '1px solid transparent',
+                            transition: 'all 0.12s ease',
                           }}
                         >
-                          <div
+                          <span
+                            className="material-symbols-outlined"
                             style={{
-                              width: 28,
-                              height: 28,
-                              borderRadius: 6,
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              background: isSelected ? 'rgba(108, 99, 255, 0.35)' : 'rgba(255, 255, 255, 0.05)',
-                              color: isSelected ? 'var(--primary)' : 'var(--text-secondary)',
+                              fontSize: 16,
+                              color: isSelected ? 'var(--primary)' : 'var(--text-tertiary)',
                               flexShrink: 0,
                             }}
                           >
-                            <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
-                              {skill.icon}
-                            </span>
-                          </div>
-                          <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 13, fontWeight: 600, color: 'var(--text-primary)' }}>
-                                {skill.command}
-                              </span>
-                              <span style={{ fontSize: 11, color: 'var(--text-tertiary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                {skill.name}
-                              </span>
-                            </div>
-                            <span style={{ fontSize: 11, color: 'var(--text-tertiary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                              {skill.summary}
-                            </span>
-                          </div>
+                            {skill.icon}
+                          </span>
+                          <span
+                            style={{
+                              fontFamily: 'var(--font-mono)',
+                              fontSize: 13,
+                              fontWeight: 600,
+                              color: isSelected ? '#ffffff' : 'var(--text-primary)',
+                              flexShrink: 0,
+                            }}
+                          >
+                            {skill.command.replace(/^\//, '')}
+                          </span>
+                          <span
+                            style={{
+                              fontSize: 12,
+                              color: 'var(--text-tertiary)',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                              whiteSpace: 'nowrap',
+                              flex: 1,
+                              minWidth: 0,
+                            }}
+                          >
+                            {skill.summary}
+                          </span>
+                          <span
+                            style={{
+                              fontSize: 10.5,
+                              color: isSelected ? 'var(--primary)' : 'var(--text-tertiary)',
+                              opacity: isSelected ? 1 : 0.6,
+                              whiteSpace: 'nowrap',
+                              flexShrink: 0,
+                            }}
+                          >
+                            {skill.name}
+                          </span>
                         </div>
                       );
                     })}
                   </div>
 
-                  {/* Right Column: Antigravity-Style Floating Preview Card */}
+                  {/* Antigravity-Style Floating Hover Card (Image 3) */}
                   {activeSkill && (
                     <div
                       className="ws-slash-card"
                       style={{
-                        flex: '1 1 360px',
-                        minWidth: 280,
-                        maxHeight: 310,
-                        background: 'rgba(10, 10, 15, 0.85)',
-                        border: '1px solid rgba(255, 255, 255, 0.08)',
-                        borderRadius: 8,
-                        padding: 12,
+                        flex: '1 1 320px',
+                        maxWidth: 380,
+                        background: 'rgba(22, 21, 34, 0.98)',
+                        backdropFilter: 'blur(24px)',
+                        WebkitBackdropFilter: 'blur(24px)',
+                        border: '1px solid rgba(255, 255, 255, 0.14)',
+                        borderRadius: 10,
+                        padding: 14,
                         display: 'flex',
                         flexDirection: 'column',
-                        gap: 10,
-                        overflowY: 'auto',
+                        gap: 8,
+                        boxShadow: '0 20px 48px rgba(0, 0, 0, 0.85)',
+                        pointerEvents: 'auto',
                       }}
                     >
-                      {/* Header */}
+                      {/* Header with Icon + Command + Category */}
                       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                           <div
                             style={{
-                              width: 28,
-                              height: 28,
+                              width: 26,
+                              height: 26,
                               borderRadius: 6,
                               background: 'rgba(108, 99, 255, 0.25)',
                               border: '1px solid rgba(135, 129, 255, 0.4)',
@@ -661,16 +694,16 @@ export default function Workspace() {
                               flexShrink: 0,
                             }}
                           >
-                            <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+                            <span className="material-symbols-outlined" style={{ fontSize: 15 }}>
                               {activeSkill.icon}
                             </span>
                           </div>
                           <div>
-                            <div style={{ fontFamily: 'var(--font-mono)', fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>
-                              {activeSkill.command}
+                            <div style={{ fontFamily: 'var(--font-mono)', fontSize: 13, fontWeight: 700, color: '#ffffff' }}>
+                              {activeSkill.command.replace(/^\//, '')}
                             </div>
                             <div style={{ fontSize: 11, color: 'var(--text-tertiary)' }}>
-                              {activeSkill.name}
+                              {activeSkill.category}
                             </div>
                           </div>
                         </div>
@@ -686,31 +719,54 @@ export default function Workspace() {
                             whiteSpace: 'nowrap',
                           }}
                         >
-                          {activeSkill.category}
+                          FinPilot Skill
                         </span>
                       </div>
 
-                      {/* Description */}
-                      <div style={{ fontSize: 12, lineHeight: 1.6, color: 'var(--text-secondary)', whiteSpace: 'pre-line' }}>
+                      {/* Detailed Multiline Description */}
+                      <div style={{ fontSize: 11.5, lineHeight: 1.55, color: 'var(--text-secondary)', whiteSpace: 'pre-line' }}>
                         {activeSkill.description}
                       </div>
 
-                      {/* Navigation Keys Helper */}
-                      <div style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 10.5, color: 'var(--text-tertiary)', borderTop: '1px solid rgba(255, 255, 255, 0.06)', paddingTop: 8 }}>
-                        <span>↑↓ to navigate</span>
-                        <span style={{ color: 'var(--primary)', fontFamily: 'var(--font-mono)' }}>Tab or ↵ to insert {activeSkill.command}</span>
-                        <span>Esc to dismiss</span>
+                      {/* Keyboard shortcuts footer */}
+                      <div style={{ marginTop: 4, display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 10, color: 'var(--text-tertiary)', borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: 6 }}>
+                        <span>↑↓ navigate</span>
+                        <span style={{ color: 'var(--primary)', fontFamily: 'var(--font-mono)' }}>Tab or ↵ insert {activeSkill.command}</span>
+                        <span>Esc dismiss</span>
                       </div>
                     </div>
                   )}
                 </div>
               )}
 
-              {/* Suggestion Chips */}
+              {/* Upgraded Predefined Suggestion Chips (Punchy Research Prompts with Icons) */}
               <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 4 }}>
-                {workflowSuggestions.map((s, i) => (
-                  <button key={i} onClick={() => handleSend(s)} className="chip-btn">
-                    {s}
+                {workflowSuggestions.map((item, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => handleSend(item.prompt)}
+                    className="chip-btn"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 6,
+                      whiteSpace: 'nowrap',
+                      padding: '5px 12px',
+                      borderRadius: 9999,
+                      background: 'rgba(255, 255, 255, 0.04)',
+                      border: '1px solid var(--border-subtle)',
+                      color: 'var(--text-secondary)',
+                      fontSize: 12,
+                      cursor: 'pointer',
+                      transition: 'all 0.15s ease',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <span className="material-symbols-outlined" style={{ fontSize: 14, color: 'var(--primary)' }}>
+                      {item.icon}
+                    </span>
+                    <span>{item.label}</span>
                   </button>
                 ))}
               </div>

@@ -11,6 +11,7 @@ import { normalizeContentToString, extractTitle } from '../src/engine/langGraphO
 import { registry } from '../src/tools/index.js';
 import { classifyQuery, parseCurrency } from '../src/engine/queryClassifier.js';
 import { generateSessionTitle } from '../src/lib/repositories/sessionRepository.js';
+import { closeDb } from '../src/lib/mongodb.js';
 
 let passed = 0;
 let failed = 0;
@@ -376,9 +377,84 @@ try {
   console.error('Fatal crash during research skills pipeline tests:', e);
 }
 
+console.log('\n=== 10. Testing Preview Upgrades & Anti-Empty-Pen Resiliency ===');
+
+try {
+  const { DEFAULT_PROFILE } = await import('../src/db/userRepository.js');
+  assert(DEFAULT_PROFILE.currency === 'INR', 'DEFAULT_PROFILE specifies INR currency');
+  assert(DEFAULT_PROFILE.cashBalance === 150000, 'DEFAULT_PROFILE specifies ₹150,000 liquid cash balance');
+  assert(DEFAULT_PROFILE.taxRegime === 'new', 'DEFAULT_PROFILE specifies Section 115BAC new tax regime');
+
+  const { DEFAULT_MEMORY, SAMPLE_REALISTIC_MEMORY } = await import('../src/db/memoryRepository.js');
+  assert(typeof DEFAULT_MEMORY.sections === 'object', 'DEFAULT_MEMORY defines structured sections object');
+  assert(typeof SAMPLE_REALISTIC_MEMORY.overview === 'string' && SAMPLE_REALISTIC_MEMORY.overview.length > 10, 'SAMPLE_REALISTIC_MEMORY provides rich overview');
+  assert(typeof SAMPLE_REALISTIC_MEMORY.income_and_expenses === 'string', 'SAMPLE_REALISTIC_MEMORY provides income and expenses');
+
+  const { generateBaselineDossier } = await import('../src/db/monthlyReportRepository.js');
+  const baseline = await generateBaselineDossier('2026-11');
+  assert(baseline.month === '2026-11', 'Baseline dossier targets requested month');
+  assert(typeof baseline.markdownContent === 'string' && baseline.markdownContent.includes('Monthly Financial Intelligence Dossier'), 'Baseline dossier contains full markdown structure');
+  assert(Array.isArray(baseline.highlights) && baseline.highlights.length > 0, 'Baseline dossier generates key telemetry highlights');
+
+  const { fetchLiveQuote, OFFLINE_BENCHMARK_CACHE } = await import('../src/lib/finance/liveMarketClient.js');
+  const quote = await fetchLiveQuote('^NSEI', 500);
+  assert(quote.symbol === '^NSEI', 'Live quote fetches or falls back cleanly for ^NSEI benchmark');
+  assert(typeof quote.price === 'number' && quote.price > 10000, 'Benchmark price is a realistic numerical index value');
+} catch (e) {
+  failed++;
+  console.error('Fatal crash during preview upgrade tests:', e);
+}
+
+console.log('\n=== 11. Testing Consolidated Tool Engines & Transparent Legacy Aliases ===');
+
+try {
+  // Test direct consolidated TVM engine invocation
+  const tvmSip = await registry.invoke('tvm-engine', { action: 'sip', monthlyInvestment: 10000, tenureYears: 10, interestRate: 12 });
+  assert(tvmSip.success === true, 'tvm-engine executes SIP action successfully');
+  assert(tvmSip.data && tvmSip.data.futureValue > 2000000, 'tvm-engine calculates realistic SIP futureValue');
+
+  // Test transparent legacy alias 'sip-planner'
+  const aliasSip = await registry.invoke('sip-planner', { monthlyInvestment: 10000, tenureYears: 10, interestRate: 12 });
+  assert(aliasSip.success === true, 'Legacy alias "sip-planner" executes successfully');
+  assert(aliasSip.data.futureValue === tvmSip.data.futureValue, 'Legacy alias "sip-planner" returns exact same futureValue as tvm-engine');
+
+  // Test legacy alias 'emi-calculator'
+  const aliasEmi = await registry.invoke('emi-calculator', { loanAmount: 4500000, interestRate: 8.75, tenureYears: 15 });
+  assert(aliasEmi.success === true, 'Legacy alias "emi-calculator" executes successfully');
+  assert(aliasEmi.data && aliasEmi.data.emi > 40000, 'Legacy alias "emi-calculator" returns realistic monthly EMI');
+
+  // Test legacy alias 'goal-planner'
+  const aliasGoal = await registry.invoke('goal-planner', { targetAmount: 5000000, tenureYears: 10, interestRate: 12, inflationRate: 6 });
+  assert(aliasGoal.success === true, 'Legacy alias "goal-planner" executes successfully');
+  assert(aliasGoal.data && aliasGoal.data.requiredMonthlySIP > 0, 'Legacy alias "goal-planner" returns requiredMonthlySIP');
+
+  // Test legacy alias 'budget-analyzer'
+  const aliasBudget = await registry.invoke('budget-analyzer', { monthlyIncome: 80000 });
+  assert(aliasBudget.success === true, 'Legacy alias "budget-analyzer" executes successfully');
+  assert(aliasBudget.data && aliasBudget.data.action === 'budget', 'budget-analyzer resolves to liquidity-engine budget action');
+
+  // Test legacy alias 'cash-flow-analyzer'
+  const aliasCashFlow = await registry.invoke('cash-flow-analyzer', { monthlyIncome: 80000, fixedExpenses: 30000, variableExpenses: 20000, liquidReserves: 300000 });
+  assert(aliasCashFlow.success === true, 'Legacy alias "cash-flow-analyzer" executes successfully');
+  assert(aliasCashFlow.data && aliasCashFlow.data.cashRunwayMonths === 6, 'cash-flow-analyzer calculates 6 months cash runway');
+
+  // Test direct consolidated counterfactual-engine invocation
+  const cfEngine = await registry.invoke('counterfactual-engine', { loanPrincipal: 4500000, loanRate: 8.75, loanYears: 15, monthlySurplus: 15000 });
+  assert(cfEngine.success === true, 'counterfactual-engine executes arbitrage action successfully');
+  assert(cfEngine.data && cfEngine.data.winningPath, 'counterfactual-engine returns winningPath');
+  assert(cfEngine.data && cfEngine.data.crossoverYear, 'counterfactual-engine returns crossoverYear inflection point');
+} catch (e) {
+  failed++;
+  console.error('Fatal crash during consolidated tool & alias tests:', e);
+}
+
 console.log('\n========================================');
 console.log(`Results: ${passed} passed, ${failed} failed`);
 console.log('========================================\n');
+
+try {
+  await closeDb();
+} catch {}
 
 if (failed > 0) {
   process.exit(1);

@@ -3,6 +3,7 @@ import {
   getUserProfile,
   updateUserProfile,
   ensureMasterUser,
+  DEFAULT_PROFILE,
 } from '../../../src/db/userRepository.js';
 
 /**
@@ -16,13 +17,10 @@ export async function GET() {
     await ensureMasterUser();
     const profile = await getUserProfile();
 
-    return NextResponse.json({ profile });
+    return NextResponse.json({ profile: profile || DEFAULT_PROFILE });
   } catch (error) {
-    console.error('API /api/profile GET Error:', error);
-    return NextResponse.json(
-      { error: error.message },
-      { status: 500 }
-    );
+    console.error('API /api/profile GET Error (returning fallback defaults):', error);
+    return NextResponse.json({ profile: DEFAULT_PROFILE, offline: true });
   }
 }
 

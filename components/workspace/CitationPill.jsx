@@ -135,6 +135,44 @@ export default function CitationPill({ id, source }) {
             {sourceData.summary}
           </span>
 
+          {/* Clickable External Web Links (when source is web-search) */}
+          {Array.isArray(sourceData.data?.results) && sourceData.data.results.length > 0 && (
+            <span style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 10 }}>
+              <span style={{ fontSize: 10, fontWeight: 700, color: '#38bdf8', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                Verified Web References ({sourceData.data.results.length})
+              </span>
+              {sourceData.data.results.slice(0, 3).map((r, idx) => (
+                <a
+                  key={idx}
+                  href={r.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 6,
+                    padding: '5px 8px',
+                    borderRadius: 6,
+                    background: 'rgba(56, 189, 248, 0.08)',
+                    border: '1px solid rgba(56, 189, 248, 0.25)',
+                    color: '#38bdf8',
+                    fontSize: 11,
+                    textDecoration: 'none',
+                    lineHeight: 1.3,
+                  }}
+                >
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 220 }}>
+                    {r.title}
+                  </span>
+                  <span className="material-symbols-outlined" style={{ fontSize: 13, flexShrink: 0 }}>
+                    open_in_new
+                  </span>
+                </a>
+              ))}
+            </span>
+          )}
+
           {/* Raw JSON toggle */}
           {sourceData.data && (
             <span style={{ display: 'block', marginTop: 8 }}>

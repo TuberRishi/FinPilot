@@ -79,8 +79,18 @@ export default function PortfolioPage() {
   const [txHistory, setTxHistory] = useState([]);
   const [txLoading, setTxLoading] = useState(false);
 
-  // Celebration
+  // Celebration & Toast
   const [celebration, setCelebration] = useState(null);
+  const [toast, setToast] = useState(null);
+
+  // Live price sync state
+  const [syncingPrices, setSyncingPrices] = useState(false);
+  const [benchmark, setBenchmark] = useState({ symbol: '^NSEI', name: 'Nifty 50', price: 24180.5, pChange: 0.47 });
+
+  const showToast = useCallback((message, type = 'success') => {
+    setToast({ message, type });
+    setTimeout(() => setToast(null), 3500);
+  }, []);
 
   useEffect(() => { fetchHoldings(); fetchProfile(); }, []);
 
@@ -92,6 +102,26 @@ export default function PortfolioPage() {
       setHoldings(data.holdings || []);
     } catch (err) { console.error('Failed to fetch portfolio:', err); }
     finally { setLoading(false); }
+  };
+
+  const handleSyncLivePrices = async () => {
+    setSyncingPrices(true);
+    showToast('Syncing quotes from Yahoo Finance & AMFI NAVs...', 'info');
+    try {
+      const res = await fetch('/api/portfolio/sync-prices', { method: 'POST' });
+      const data = await res.json();
+      if (data.success) {
+        if (data.benchmark) setBenchmark(data.benchmark);
+        await fetchHoldings();
+        showToast(`Synced ${data.updatedCount} live asset prices!`);
+      } else {
+        showToast(data.error || 'Failed to sync prices', 'error');
+      }
+    } catch {
+      showToast('Network error while syncing market prices', 'error');
+    } finally {
+      setSyncingPrices(false);
+    }
   };
 
   const fetchProfile = async () => {
@@ -257,6 +287,52 @@ export default function PortfolioPage() {
     color: allocationColors[i % allocationColors.length],
   }));
 
+  const sectorExposure = useMemo(() => {
+    const total = holdings.reduce((s, h) => s + (h.current || 0), 0);
+    if (total === 0) return [];
+
+    const sectors = {
+      'Banking & Financials': { current: 0, color: '#8781ff' },
+      'Technology & IT': { current: 0, color: '#3edeb2' },
+      'Energy & Oil': { current: 0, color: '#ffb785' },
+      'Auto & Mobility': { current: 0, color: '#db761f' },
+      'Debt & Liquid': { current: 0, color: '#c4c0ff' },
+      'Gold & Commodities': { current: 0, color: '#facc15' },
+    };
+
+    holdings.forEach(h => {
+      const n = (h.name || '').toLowerCase();
+      const t = (h.type || '').toLowerCase();
+      const val = h.current || 0;
+
+      if (n.includes('hdfc') || n.includes('bank') || n.includes('icici') || n.includes('axis')) {
+        sectors['Banking & Financials'].current += val;
+      } else if (n.includes('tcs') || n.includes('infy') || n.includes('tech') || n.includes('infosys')) {
+        sectors['Technology & IT'].current += val;
+      } else if (n.includes('reliance') || n.includes('oil') || n.includes('energy')) {
+        sectors['Energy & Oil'].current += val;
+      } else if (n.includes('tata motor') || n.includes('auto') || n.includes('maruti')) {
+        sectors['Auto & Mobility'].current += val;
+      } else if (t.includes('gold') || n.includes('gold')) {
+        sectors['Gold & Commodities'].current += val;
+      } else if (t.includes('debt') || t.includes('ppf') || t.includes('fd') || t.includes('liquid')) {
+        sectors['Debt & Liquid'].current += val;
+      } else {
+        sectors['Banking & Financials'].current += val;
+      }
+    });
+
+    return Object.entries(sectors)
+      .map(([name, data]) => ({
+        name,
+        amount: data.current,
+        pct: total > 0 ? Math.round((data.current / total) * 100) : 0,
+        color: data.color,
+      }))
+      .filter(s => s.amount > 0)
+      .sort((a, b) => b.amount - a.amount);
+  }, [holdings]);
+
   const tradeHolding = useMemo(
     () => holdings.find(h => h.holdingId === showTradeModal),
     [holdings, showTradeModal]
@@ -304,26 +380,37 @@ export default function PortfolioPage() {
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-              <h1 className="text-headline-lg" style={{ letterSpacing: '-0.01em' }}>Portfolio Intelligence</h1>
+              <h1 className="text-headline-lg" style={{ letterSpacing: '-0.01em', margin: 0 }}>Portfolio Intelligence</h1>
               <span style={{
                 fontSize: 10,
                 padding: '2px 8px',
                 borderRadius: 9999,
-                background: 'rgba(99, 102, 241, 0.15)',
-                border: '1px solid rgba(99, 102, 241, 0.35)',
-                color: '#a5b4fc',
+                background: 'rgba(62, 222, 178, 0.12)',
+                border: '1px solid rgba(62, 222, 178, 0.3)',
+                color: 'var(--secondary)',
                 fontFamily: 'var(--font-mono)',
                 fontWeight: 600,
               }}>
-                PREVIEW • FUTURE SCOPE
+                BETA PREVIEW • LIVE DATA
               </span>
             </div>
-            <p className="text-body-sm" style={{ color: 'var(--text-tertiary)' }}>
-              Experimental portfolio telemetry. Dynamic rebalancing and PCRE sector risk stress-testing are powered live via the <Link href="/dashboard/workspace" style={{ color: 'var(--primary)', textDecoration: 'underline' }}>AI Workspace</Link> (Thesis Chapter 8).
+            <p className="text-body-sm" style={{ color: 'var(--text-tertiary)', margin: '4px 0 0' }}>
+              Live price synchronization, dynamic target rebalancing, and PCRE causal sector exposure
             </p>
           </div>
         </div>
         <div style={{ display: 'flex', gap: 'var(--space-sm)', flexWrap: 'wrap' }}>
+          <button
+            onClick={handleSyncLivePrices}
+            disabled={syncingPrices}
+            className="btn-ghost"
+            style={{ padding: '8px 16px', display: 'flex', alignItems: 'center', gap: 6 }}
+          >
+            <span className={`material-symbols-outlined ${syncingPrices ? 'animate-spin' : ''}`} style={{ fontSize: 16 }}>
+              {syncingPrices ? 'progress_activity' : 'sync'}
+            </span>
+            {syncingPrices ? 'Syncing...' : 'Sync Live Prices'}
+          </button>
           {sipHoldings.length > 0 && (
             <button onClick={() => setShowSIPConfirm(true)} className="btn-ghost" style={{ padding: '8px 16px' }}>
               <span className="material-symbols-outlined" style={{ fontSize: 16 }}>bolt</span> Process SIP
@@ -454,6 +541,68 @@ export default function PortfolioPage() {
             </div>
           </div>
 
+          {/* ─── Macro Sector Exposure & PCRE Causal Links Card ─── */}
+          <div className="card" style={{ padding: 'var(--space-md)', display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span className="material-symbols-outlined" style={{ fontSize: 20, color: 'var(--primary)' }}>hub</span>
+                <div>
+                  <h3 className="text-label-md" style={{ fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
+                    Macro Sector Exposure &amp; PCRE Causal Links
+                  </h3>
+                  <span className="text-body-sm" style={{ color: 'var(--text-tertiary)', fontSize: 11 }}>
+                    Maps portfolio holdings across 6 macroeconomic sectors for systemic shockwave simulation
+                  </span>
+                </div>
+              </div>
+
+              {/* Benchmark Pill + AI Stress Test Link */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <div style={{
+                  padding: '4px 10px', borderRadius: 'var(--radius-xs)',
+                  background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)',
+                  display: 'flex', alignItems: 'center', gap: 6, fontSize: 12,
+                }}>
+                  <span style={{ color: 'var(--text-tertiary)' }}>NSE Benchmark:</span>
+                  <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>Nifty 50</span>
+                  <span style={{ color: (benchmark?.pChange ?? 0.47) >= 0 ? 'var(--secondary)' : 'var(--danger)', fontWeight: 600 }}>
+                    {(benchmark?.pChange ?? 0.47) >= 0 ? '+' : ''}{benchmark?.pChange ?? 0.47}%
+                  </span>
+                </div>
+                <Link
+                  href={`/dashboard/workspace?query=${encodeURIComponent(`/causal-shock Simulate crude oil and repo rate shocks on my portfolio across Energy and Banking sectors`)}`}
+                  className="btn-primary"
+                  style={{
+                    padding: '6px 12px', fontSize: 12, display: 'flex', alignItems: 'center', gap: 6, textDecoration: 'none',
+                  }}
+                  title="Run multi-hop shockwave propagation in the AI Workspace"
+                >
+                  <span className="material-symbols-outlined" style={{ fontSize: 14 }}>psychology</span>
+                  <span>Stress Test in AI Workspace</span>
+                  <span className="material-symbols-outlined" style={{ fontSize: 13 }}>arrow_forward</span>
+                </Link>
+              </div>
+            </div>
+
+            {/* Sector Progress Bars */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
+              {sectorExposure.map(s => (
+                <div key={s.name} style={{ background: 'var(--bg-elevated)', padding: '10px 12px', borderRadius: 'var(--radius-xs)', border: '1px solid var(--border-subtle)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 6 }}>
+                    <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>{s.name}</span>
+                    <span style={{ fontWeight: 600, color: s.color }}>{s.pct}%</span>
+                  </div>
+                  <div className="progress-track" style={{ height: 4 }}>
+                    <div style={{ width: `${s.pct}%`, height: '100%', background: s.color, borderRadius: 'var(--radius-full)' }} />
+                  </div>
+                  <span style={{ fontSize: 10, color: 'var(--text-tertiary)', marginTop: 4, display: 'block' }}>
+                    {formatINR(s.amount)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
           {/* ─── Holdings Table ─── */}
           <div className="card" style={{ padding: 'var(--space-md)', overflow: 'hidden' }}>
             <h3 className="text-headline-sm" style={{ fontWeight: 600, marginBottom: 'var(--space-md)' }}>All Holdings</h3>
@@ -529,7 +678,28 @@ export default function PortfolioPage() {
                   {holdings.map((h, i) => (
                     <tr key={h.holdingId || i} style={{ borderBottom: '1px solid var(--border-subtle)', transition: 'background var(--transition-fast)', cursor: 'pointer' }}
                       onClick={() => { setShowTradeModal(h.holdingId); setTradeType('BUY'); }}>
-                      <td className="text-label-md" style={{ padding: '10px 12px', fontWeight: 500 }}>{h.name}</td>
+                      <td className="text-label-md" style={{ padding: '10px 12px', fontWeight: 500 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                          <span>{h.name}</span>
+                          {h.priceTag && (
+                            <span style={{
+                              fontSize: 10,
+                              padding: '1px 6px',
+                              borderRadius: 'var(--radius-xs)',
+                              background: h.priceTag.startsWith('Live') || h.priceTag.startsWith('^') || h.priceTag.includes('AMFI') || h.priceTag.endsWith('.NS')
+                                ? 'rgba(62, 222, 178, 0.12)'
+                                : 'var(--bg-elevated)',
+                              color: h.priceTag.startsWith('Live') || h.priceTag.startsWith('^') || h.priceTag.includes('AMFI') || h.priceTag.endsWith('.NS')
+                                ? 'var(--secondary)'
+                                : 'var(--text-tertiary)',
+                              fontFamily: 'var(--font-mono)',
+                              fontWeight: 500,
+                            }}>
+                              {h.priceTag}
+                            </span>
+                          )}
+                        </div>
+                      </td>
                       <td style={{ padding: '10px 12px' }}><span className="badge">{h.type}</span></td>
                       <td className="text-body-sm" style={{ padding: '10px 12px', color: 'var(--text-secondary)' }}>{formatINR(h.invested)}</td>
                       <td className="text-label-md" style={{ padding: '10px 12px', fontWeight: 500 }}>{formatINR(h.current)}</td>
@@ -919,6 +1089,24 @@ export default function PortfolioPage() {
               </div>
             )}
           </div>
+        </div>
+      )}
+      {/* ─── Toast Feedback ─── */}
+      {toast && (
+        <div style={{
+          position: 'fixed', bottom: 32, left: '50%', transform: 'translateX(-50%)',
+          padding: '10px 20px', borderRadius: 'var(--radius-sm)',
+          background: toast.type === 'error' ? 'var(--danger)' : toast.type === 'info' ? 'var(--bg-elevated)' : 'var(--secondary-container)',
+          color: toast.type === 'error' ? '#fff' : toast.type === 'info' ? 'var(--text-primary)' : 'var(--on-secondary-container)',
+          border: toast.type === 'info' ? '1px solid var(--border-subtle)' : 'none',
+          display: 'flex', alignItems: 'center', gap: 8,
+          fontFamily: 'var(--font-heading)', fontSize: 13, fontWeight: 500,
+          boxShadow: '0 8px 32px rgba(0,0,0,0.4)', zIndex: 99999,
+        }}>
+          <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+            {toast.type === 'error' ? 'error' : toast.type === 'info' ? 'info' : 'check_circle'}
+          </span>
+          {toast.message}
         </div>
       )}
     </div>
