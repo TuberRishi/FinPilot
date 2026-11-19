@@ -10,7 +10,7 @@
 import { normalizeContentToString, extractTitle } from '../src/engine/langGraphOrchestrator.js';
 import { registry } from '../src/tools/index.js';
 import { classifyQuery, parseCurrency } from '../src/engine/queryClassifier.js';
-import { generateSessionTitle } from '../src/lib/repositories/sessionRepository.js';
+import { generateSessionTitle } from '../src/db/sessionRepository.js';
 import { closeDb } from '../src/lib/mongodb.js';
 
 let passed = 0;

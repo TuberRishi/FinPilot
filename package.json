@@ -9,9 +9,11 @@
     "start": "next start",
     "lint": "next lint",
     "seed": "node scripts/seed.js",
-    "test:phase2": "node --test test-phase2.js",
-    "test:phase3": "node --test test-phase3.js",
-    "test": "node --test test-phase2.js test-phase3.js"
+    "test": "node scripts/test-type-safety.js",
+    "test:safety": "node scripts/test-type-safety.js",
+    "test:arch": "node scripts/test-finpilot-architecture.js",
+    "test:agent": "node scripts/test-agent-execution.js",
+    "test:clean": "node scripts/test-milestone-cleanliness.js"
   },
   "dependencies": {
     "@langchain/community": "^1.1.29",

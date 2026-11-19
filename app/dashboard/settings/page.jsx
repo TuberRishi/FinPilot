@@ -31,6 +31,7 @@ export default function SettingsPage() {
   const [editSectionKey, setEditSectionKey] = useState(null);
   const [editContent, setEditContent] = useState('');
   const [savingMemory, setSavingMemory] = useState(false);
+  const [isDbOffline, setIsDbOffline] = useState(false);
 
   useEffect(() => {
     loadSettingsData();
@@ -50,6 +51,11 @@ export default function SettingsPage() {
       ]);
 
       if (profileRes.status === 'fulfilled' && profileRes.value?.profile) {
+        if (profileRes.value?.offline || memoryRes.value?.offline) {
+          setIsDbOffline(true);
+        } else {
+          setIsDbOffline(false);
+        }
         const p = profileRes.value.profile;
         setProfile({
           name: p.name || 'User',
@@ -118,11 +124,15 @@ export default function SettingsPage() {
       });
       const data = await res.json();
       if (data.profile) {
+        setIsDbOffline(false);
         showToast('success', 'Profile & financial parameters updated successfully!');
         if (typeof window !== 'undefined') {
           window.dispatchEvent(new CustomEvent('finpilot:profile-updated', { detail: data.profile }));
         }
       } else {
+        if (data.isDbOffline) {
+          setIsDbOffline(true);
+        }
         showToast('error', data.error || 'Failed to update profile');
       }
     } catch {
@@ -276,6 +286,42 @@ export default function SettingsPage() {
           )}
         </button>
       </div>
+
+      {/* ─── Database Offline Banner ─── */}
+      {isDbOffline && (
+        <div style={{
+          background: 'rgba(245, 158, 11, 0.08)',
+          border: '1px solid rgba(245, 158, 11, 0.3)',
+          borderRadius: 8,
+          padding: '14px 16px',
+          display: 'flex',
+          alignItems: 'flex-start',
+          gap: 12,
+        }}>
+          <span className="material-symbols-outlined" style={{ color: '#f59e0b', fontSize: 22, flexShrink: 0, marginTop: 1 }}>
+            warning
+          </span>
+          <div style={{ fontSize: 13, color: '#fde68a', lineHeight: 1.5, flex: 1 }}>
+            <div style={{ fontWeight: 600, marginBottom: 2 }}>MongoDB Service Offline (localhost:27017)</div>
+            <div>
+              Cannot save settings to the database because MongoDB is not running. To persist changes and AI memory:
+            </div>
+            <div style={{ marginTop: 8, display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+              <code style={{ background: 'rgba(0,0,0,0.4)', padding: '3px 8px', borderRadius: 4, fontFamily: 'var(--font-mono)', fontSize: 12, color: '#fff' }}>
+                net start MongoDB
+              </code>
+              <span style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>in Administrator terminal or start from Windows Services (services.msc)</span>
+            </div>
+          </div>
+          <button
+            onClick={() => loadSettingsData()}
+            className="btn-secondary"
+            style={{ fontSize: 11, padding: '4px 10px', alignSelf: 'center', flexShrink: 0 }}
+          >
+            Retry Connection
+          </button>
+        </div>
+      )}
 
       {/* ─── Personal Info ─── */}
       <div className="card settings-card" style={{ padding: 'var(--space-lg)' }}>

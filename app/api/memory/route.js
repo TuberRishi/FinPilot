@@ -103,8 +103,14 @@ export async function PUT(request) {
     );
   } catch (error) {
     console.error('[API] Memory PUT Error:', error);
+    const msg = error?.message || '';
+    const isDbOffline = msg.includes('Server selection timed out') || msg.includes('ECONNREFUSED');
+    const userMessage = isDbOffline
+      ? 'MongoDB is not running on localhost:27017. Please start the MongoDB service (e.g. run "net start MongoDB" in an Administrator terminal) to modify memory.'
+      : msg || 'Failed to update memory.';
+
     return NextResponse.json(
-      { error: error.message },
+      { error: userMessage, isDbOffline },
       { status: 500 }
     );
   }

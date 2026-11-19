@@ -7,7 +7,7 @@ import {
   createSession,
   appendMessage,
   generateSessionTitle,
-} from '../../../src/lib/repositories/sessionRepository.js';
+} from '../../../src/db/sessionRepository.js';
 
 /**
  * POST /api/chat

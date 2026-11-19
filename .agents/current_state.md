@@ -1,6 +1,67 @@
 # FinPilot AI — Current State
 
-## Status: ✅ Quantitative Engine Consolidation, Legacy Alias Forwarding & Antigravity Slash UI Complete (Nov 17, 2026)
+## Status: ✅ Repository Structural Optimization, Dead Code Removal & Asset Deduplication Complete (Nov 19, 2026)
+
+## Completed (Nov 19, 2026) — Complete Project Structure Optimization & Asset Cleanup ✅
+- **Phase 1: Zero-Risk Dead Code & File Removal**:
+  - Deleted 5 superseded tool files in `src/tools/` (`sipPlanner.tool.js`, `emiCalculator.tool.js`, `goalPlanner.tool.js`, `budgetAnalyzer.tool.js`, `cashFlowAnalyzer.tool.js`). All math routes cleanly through consolidated engines (`tvmEngine.tool.js` and `liquidityEngine.tool.js`) with transparent alias handlers.
+  - Deleted empty directory `app/api/user/profile/`.
+  - Deleted compiled Python bytecode cache `academic/booklet_output/__pycache__/`.
+  - Cleaned up obsolete Phase 3 mock persistent orchestrator.
+- **Phase 2: Repository Architecture Unification**:
+  - Unified session management by creating `src/db/sessionRepository.js` alongside all other repositories in `src/db/`.
+  - Updated callers in `app/api/chat/route.js`, `app/api/sessions/route.js`, and `scripts/test-type-safety.js`.
+  - Re-exported legacy paths in `src/lib/repositories/` to ensure 100% backward compatibility with zero breaking changes.
+  - Forwarded legacy `app/api/reports/` routes to `monthlyReportRepository.js`.
+  - Updated `package.json` test scripts: `npm test` now cleanly executes `scripts/test-type-safety.js` (143/143 assertions pass). Added `test:arch`, `test:agent`, `test:clean`.
+- **Phase 3: Heavy Asset & Academic Deduplication**:
+  - Excluded the entire `academic/` folder (~45+ MB) from git tracking via [`.gitignore`](file:///c:/Users/Tuber/OneDrive/Documents/College%20Project/.gitignore) and untracked legacy commits with `git rm -r --cached academic`. All files remain 100% physically preserved on disk for viva defense.
+  - Added Microsoft Office lock patterns (`~$*.docx`, `~$*.pptx`, `~$*.xlsx`) and `.scratch/` to [`.gitignore`](file:///c:/Users/Tuber/OneDrive/Documents/College%20Project/.gitignore).
+  - Deleted bit-for-bit duplicate master backup `academic/booklet_output/Final Project Thesis01_BACKUP.docx` (reclaimed **11.14 MB**).
+  - Deleted obsolete intermediate generated booklet `academic/booklet_output/Final_Project_Booklet.docx` (reclaimed **3.20 MB**).
+  - Deleted external template PDFs `academic/BookLet/AgriSense_AI_Project_Thesis.pdf` and `thesis for print_removed.pdf` (reclaimed **4.87 MB**).
+  - Compressed `public/avatar.png` in-place from 1.39 MB to 22 KB using Lanczos resampling (reclaimed **1.37 MB**, 98.4% payload reduction).
+  - Total repository size reduced from **96.1 MB** to **75.16 MB** (**~21 MB reclaimed**).
+- **Phase 4: Verification & Test Gate**:
+  - **143/143 automated type safety & resilience assertions passing** (`npm test`).
+  - **34/34 cleanliness & milestone assertions passing** (`npm run test:clean`).
+
+## Completed (Nov 18, 2026) — Native Word Equations (OMML) & IEEE Citation Formatting Overhaul ✅
+- **Preserved User Layout & Visual Perfection**:
+  - The user manually refined and approved the master document `academic/booklet_output/Final Project Thesis01.docx` (11.6 MB).
+  - All original page layout, margins, typography, tables, and images were strictly preserved. Safely backed up to `Final Project Thesis01_BACKUP.docx`.
+- **Microsoft Office Native OMML Conversion Engine**:
+  - Leveraged Microsoft Office's native XSLT stylesheet (`C:\Program Files (x86)\Microsoft Office\root\Office16\MML2OMML.XSL`) via Python `lxml.etree.XSLT` to convert standard MathML equations into 100% genuine Office Math Markup Language (`<m:oMath>` / `<m:oMathPara>`).
+  - Converted all 9 mathematical models in the thesis:
+    1. **Unnumbered Equation (Sec 2.4.1)**: $P(Y \mid \operatorname{do}(X = x)) \neq P(Y \mid X = x)$ in centered `<m:oMathPara>`.
+    2. **Eq (3.1) (Sec 3.4.1)**: $G = (V, E, W, P)$ with center tab and right-pinned `(3.1)`.
+    3. **Eq (3.2) (Sec 3.4.3)**: $I_j^{(h)} = \sum_{i \in V} [ I_i^{(h-1)} \cdot W_{ij} \cdot \gamma^h ]$ with equation number `(3.2)`.
+    4. **Eq (3.3) (Sec 3.4.3)**: $I_{k, j}^{(h)} = \sum_{i \in V} [ I_{k, i}^{(h-1)} \cdot W_{ij} \cdot A_{k, ij} \cdot \gamma_k^h ]$ with equation number `(3.3)`.
+    5. **Eq (3.4) (Sec 3.4.3)**: $\mu_j = \frac{1}{K} \sum_{k=1}^K I_{k, j}, \quad \sigma_j^2 = \frac{1}{K - 1} \sum_{k=1}^K (I_{k, j} - \mu_j)^2$ with equation number `(3.4)`.
+    6. **Eq (5.1) (Sec 5.2.1)**: $\text{Total Net Worth} = \sum_{k=1}^M [ \text{Current Value of Holding}_k ] + \text{Virtual Cash Balance}$ with equation number `(5.1)`.
+    7. **Eq (5.2) (Sec 5.2.5)**: $\text{Drift}_k = [ ( \frac{\text{Current Value}_k}{\text{Total Net Worth}} ) \times 100 ] - \text{Target Percentage}_k$ with equation number `(5.2)`.
+    8. **Eq (5.3) (Sec 5.2.5)**: $\text{Order Rupee Delta}_k = [ ( \frac{\text{Target Pct}_k}{100} ) \times \text{Total Net Worth} ] - \text{Current Value}_k$ with equation number `(5.3)`.
+    9. **Eq (6.1) (Sec 6.3.1)**: $W = \sum_{i=1}^{N_r} [ \operatorname{sgn}(d_i) \cdot R_i ]$ with equation number `(6.1)`.
+- **IEEE Citation Standard Conformity**:
+  - Replaced all textual/author-year citations throughout the booklet with IEEE numeric bracketed references `[1]` through `[25]` (e.g., `(Pearl and Mackenzie, 2018)` → `Pearl [4]`, `(Vaswani et al., 2017)` → `Vaswani et al. [16]`, `(Yang et al., 2023)` → `FinGPT [17]`, `(LangChain, 2024)` → `LangGraph [15]`).
+  - Updated Table 2.1 (Comprehensive Literature Survey Matrix) to display `[1]` through `[25]` in column 0 for all 25 benchmark studies.
+- **Python Generator Codebase Synchronization**:
+  - Updated `academic/booklet_output/builder_core.py` with `add_math_omml_equation()` integrating `MML2OMML.XSL`.
+  - Updated `academic/booklet_output/content_chapters_1_2.py`, `content_chapters_3_4.py`, and `content_chapters_5_6_7_8.py` to use native OMML equations and IEEE citations.
+- **Synchronized Artifacts**:
+  - Transformed master document created at `academic/booklet_output/Final Project Thesis01_OMML.docx`.
+  - Created automated sync utility `academic/sync_final_thesis.py` to overwrite `Final Project Thesis01.docx` as soon as Word releases its desktop file lock.
+
+## Completed (Nov 17, 2026) — MongoDB Service Health & Settings Resilience Handling ✅
+- **Root Cause Analysis (`Server selection timed out after 5000 ms`)**:
+  - The local Windows MongoDB service (`mongod`) on `mongodb://localhost:27017/` was stopped or unreachable.
+  - While `GET /api/profile` and `GET /api/memory` fall back gracefully to `DEFAULT_PROFILE` / `DEFAULT_MEMORY` (returning `{ offline: true }`), clicking "Save Changes" (`PUT /api/profile`) attempted a write operation to MongoDB.
+  - Under `serverSelectionTimeoutMS: 5000` in `src/lib/mongodb.js`, the driver timed out after 5,000ms and returned the raw cryptic exception `Server selection timed out after 5000 ms`.
+- **System Hardening & User-Facing Diagnostics**:
+  - Updated `app/api/profile/route.js` and `app/api/memory/route.js` to intercept connection timeouts/refusals and return actionable instructions: *"MongoDB is not running on localhost:27017. Please start the MongoDB service (net start MongoDB) to save your settings."*
+  - Added real-time database offline detection to `app/dashboard/settings/page.jsx`:
+    - Renders an amber banner when MongoDB is unreachable, explaining why settings cannot be saved yet and providing a 1-click "Retry Connection" action.
+    - Prevents confusing silent failures and raw driver errors.
 
 ## Completed (Nov 17, 2026) — Quantitative Engine Consolidation, Transparent Legacy Alias Forwarding & Antigravity Slash UI ✅
 - **Root Cause Resolution for Tool Registry Inconsistency**:

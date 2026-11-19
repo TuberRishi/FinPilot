@@ -55,6 +55,7 @@ prototype/
 temp_extracted/
 temp_extracted*
 scratch/
+.scratch/
 *.tmp
 *.temp
 
@@ -126,3 +127,23 @@ desktop.ini
 *.pptx
 # Keep the original source PPTX if needed:
 # !ppppptttt.pptx
+
+# ─── 15. Academic Folder (Entire Capstone Thesis & Defense Suite) ───
+# Exclude the entire academic directory (~45+ MB of DOCX, PDF, OMML, TeX, and generator scripts)
+academic/
+/academic/
+
+# ─── 16. Microsoft Office Lock & Temporary Files ───
+# Created automatically when Word, PowerPoint, or Excel open documents
+~$*.docx
+~$*.doc
+~$*.pptx
+~$*.ppt
+~$*.xlsx
+~$*.xls
+
+# ─── 17. System Generated & Agent Scratch ───
+.system_generated/
+*.bak
+*.backup
+*~

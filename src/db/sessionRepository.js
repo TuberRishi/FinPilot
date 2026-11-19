@@ -22,7 +22,7 @@
  * }
  */
 
-import { getDb } from '../mongodb.js';
+import { getDb } from '../lib/mongodb.js';
 
 const COLLECTION = 'sessions';
 
@@ -188,4 +188,3 @@ export function generateSessionTitle(text) {
   if (!cleaned) return 'New Chat';
   return cleaned.length > 50 ? cleaned.slice(0, 47) + '...' : cleaned;
 }
-

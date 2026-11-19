@@ -3,7 +3,7 @@ import {
   listUserSessions,
   getSessionWithMessages,
   deleteSession,
-} from '../../../src/lib/repositories/sessionRepository.js';
+} from '../../../src/db/sessionRepository.js';
 import { MASTER_USER_ID } from '../../../src/db/userRepository.js';
 
 /**

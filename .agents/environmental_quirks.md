@@ -44,6 +44,14 @@ This file documents persistent environment bugs, local setup issues, and workaro
 1. In `src/lib/mongodb.js`, use `serverSelectionTimeoutMS: 5000` and `connectTimeoutMS: 5000`, and export `closeDb()`.
 2. Any test runner, seed script, or inline command (`node -e "..."`) that imports tools or database repositories MUST close DB connections and terminate with `process.exit(0)` (e.g. `.then(() => process.exit(0))`).
 
+## 9. MongoDB Server Selection Timeout (`Server selection timed out after 5000 ms`)
+**Symptom:** Saving profile in Settings (`PUT /api/profile`) or updating AI memory (`PUT /api/memory`) fails with `"Server selection timed out after 5000 ms"`.
+**Cause:** The local MongoDB service (`mongod`) on Windows is stopped or not running on `mongodb://localhost:27017/`. While `GET` endpoints fall back to `DEFAULT_PROFILE` / `DEFAULT_MEMORY` gracefully, `PUT` write endpoints attempt to write to MongoDB and hit the `serverSelectionTimeoutMS: 5000` guard.
+**Workaround & Fix:**
+1. Start the Windows MongoDB service: run `net start MongoDB` in an Administrator terminal, or open `services.msc` and start **MongoDB Server (MongoDB)**.
+2. In the UI, the Settings page displays an amber warning banner if MongoDB is offline and provides a "Retry Connection" button once the service is started.
+3. API route error handlers in `app/api/profile/route.js` and `app/api/memory/route.js` translate raw driver timeouts into user-friendly diagnostic guidance.
+
 
 
 
