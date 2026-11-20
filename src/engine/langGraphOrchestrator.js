@@ -504,7 +504,7 @@ export async function processAgenticMessage(userMessage, conversationHistory = [
           }
 
           // Check for Counterfactual Arbitrage Artifact
-          if (toolName === 'scenario-simulator' && parsed && (parsed.scenarioType === 'counterfactual' || parsed.yearlyComparison)) {
+          if ((toolName === 'counterfactual-engine' || toolName === 'scenario-simulator') && parsed && (parsed.action === 'arbitrage' || parsed.scenarioType === 'counterfactual' || parsed.yearlyComparison)) {
             artifact = {
               type: 'counterfactual_chart',
               title: 'Counterfactual Arbitrage: Prepayment vs. Equity',
@@ -524,7 +524,7 @@ export async function processAgenticMessage(userMessage, conversationHistory = [
           }
 
           // Check for Debt Payoff Strategy Artifact
-          if (toolName === 'emi-calculator' && parsed && parsed.avalanche && parsed.snowball) {
+          if ((toolName === 'counterfactual-engine' || toolName === 'emi-calculator') && parsed && (parsed.action === 'debt_payoff' || (parsed.avalanche && parsed.snowball))) {
             artifact = {
               type: 'debt_avalanche_table',
               title: 'Debt Elimination Strategy: Avalanche vs Snowball',

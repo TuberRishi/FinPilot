@@ -1,10 +1,32 @@
 /**
- * Deterministic Ripple Propagation (BFS + Decay)
+ * Deterministic / Probabilistic Ripple Propagation (BFS + Exponential Decay + Bounded Clipping)
+ * Supports single shock node or multi-shock vectors.
  */
-export function propagate(graph, shockNode, magnitude, maxHops = 3, decayFactor = 0.7, useFireProbability = false) {
-    let impact = { [shockNode]: magnitude };
-    let frontier = [[shockNode, magnitude]];
-    let visited = new Set([shockNode]);
+export function propagate(graph, shockInput, magnitude = 1.0, maxHops = 3, decayFactor = 0.7, useFireProbability = false, bounds = [-3.0, 3.0]) {
+    let shocks = [];
+    if (Array.isArray(shockInput)) {
+        shocks = shockInput.map(s => ({
+            node: s.node,
+            magnitude: s.magnitude !== undefined ? Number(s.magnitude) : (magnitude !== undefined ? Number(magnitude) : 1.0)
+        }));
+    } else if (shockInput && typeof shockInput === 'object' && Array.isArray(shockInput.shocks)) {
+        shocks = shockInput.shocks.map(s => ({
+            node: s.node,
+            magnitude: s.magnitude !== undefined ? Number(s.magnitude) : 1.0
+        }));
+    } else if (typeof shockInput === 'string') {
+        shocks = [{ node: shockInput, magnitude: Number(magnitude) || 1.0 }];
+    }
+
+    let impact = {};
+    let frontier = [];
+    let visited = new Set();
+
+    for (let shock of shocks) {
+        impact[shock.node] = (impact[shock.node] || 0) + shock.magnitude;
+        frontier.push([shock.node, shock.magnitude]);
+        visited.add(shock.node);
+    }
 
     for (let hop = 0; hop < maxHops; hop++) {
         let nextFrontier = [];
@@ -34,6 +56,17 @@ export function propagate(graph, shockNode, magnitude, maxHops = 3, decayFactor 
         }
         frontier = nextFrontier;
     }
+
+    // Apply bounded clipping if specified
+    if (Array.isArray(bounds) && bounds.length === 2) {
+        const [minBound, maxBound] = bounds;
+        for (let k in impact) {
+            if (typeof impact[k] === 'number') {
+                impact[k] = Math.max(minBound, Math.min(maxBound, impact[k]));
+            }
+        }
+    }
+
     return impact;
 }
 

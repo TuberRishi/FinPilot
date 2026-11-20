@@ -57,15 +57,20 @@ export const causalRippleSimulatorTool = createTool({
   category: 'analysis',
 
   inputSchema: {
+    shocks: {
+      type: 'array',
+      required: false,
+      description: 'Optional array of simultaneous shocks: [{ node: string, direction: "increase"|"decrease", magnitude?: number }]. Overrides single shockNode if provided.',
+    },
     shockNode: {
       type: 'string',
-      required: true,
+      required: false,
       enum: VALID_SHOCK_NODES,
       description: 'The node where the shock originates. One of: repo_rate, usd_inr, crude_oil, fii_flows, banking, nbfc, auto, realty, it, fmcg, energy, metals.',
     },
     shockDirection: {
       type: 'string',
-      required: true,
+      required: false,
       enum: ['increase', 'decrease'],
       description: 'Direction of the shock — "increase" or "decrease".',
     },
@@ -81,45 +86,81 @@ export const causalRippleSimulatorTool = createTool({
 
   execute: (input, log) => {
     const raw = input || {};
-    const shockNode = raw.shockNode || 'crude_oil';
-    const shockDirection = String(raw.shockDirection || 'increase').toLowerCase();
-    const magnitudeNum = Number(raw.magnitude) || 1.0;
+    let shockVector = [];
 
-    // Sign the magnitude based on direction
-    const signedMagnitude = shockDirection === 'decrease' ? -Math.abs(magnitudeNum) : Math.abs(magnitudeNum);
-    const stdDev = 0.3; // Locked from spec
+    if (Array.isArray(raw.shocks) && raw.shocks.length > 0) {
+      shockVector = raw.shocks.map(s => {
+        const node = s.node || 'crude_oil';
+        const direction = String(s.direction || (s.magnitude !== undefined && s.magnitude < 0 ? 'decrease' : 'increase')).toLowerCase();
+        const mag = Math.abs(Number(s.magnitude) !== undefined && !isNaN(Number(s.magnitude)) ? Number(s.magnitude) : 1.0);
+        const signed = direction === 'decrease' ? -mag : mag;
+        return {
+          node,
+          direction,
+          magnitude: mag,
+          signedMagnitude: signed,
+          label: NODE_LABELS[node] || node,
+        };
+      });
+    } else {
+      const shockNode = raw.shockNode || 'crude_oil';
+      const shockDirection = String(raw.shockDirection || 'increase').toLowerCase();
+      const magnitudeNum = Number(raw.magnitude) || 1.0;
+      const signedMagnitude = shockDirection === 'decrease' ? -Math.abs(magnitudeNum) : Math.abs(magnitudeNum);
+      shockVector = [{
+        node: shockNode,
+        direction: shockDirection,
+        magnitude: magnitudeNum,
+        signedMagnitude,
+        label: NODE_LABELS[shockNode] || shockNode,
+      }];
+    }
 
-    log.info(`Running PCRE simulation: ${shockNode} ${shockDirection} (magnitude=${magnitudeNum})`);
+    const shockNodeNames = shockVector.map(s => s.node);
+    const isMultiShock = shockVector.length > 1;
+
+    log.info(`Running PCRE simulation: ${shockVector.map(s => `${s.node} ${s.direction} (mag=${s.magnitude})`).join(', ')}`);
+
+    // Prepare shock definitions for Monte Carlo
+    const shockDefs = shockVector.map(s => ({
+      node: s.node,
+      magnitude: s.signedMagnitude,
+      stdDev: 0.3, // Locked from spec
+    }));
 
     // ─── Monte Carlo simulation (Condition B from the spec) ───
     const mcStats = runMonteCarloRipple(
       causalGraph,
-      shockNode,
-      signedMagnitude,
-      stdDev,
+      shockDefs,
+      undefined,
+      0.3,
       1000,  // iterations — locked
       3,     // maxHops — locked
       [0.5, 0.8] // decayRange — locked
     );
 
     // ─── Deterministic propagation (Condition A — for reference) ───
+    const detShocks = shockVector.map(s => ({
+      node: s.node,
+      magnitude: s.signedMagnitude,
+    }));
     const deterministicImpact = propagate(
       causalGraph,
-      shockNode,
-      signedMagnitude,
+      detShocks,
+      undefined,
       3,    // maxHops
       0.65, // mean decay
       false // no fire probability for deterministic
     );
 
     // ─── Build the affected sectors report ───
-    // Filter out the shock node itself and macro nodes (unless they're sectors being shocked)
+    // Filter out the shocked nodes themselves
     const affectedSectors = [];
     for (const node of causalGraph.nodes) {
-      if (node === shockNode) continue;
+      if (shockNodeNames.includes(node)) continue;
 
       const stats = mcStats[node];
-      if (stats.probabilityAffected > 0.05) { // Only include meaningfully affected nodes
+      if (stats && stats.probabilityAffected > 0.05) { // Only include meaningfully affected nodes
         affectedSectors.push({
           sector: node,
           label: NODE_LABELS[node] || node,
@@ -139,12 +180,25 @@ export const causalRippleSimulatorTool = createTool({
 
     log.info(`Simulation complete. ${affectedSectors.length} sectors affected.`);
 
+    const primaryShock = shockVector[0];
+    const shockSummaryDesc = isMultiShock
+      ? `Simultaneous macro shocks in [${shockVector.map(s => `${s.label} (${s.direction} ${s.magnitude})`).join(', ')}]`
+      : `A ${primaryShock.direction} in ${primaryShock.label} (magnitude ${primaryShock.magnitude})`;
+
     return {
-      shock: {
-        node: shockNode,
-        label: NODE_LABELS[shockNode] || shockNode,
-        direction: shockDirection,
-        magnitude,
+      shock: isMultiShock ? {
+        shocks: shockVector.map(s => ({
+          node: s.node,
+          label: s.label,
+          direction: s.direction,
+          magnitude: s.magnitude,
+        })),
+        isMultiShock: true,
+      } : {
+        node: primaryShock.node,
+        label: primaryShock.label,
+        direction: primaryShock.direction,
+        magnitude: primaryShock.magnitude,
       },
       simulation: {
         method: 'Monte Carlo',
@@ -155,7 +209,7 @@ export const causalRippleSimulatorTool = createTool({
         graphEdges: causalGraph.edges.length,
       },
       affectedSectors,
-      summary: `A ${shockDirection} in ${NODE_LABELS[shockNode] || shockNode} (magnitude ${magnitude}) propagates to ${affectedSectors.length} sectors across up to 3 hops. ${affectedSectors.filter(s => s.probabilityAffected >= 50).length} sectors have >50% probability of meaningful impact.`,
+      summary: `${shockSummaryDesc} propagates to ${affectedSectors.length} sectors across up to 3 hops. ${affectedSectors.filter(s => s.probabilityAffected >= 50).length} sectors have >50% probability of meaningful impact.`,
       disclaimer: 'This is a proof-of-concept simulation with hand-assigned causal weights based on domain knowledge and NSE sectoral-linkage literature. It is not a financial prediction. Edge weights are not learned from historical data.',
     };
   },

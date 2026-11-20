@@ -1,6 +1,30 @@
 # FinPilot AI — Current State
 
-## Status: ✅ Repository Structural Optimization, Dead Code Removal & Asset Deduplication Complete (Nov 19, 2026)
+## Status: ✅ Code Review Remediation & Multi-Factor Macro PCRE / FIRE Longevity Complete (Nov 20, 2026)
+
+## Completed (Nov 20, 2026) — Code Review Remediation & Feature Alignment Milestone ✅
+- **Ticket 01: Iconography (Anti-AI Slop) & API Parameter Cleanliness**:
+  - `app/dashboard/settings/page.jsx`: Replaced raw Unicode flag emoji `🇮🇳` with Google Material Symbol `flag` rendered inside a themed translucent container, strictly upholding the Anti-"AI Slop" Iconography Invariant.
+  - `app/api/reports/route.js`: Refactored to pass numerical `limit` directly to `listMonthlyReports(limit)` without erroneous `userId` parameter passing.
+- **Ticket 02: Glass-Box Engine Alignment: Side-Canvas Artifacts & Confidence Scorer**:
+  - `src/engine/langGraphOrchestrator.js`: Added `counterfactual-engine` to side-canvas artifact emission (`action === 'arbitrage'` emits `counterfactual_chart`; `action === 'debt_payoff'` emits `debt_avalanche_table`).
+  - `src/engine/toolMetadata.js`: Added consolidated engines `TOOL_NAMES.TVM_ENGINE`, `TOOL_NAMES.LIQUIDITY_ENGINE`, and `TOOL_NAMES.COUNTERFACTUAL_ENGINE` to `calcTools`, awarding the earned +10 point deterministic calculation confidence bonus.
+- **Ticket 03: SSOT Goals Dynamic TVM Milestone Feasibility & Slash Template UX**:
+  - `app/dashboard/goals/page.jsx`: Replaced naive linear runway math with the canonical `calculateGoalSIP` solver from `src/lib/finance/tvmEngine.js`, factoring 12% equity compounding and dynamic milestone inflation adjustments.
+  - `app/dashboard/workspace/page.jsx`: Enhanced `handleSelectSkill` in the slash command palette to populate `skill.promptTemplate` directly into the chat input with placeholder guidance.
+- **Ticket 04: Advanced PCRE Multi-Factor Macro Shock Engine**:
+  - `src/lib/pcre/ripplePropagation.js`: Extended `propagate()` to accept multi-shock vectors (e.g. simultaneous RBI repo rate hike + crude oil price surge), propagating additively through the 12-node DAG with exponential distance decay and bounded clipping (`[-3.0, 3.0]`).
+  - `src/lib/pcre/monteCarloSimulation.js`: Updated `runMonteCarloRipple()` to sample normal distributions across simultaneous shocks and compute composite 5th-95th percentile sector distributions.
+  - `src/tools/causalRippleSimulator.tool.js`: Upgraded tool schema to accept optional `shocks: z.array(...)` alongside backward-compatible `shockNode`/`shockDirection`/`magnitude`.
+- **Ticket 05: 1,000-Run Monte Carlo FIRE Longevity & SWR Simulator**:
+  - `src/tools/retirementPlanner.tool.js`: Implemented `runMonteCarloFIRELongevity()` simulating 1,000 stochastic runs over a 30-year post-retirement horizon, factoring Indian inflation volatility ($\mu = 6.5\%, \sigma = 1.5\%$) and portfolio return volatility ($\mu = 10.0\%, \sigma = 4.0\%$).
+  - Integrated `fireSimulation` into tool output, computing empirical portfolio survival probability (%), median terminal wealth, and worst-case 5th percentile corpus.
+- **Ticket 06: Test Assertions & Production Build Gate**:
+  - `scripts/test-type-safety.js`: Added 21 automated assertions validating confidence bonuses, multi-factor PCRE simulation without `NaN`, 1,000-run Monte Carlo FIRE longevity, and artifact payloads.
+  - **164/164 test assertions passing** (`npm test`).
+  - **34/34 cleanliness assertions passing** (`npm run test:clean`).
+  - **20/20 backend architecture assertions passing** (`npm run test:arch`).
+  - **38/38 Next.js production routes cleanly compiled** (`npm run build`).
 
 ## Completed (Nov 19, 2026) — Complete Project Structure Optimization & Asset Cleanup ✅
 - **Phase 1: Zero-Risk Dead Code & File Removal**:

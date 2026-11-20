@@ -148,7 +148,7 @@ export default function Workspace() {
 
   const handleSelectSkill = (skill) => {
     if (!skill) return;
-    setInput(`${skill.command} `);
+    setInput(skill.promptTemplate || `${skill.command} `);
     setIsSlashOpen(false);
     setHoveredSkillId(null);
     inputRef.current?.focus();

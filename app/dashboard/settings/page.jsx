@@ -395,7 +395,19 @@ export default function SettingsPage() {
             gap: 8,
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <span style={{ fontSize: 20 }}>🇮🇳</span>
+              <div style={{
+                width: 32,
+                height: 32,
+                borderRadius: 'var(--radius-xs)',
+                background: 'rgba(99, 102, 241, 0.12)',
+                border: '1px solid rgba(99, 102, 241, 0.25)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: 'var(--primary)',
+              }}>
+                <span className="material-symbols-outlined" style={{ fontSize: 18 }}>flag</span>
+              </div>
               <div>
                 <div className="text-label-md" style={{ fontWeight: 600 }}>Jurisdiction: India (INR ₹)</div>
                 <div className="text-body-sm" style={{ color: 'var(--text-tertiary)', fontSize: 12 }}>

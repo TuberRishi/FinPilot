@@ -448,6 +448,119 @@ try {
   console.error('Fatal crash during consolidated tool & alias tests:', e);
 }
 
+console.log('\n=== 12. Testing Code Review Remediation Enhancements ===');
+
+try {
+  const { computeConfidenceScore, TOOL_NAMES } = await import('../src/engine/toolMetadata.js');
+  const { runMonteCarloFIRELongevity } = await import('../src/tools/retirementPlanner.tool.js');
+
+  // 1. Confidence score bonus (+10 pts) for consolidated engines
+  const tvmConf = computeConfidenceScore({
+    toolsUsed: [{ tool: 'tvm-engine' }],
+    responseText: 'Exact calculation computed',
+  });
+  assert(
+    tvmConf.score === 50 && tvmConf.factors.some(f => f.includes('(+10%)')),
+    'tvm-engine receives +10% calculation bonus in confidence scoring'
+  );
+
+  const liqConf = computeConfidenceScore({
+    toolsUsed: [{ tool: 'liquidity-engine' }],
+    responseText: 'Exact liquidity allocation computed',
+  });
+  assert(
+    liqConf.score === 50 && liqConf.factors.some(f => f.includes('(+10%)')),
+    'liquidity-engine receives +10% calculation bonus in confidence scoring'
+  );
+
+  const cfConf = computeConfidenceScore({
+    toolsUsed: [{ tool: 'counterfactual-engine' }],
+    responseText: 'Exact arbitrage crossover computed',
+  });
+  assert(
+    cfConf.score === 50 && cfConf.factors.some(f => f.includes('(+10%)')),
+    'counterfactual-engine receives +10% calculation bonus in confidence scoring'
+  );
+
+  // 2. Multi-factor PCRE simulation tests
+  const multiShockRes = await registry.invoke('causal-ripple-simulator', {
+    shocks: [
+      { node: 'repo_rate', direction: 'increase', magnitude: 0.5 },
+      { node: 'crude_oil', direction: 'increase', magnitude: 1.5 },
+    ],
+  });
+  assert(multiShockRes.success === true, 'causal-ripple-simulator executes multi-factor shock vectors');
+  assert(multiShockRes.data && multiShockRes.data.shock && multiShockRes.data.shock.isMultiShock === true, 'Multi-factor shock payload identifies isMultiShock: true');
+  assert(Array.isArray(multiShockRes.data.affectedSectors) && multiShockRes.data.affectedSectors.length > 0, 'Multi-factor PCRE identifies affected sectors');
+  const hasNanInPcre = multiShockRes.data.affectedSectors.some(
+    s => isNaN(s.probabilityAffected) || isNaN(s.meanImpact) || isNaN(s.p5) || isNaN(s.p95)
+  );
+  assert(!hasNanInPcre, 'Multi-factor PCRE produces zero NaN values across all sector distributions');
+
+  // Single shock backward compatibility
+  const singleShockRes = await registry.invoke('causal-ripple-simulator', {
+    shockNode: 'crude_oil',
+    shockDirection: 'increase',
+    magnitude: 1.0,
+  });
+  assert(singleShockRes.success === true, 'causal-ripple-simulator preserves backwards compatibility for single shock queries');
+  assert(singleShockRes.data.shock.node === 'crude_oil', 'Single shock result returns matching shock node');
+
+  // 3. 1,000-Run Monte Carlo FIRE Longevity Simulation tests
+  const fireSimDirect = runMonteCarloFIRELongevity({
+    corpus: 30000000,
+    initialAnnualExpense: 900000,
+    yearsInRetirement: 30,
+    baseInflation: 6.5,
+    inflationStdDev: 1.5,
+    baseReturn: 10.0,
+    returnStdDev: 4.0,
+    swr: 3.0,
+    iterations: 1000,
+  });
+  assert(fireSimDirect.iterations === 1000, 'runMonteCarloFIRELongevity executes 1,000 stochastic iterations');
+  assert(fireSimDirect.survivalRate >= 0 && fireSimDirect.survivalRate <= 100, `Survival rate is valid percentage (${fireSimDirect.survivalRate}%)`);
+  assert(typeof fireSimDirect.medianTerminalWealth === 'number' && !isNaN(fireSimDirect.medianTerminalWealth), 'Median terminal wealth is a valid number');
+  assert(fireSimDirect.p5TerminalWealth >= 0, '5th percentile terminal wealth is non-negative');
+  assert(fireSimDirect.p95TerminalWealth >= fireSimDirect.medianTerminalWealth, '95th percentile terminal wealth >= median');
+
+  // Retirement planner tool invocation returning fireSimulation
+  const retToolRes = await registry.invoke('retirement-planner', {
+    currentAge: 35,
+    retirementAge: 50,
+    monthlyExpenses: 80000,
+    currentSavings: 5000000,
+    swr: 3.0,
+  });
+  assert(retToolRes.success === true, 'retirement-planner tool executes with FIRE Monte Carlo parameters');
+  assert(retToolRes.data && retToolRes.data.fireSimulation, 'retirement-planner returns fireSimulation object');
+  assert(retToolRes.data.fireSimulation.iterations === 1000, 'retirement-planner fireSimulation executed 1000 iterations');
+
+  // 4. Counterfactual-engine artifact payload extraction tests
+  const arbToolRes = await registry.invoke('counterfactual-engine', {
+    action: 'arbitrage',
+    loanPrincipal: 4500000,
+    loanRate: 8.75,
+    loanYears: 15,
+    monthlySurplus: 15000,
+  });
+  assert(arbToolRes.success === true && arbToolRes.data.action === 'arbitrage', 'counterfactual-engine generates arbitrage dataset');
+  assert(Array.isArray(arbToolRes.data.yearlyComparison) && arbToolRes.data.yearlyComparison.length > 0, 'counterfactual-engine arbitrage payload contains yearlyComparison array for side-canvas');
+
+  const debtToolRes = await registry.invoke('counterfactual-engine', {
+    action: 'debt_payoff',
+    debts: [
+      { name: 'Credit Card', balance: 50000, interestRate: 36, minPayment: 2500 },
+      { name: 'Personal Loan', balance: 150000, interestRate: 14, minPayment: 4000 },
+    ],
+  });
+  assert(debtToolRes.success === true && debtToolRes.data.action === 'debt_payoff', 'counterfactual-engine generates debt_payoff dataset');
+  assert(debtToolRes.data.avalanche && debtToolRes.data.snowball, 'counterfactual-engine debt_payoff payload contains avalanche and snowball schedules');
+} catch (e) {
+  failed++;
+  console.error('Fatal crash during remediation enhancement tests:', e);
+}
+
 console.log('\n========================================');
 console.log(`Results: ${passed} passed, ${failed} failed`);
 console.log('========================================\n');

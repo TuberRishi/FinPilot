@@ -11,6 +11,102 @@
 
 import { createTool } from '../engine/baseTool.js';
 
+function sampleNormal(mean, stdDev) {
+  let u = 1 - Math.random();
+  let v = Math.random();
+  let z = Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+  return z * stdDev + mean;
+}
+
+/**
+ * 1,000-Run Monte Carlo FIRE Longevity & Safe Withdrawal Rate (SWR) Simulator
+ * Models year-by-year portfolio depletion under stochastic returns and inflation.
+ */
+export function runMonteCarloFIRELongevity({
+  corpus = 0,
+  initialAnnualExpense = 0,
+  yearsInRetirement = 30,
+  baseInflation = 6.5,
+  inflationStdDev = 1.5,
+  baseReturn = 10.0,
+  returnStdDev = 4.0,
+  swr = 3.0,
+  iterations = 1000,
+} = {}) {
+  const safeYears = Math.max(1, Math.min(60, Number(yearsInRetirement) || 30));
+  const testedSWR = Number(swr) || 3.0;
+  let startingCorpus = Number(corpus) || 0;
+  let year1Expense = Number(initialAnnualExpense) || 0;
+
+  if (startingCorpus <= 0 && year1Expense > 0) {
+    startingCorpus = year1Expense / (testedSWR / 100);
+  } else if (year1Expense <= 0 && startingCorpus > 0) {
+    year1Expense = startingCorpus * (testedSWR / 100);
+  } else if (startingCorpus <= 0 && year1Expense <= 0) {
+    startingCorpus = 10000000; // 1 Crore fallback
+    year1Expense = startingCorpus * (testedSWR / 100);
+  }
+
+  const terminalWealths = [];
+  let survivedRuns = 0;
+
+  for (let i = 0; i < iterations; i++) {
+    let currentCorpus = startingCorpus;
+    let currentAnnualExpense = year1Expense;
+    let survived = true;
+
+    for (let y = 1; y <= safeYears; y++) {
+      // Annual withdrawal at start of year
+      currentCorpus -= currentAnnualExpense;
+
+      if (currentCorpus <= 0) {
+        currentCorpus = 0;
+        survived = false;
+        break;
+      }
+
+      // Sample asset return and inflation for the year
+      const annualReturn = sampleNormal(baseReturn, returnStdDev) / 100;
+      const annualInflation = sampleNormal(baseInflation, inflationStdDev) / 100;
+
+      // Portfolio growth on remaining balance
+      currentCorpus = currentCorpus * (1 + annualReturn);
+
+      // Adjust next year's expense for inflation
+      currentAnnualExpense = currentAnnualExpense * (1 + annualInflation);
+    }
+
+    if (survived && currentCorpus > 0) {
+      survivedRuns++;
+    }
+    terminalWealths.push(Math.max(0, currentCorpus));
+  }
+
+  terminalWealths.sort((a, b) => a - b);
+
+  const survivalRate = Math.round((survivedRuns / iterations) * 1000) / 10;
+  const p5TerminalWealth = Math.round(terminalWealths[Math.floor(iterations * 0.05)]);
+  const medianTerminalWealth = Math.round(terminalWealths[Math.floor(iterations * 0.50)]);
+  const p95TerminalWealth = Math.round(terminalWealths[Math.floor(iterations * 0.95)]);
+
+  return {
+    iterations,
+    yearsSimulated: safeYears,
+    startingCorpus: Math.round(startingCorpus),
+    initialAnnualExpense: Math.round(year1Expense),
+    testedSWR,
+    survivalRate,
+    medianTerminalWealth,
+    p5TerminalWealth,
+    p95TerminalWealth,
+    baseInflation,
+    inflationStdDev,
+    baseReturn,
+    returnStdDev,
+    summary: `${survivalRate}% probability of portfolio survival over ${safeYears} years at ${testedSWR}% initial SWR (Median terminal wealth: ₹${Math.round(medianTerminalWealth).toLocaleString('en-IN')}).`,
+  };
+}
+
 export const retirementPlannerTool = createTool({
   id: 'retirement-planner',
   name: 'Retirement Planner',
@@ -100,6 +196,14 @@ export const retirementPlannerTool = createTool({
       min: 0,
       description: 'Expected monthly pension/annuity income after retirement in ₹ (today\'s value)',
     },
+    swr: {
+      type: 'number',
+      required: false,
+      default: 3.0,
+      min: 1.0,
+      max: 10.0,
+      description: 'Safe Withdrawal Rate (SWR) percentage to test (default: 3.0% for Indian inflation)',
+    },
   },
 
   execute(input) {
@@ -180,7 +284,24 @@ export const retirementPlannerTool = createTool({
     // FIRE = 25x annual expenses (4% withdrawal rule)
     const fireNumber = monthlyExpensesAtRetirement * 12 * 25;
 
-    // ─── Step 6: Year-by-year projection ───
+    // ─── Step 6: 1,000-Run Monte Carlo FIRE Longevity & SWR Simulator ───
+    const corpusForSimulation = requiredCorpus > 0 ? requiredCorpus : fireNumber;
+    const initialExpenseForSimulation = monthlyExpensesAtRetirement * 12;
+    const testedSWR = Number(raw.swr) || 3.0;
+
+    const fireSimulation = runMonteCarloFIRELongevity({
+      corpus: corpusForSimulation,
+      initialAnnualExpense: initialExpenseForSimulation,
+      yearsInRetirement,
+      baseInflation: inflationRate,
+      inflationStdDev: 1.5,
+      baseReturn: postRetirementReturn > 0 ? postRetirementReturn : 10.0,
+      returnStdDev: 4.0,
+      swr: testedSWR,
+      iterations: 1000,
+    });
+
+    // ─── Step 7: Year-by-year projection ───
     const projection = [];
     let accumulatedCorpus = currentSavings;
     const effectiveSIP = totalSIPNeeded;
@@ -219,6 +340,7 @@ export const retirementPlannerTool = createTool({
       monthlyExpensesAtRetirement: Math.round(monthlyExpensesAtRetirement),
       requiredCorpus: Math.round(requiredCorpus),
       fireNumber: Math.round(fireNumber),
+      fireSimulation,
 
       currentPosition: {
         currentSavings,

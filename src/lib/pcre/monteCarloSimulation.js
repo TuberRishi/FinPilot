@@ -11,7 +11,28 @@ function sampleUniform(min, max) {
     return Math.random() * (max - min) + min;
 }
 
-export function runMonteCarloRipple(graph, shockNode, meanMagnitude, stdDev, iterations = 1000, maxHops = 3, decayRange = [0.5, 0.8]) {
+export function runMonteCarloRipple(graph, shockInput, meanMagnitude, stdDev, iterations = 1000, maxHops = 3, decayRange = [0.5, 0.8]) {
+    let shockDefs = [];
+    if (Array.isArray(shockInput)) {
+        shockDefs = shockInput.map(s => ({
+            node: s.node,
+            meanMagnitude: s.magnitude !== undefined ? Number(s.magnitude) : (meanMagnitude !== undefined ? Number(meanMagnitude) : 1.0),
+            stdDev: s.stdDev !== undefined ? Number(s.stdDev) : (stdDev !== undefined ? Number(stdDev) : 0.3)
+        }));
+    } else if (shockInput && typeof shockInput === 'object' && Array.isArray(shockInput.shocks)) {
+        shockDefs = shockInput.shocks.map(s => ({
+            node: s.node,
+            meanMagnitude: s.magnitude !== undefined ? Number(s.magnitude) : (meanMagnitude !== undefined ? Number(meanMagnitude) : 1.0),
+            stdDev: s.stdDev !== undefined ? Number(s.stdDev) : (stdDev !== undefined ? Number(stdDev) : 0.3)
+        }));
+    } else {
+        shockDefs = [{
+            node: shockInput,
+            meanMagnitude: Number(meanMagnitude) || 0,
+            stdDev: stdDev !== undefined ? Number(stdDev) : 0.3
+        }];
+    }
+
     let samples = {}; // nodeId -> array of impact values
 
     graph.nodes.forEach(node => {
@@ -19,10 +40,13 @@ export function runMonteCarloRipple(graph, shockNode, meanMagnitude, stdDev, ite
     });
 
     for (let i = 0; i < iterations; i++) {
-        let magnitude = sampleNormal(meanMagnitude, stdDev);
+        let currentShocks = shockDefs.map(s => ({
+            node: s.node,
+            magnitude: sampleNormal(s.meanMagnitude, s.stdDev)
+        }));
         let decayFactor = sampleUniform(decayRange[0], decayRange[1]);
 
-        let impact = propagate(graph, shockNode, magnitude, maxHops, decayFactor, true);
+        let impact = propagate(graph, currentShocks, undefined, maxHops, decayFactor, true);
 
         graph.nodes.forEach(node => {
             samples[node].push(impact[node] || 0);

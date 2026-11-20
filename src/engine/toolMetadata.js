@@ -431,6 +431,9 @@ export function computeConfidenceScore({ toolsUsed = [], sources = [], responseT
   }
 
   const calcTools = [
+    TOOL_NAMES.TVM_ENGINE,
+    TOOL_NAMES.LIQUIDITY_ENGINE,
+    TOOL_NAMES.COUNTERFACTUAL_ENGINE,
     TOOL_NAMES.EMI_CALC,
     TOOL_NAMES.SIP_PLANNER,
     TOOL_NAMES.TAX_PLANNER,

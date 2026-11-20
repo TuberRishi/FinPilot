@@ -9,10 +9,9 @@ import { MASTER_USER_ID } from '../../../src/db/userRepository.js';
 export async function GET(request) {
   try {
     const { searchParams } = new URL(request.url);
-    const userId = searchParams.get('userId') || MASTER_USER_ID;
-    const limit = parseInt(searchParams.get('limit') || '20', 10);
+    const limit = parseInt(searchParams.get('limit') || '12', 10);
 
-    const reports = await listMonthlyReports(userId, limit);
+    const reports = await listMonthlyReports(limit);
     return NextResponse.json({ reports });
   } catch (error) {
     console.error('API /api/reports GET Error:', error);

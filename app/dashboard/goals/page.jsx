@@ -4,6 +4,7 @@ import Link from 'next/link';
 // Icons: Material Symbols Outlined (Stitch design system)
 import { useEffect, useState, useMemo, useCallback } from 'react';
 import GoalIcon, { GOAL_ICON_OPTIONS } from '../../../components/common/GoalIcon';
+import { calculateGoalSIP } from '../../../src/lib/finance/tvmEngine.js';
 
 function formatINR(num) {
   if (num >= 10000000) return `₹${(num / 10000000).toFixed(1)}Cr`;
@@ -44,7 +45,16 @@ function computeGoalFeasibility(goal) {
     return { status: 'paused', label: 'No SIP', color: 'var(--text-tertiary)', note: 'Set monthly SIP to calculate runway' };
   }
 
-  const monthsToComplete = Math.max(1, Math.ceil(remaining / monthly));
+  // Calculate projected months using TVM monthly compounding (12% CAGR)
+  let monthsToComplete = 0;
+  let balance = current;
+  const rMonthly = 0.12 / 12;
+  while (balance < target && monthsToComplete < 600) {
+    balance = balance * (1 + rMonthly) + monthly;
+    monthsToComplete++;
+  }
+  monthsToComplete = Math.max(1, monthsToComplete);
+
   const completionDate = new Date();
   completionDate.setMonth(completionDate.getMonth() + monthsToComplete);
   const completionStr = completionDate.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
@@ -54,7 +64,7 @@ function computeGoalFeasibility(goal) {
       status: 'pacing',
       label: `Pacing (~${monthsToComplete} mo)`,
       color: 'var(--primary)',
-      note: `At ₹${monthly.toLocaleString('en-IN')}/mo, completes by ${completionStr}`,
+      note: `At ₹${monthly.toLocaleString('en-IN')}/mo with 12% compounding, completes by ${completionStr}`,
       completionStr,
       monthsToComplete,
     };
@@ -66,7 +76,7 @@ function computeGoalFeasibility(goal) {
       status: 'pacing',
       label: `Pacing (~${monthsToComplete} mo)`,
       color: 'var(--primary)',
-      note: `At ₹${monthly.toLocaleString('en-IN')}/mo, completes by ${completionStr}`,
+      note: `At ₹${monthly.toLocaleString('en-IN')}/mo with 12% compounding, completes by ${completionStr}`,
       completionStr,
       monthsToComplete,
     };
@@ -74,24 +84,36 @@ function computeGoalFeasibility(goal) {
 
   const now = new Date();
   const monthsToDeadline = Math.max(1, Math.round((deadlineDate - now) / (1000 * 60 * 60 * 24 * 30.4)));
+  const yearsToDeadline = Math.max(0.08, monthsToDeadline / 12);
 
-  if (monthsToComplete <= monthsToDeadline) {
+  // Invoke Canonical SSOT TVM Solver factoring inflation & compounding
+  const tvmResult = calculateGoalSIP({
+    targetAmount: target,
+    years: yearsToDeadline,
+    annualReturn: 12,
+    currentSavings: current,
+    inflationRate: 6,
+  });
+
+  const requiredMonthly = tvmResult.requiredMonthlySIP;
+
+  if (monthly >= requiredMonthly || monthsToComplete <= monthsToDeadline) {
     return {
       status: 'on_track',
       label: 'On Track',
       color: 'var(--secondary)',
-      note: `Reaches target by ${completionStr} (${monthsToDeadline - monthsToComplete} mo buffer)`,
+      note: `Reaches target by ${completionStr} (${Math.max(0, monthsToDeadline - monthsToComplete)} mo buffer)`,
       completionStr,
       monthsToComplete,
+      requiredMonthly,
     };
   } else {
-    const requiredMonthly = Math.ceil(remaining / monthsToDeadline);
     const deficit = Math.max(0, requiredMonthly - monthly);
     return {
       status: 'at_risk',
       label: 'At Risk',
       color: 'var(--warning)',
-      note: `Misses deadline by ${monthsToComplete - monthsToDeadline} mo. Increase SIP by +₹${deficit.toLocaleString('en-IN')}/mo.`,
+      note: `Misses deadline by ${monthsToComplete - monthsToDeadline} mo. Increase SIP by +₹${deficit.toLocaleString('en-IN')}/mo for ₹${tvmResult.inflatedTarget.toLocaleString('en-IN')} target.`,
       deficit,
       requiredMonthly,
       completionStr,
